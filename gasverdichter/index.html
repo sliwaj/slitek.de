@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gasverdichterstation in PCS 7</title>
+<style>
+/* VOICE  sachlich wie eine Anlagendokumentation, der Besucher baut selbst
+   IDEA   Schwesterseite von Zuckerfabrik und Muellverbrennung: eine Erdgasverdichterstation an der Fernleitung, vom Eingang bis zur Stationsregelung
+   PICTURE das Fliessbild im dunklen Leitwarten-Band, Gas laeuft gelb zum Verdichter und heiss orange zum Kuehler; links das Kennfeld mit der Pumpgrenze
+   COLOUR Nachtblau und Weiss, Petrol aus dem Logo, Gas gelb, heisses Gas orange, Strom blau, Gruen nur "laeuft", Rot nur Stoerung und Pumpgrenze
+   TYPE   wie die Schwesterseiten
+   LAYOUT wie die Schwesterseiten: Baukasten links schmal, Fliessbild rechts gross; unter 900 px Fliessbild zuerst */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1418);--ink:light-dark(#15202b,#e4ecef);--mut:light-dark(#4a5a66,#9fb0ba);
+--line:light-dark(#d3dce1,#26363e);--alt:light-dark(#f1f5f6,#111d23);--pet:light-dark(#0b7c84,#3cc4c4);
+--run:#35d06a;--bad:#e5484d;--hero:light-dark(#0f1d24,#071014)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,3.6vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,48px);max-width:26ch}
+h2{font-size:clamp(28px,3.2vw,40px);margin-bottom:14px;max-width:30ch}
+h3{font-size:20px;letter-spacing:0;margin-bottom:10px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--pet)}
+button{font:500 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1.5px solid var(--pet);background:transparent;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,.st:focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:14px}
+.top .logo{height:38px;width:auto;display:block}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);text-decoration:none;font-weight:500;border-radius:4px}
+nav a:hover{background:var(--alt)}
+.hero{background:var(--hero);color:#eef3f5}
+.lead{color:#b9c8d0;font-size:18px;margin:12px 0 24px}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"plan view" "tray tray";gap:20px 26px;align-items:start}
+.plan{grid-area:plan}.view{grid-area:view}.tray{grid-area:tray}
+.trh{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-bottom:10px}
+.trh h3{margin:0}
+.plan label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:500;color:#cfdbe1}
+.plan output{font:600 26px/1 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;margin:2px 0 14px;accent-color:#3cc4c4}
+.tray h3{color:#dfe8ec}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pal button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid #2f4a54;background:#12232b;color:#e4ecef;padding:6px 12px;line-height:1.25}
+.pal button small{color:#86a3ad;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pal button:hover{border-color:#3cc4c4}
+.pal button.done{background:#0b3a3f;border-color:#1f6f74}
+.pal button.done small{color:#9fe3e3}
+.pal button.hint{box-shadow:0 0 0 2px #e9c46a}
+.pal button.no{animation:no .35s}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.hero .ctl button{border-color:#3a5560;color:#dfe8ec}
+.hero .ctl .go{background:#3cc4c4;border-color:#3cc4c4;color:#06141a}
+.fs{background:#0b161c;border:1px solid #24363f;border-radius:6px;overflow-x:auto}
+.fs svg{display:block;width:100%;min-width:760px;height:auto}
+.st{cursor:pointer;outline:none}
+.ic *{fill:#14262e;stroke:#5f7f8a;stroke-width:2;stroke-linejoin:round}
+.ic .ln{fill:none}.ic .wat{fill:none;stroke:#3b82c4}.ic .hot{fill:none;stroke:#b07a2a}.ic .fl{fill:#e8a33c;stroke:none;opacity:.2}.ic .mu{fill:#6b5a40;stroke:none;opacity:.35}
+.st.on .ic *{stroke:#c3e3e8}.st.on .ic .wat{stroke:#5aa7e6}.st.on .ic .hot{stroke:#e9a23b}.st.on .ic .mu{opacity:1}
+.st.on.feuer .ic .fl{opacity:1}
+.st.bad .ic *{stroke:#e5484d}
+.st:hover .ic *,.st:focus-visible .ic *{stroke:#fff}
+.lamp{fill:#4b5a62}.st.on .lamp{fill:var(--run)}.st.bad .lamp{fill:var(--bad)}
+.lk{display:none;fill:none;stroke:#e9c46a;stroke-width:2}.st.lock .lk{display:inline}
+.st text,.fst{paint-order:stroke;stroke:#0b161c;stroke-width:5px;stroke-linejoin:round}
+.lbl{font:600 18px Barlow,sans-serif;fill:#e4ecef}
+.val{font:16px Barlow,sans-serif;fill:#9fc0c9;font-variant-numeric:tabular-nums}
+.st.bad .v2{fill:#ff8a8d}.st.lock .v2{fill:#e9c46a}.st.zu .v2{fill:#86a3ad}
+.ghost{fill:none;stroke:#2c4049;stroke-width:1.5;stroke-dasharray:5 6}
+.gn{font:600 15px Barlow,sans-serif;fill:#3a535d}
+.pb{fill:none;stroke:#22343c;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.pf{fill:none;stroke-width:3.5;stroke-dasharray:7 9;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.pf.on{opacity:1;animation:fl 1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-16}}
+.neu{animation:neu .6s ease-out}
+@keyframes neu{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pf.on,.neu,.pal button.no{animation:none}}
+#msg{min-height:3.1em;margin:12px 0 0;color:#dfe8ec;font-weight:500}
+.wisch{display:none;font-size:14px;color:#8fa6b0;margin:6px 0 0}
+#msg.err{color:#ffb3b5}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin:8px 0 0;padding-top:16px;border-top:1px solid #24363f}
+.kpi dt{font:600 clamp(24px,2.6vw,30px)/1 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi dd{margin:4px 0 0;color:#b9c8d0;font-size:14px;line-height:1.3}
+.emw{margin-top:18px;padding-top:14px;border-top:1px solid #24363f}
+.emw h3{font-size:17px;color:#dfe8ec;margin-bottom:8px}
+.em{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.em div{background:#12232b;border:1px solid #2f4a54;border-radius:4px;padding:5px 2px 4px;text-align:center;line-height:1.15}
+.em span{display:block;font-size:13px;color:#b9c8d0}
+.em b{display:block;font:600 19px/1.15 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums}
+.em small{display:block;font-size:12px;color:#86a3ad;font-variant-numeric:tabular-nums}
+.em .ueb{border-color:var(--bad)}.em .ueb b{color:#ff8a8d}
+#emh{min-height:2.6em;color:#b9c8d0}
+#emh.err{color:#ffb3b5}
+.small{font-size:14px;color:#8fa6b0;margin-top:10px}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:16px 18px;margin:22px 0 30px}
+.cnt div{border-top:3px solid var(--pet);padding-top:10px}
+.cnt dt{font:600 clamp(30px,3.4vw,40px)/1 "Barlow Semi Condensed",sans-serif;color:var(--pet);font-variant-numeric:tabular-nums}
+.cnt dd{margin:6px 0 0;color:var(--mut);font-size:15px;line-height:1.35}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 48px;align-items:start}
+.th,.th ul{list-style:none;margin:0;padding-left:20px}
+.th{padding-left:0;font-size:16px}
+.th li{margin:3px 0}
+.fo::before{content:"";display:inline-block;width:15px;height:11px;margin-right:7px;border:1.5px solid var(--pet);border-radius:1px 4px 1px 1px;vertical-align:-1px}
+.pl{color:var(--mut);font-size:15px}.pl::before{content:"";display:inline-block;width:10px;height:12px;margin-right:8px;border:1.5px solid var(--mut);vertical-align:-1px}
+.mehr{color:var(--mut);font-size:14px;font-style:italic}
+.log{margin:0;padding-left:26px}
+.log li{margin-bottom:12px}
+.log span{color:var(--mut);font-size:15px}
+.empty{color:var(--mut);font-style:italic}
+.alt{background:var(--alt)}
+.foot{font-size:15px;color:var(--mut)}
+.foot .row{display:flex;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
+.foot .logo{height:30px;width:auto}
+.foot p{margin:0 0 6px}
+dialog{padding:0;border:0;border-radius:6px;width:min(1260px,97vw);max-width:none;max-height:95vh;background:#eef1f3;color:#15202b;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(4,10,14,.72)}
+.tb{display:flex;align-items:center;gap:12px;background:#1f3d4c;color:#fff;padding:0 6px 0 14px;min-height:46px;font-size:15px}
+.tb b{font-weight:600}
+.tb .path{color:#b9d0da;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tm{background:#ffe866;color:#222;padding:2px 9px;border-radius:3px;font-size:13px;font-weight:600;white-space:nowrap}
+.tb button{border:0;color:#fff;font-size:26px;line-height:1;padding:0 12px}
+.dw{max-height:calc(95vh - 46px);overflow:auto}
+.dtabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#dfe5e8;border-bottom:1px solid #c5cfd4}
+.dtabs button{border:1px solid #9fb1b9;background:#f7f9fa;color:#15202b;font-size:15px;padding:0 12px}
+.dtabs button[aria-selected=true]{background:#0b7c84;border-color:#0b7c84;color:#fff}
+.sheet{overflow:auto;background:#fff}
+.sheet svg{display:block;width:100%;min-width:780px;height:auto}
+.da{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px 30px;padding:16px 20px 20px;border-top:1px solid #c5cfd4;background:#f8fafa;font-size:16px}
+.da h3{font-size:22px;margin-bottom:6px}
+.da h4{font:600 16px Barlow,sans-serif;margin:16px 0 4px}
+.da h4:first-child{margin-top:0}
+.da p{margin:0 0 8px}
+.sta{font-weight:600}.sta.on{color:#13853a}.sta.bad{color:#c62f34}.sta.lock{color:#9a6a00}
+.da label{display:flex;justify-content:space-between;gap:10px;font-weight:500;margin-top:12px}
+.da output{font-weight:600;color:#0b7c84;font-variant-numeric:tabular-nums}
+.da input[type=range]{accent-color:#0b7c84}
+#dF{border-color:#c62f34;color:#c62f34;margin-top:10px;width:100%}
+#dF[aria-pressed=true]{background:#c62f34;color:#fff}
+.cs{fill:#fff}.cb{fill:#eef1f4}
+.cb2{fill:#fff;stroke:#222;stroke-width:1}.chd{fill:#d6dfe4;stroke:#222;stroke-width:1}
+.ct{font:12px Arial,sans-serif;fill:#15202b}.ctb{font:bold 13px Arial,sans-serif;fill:#15202b}
+.cl{fill:none;stroke:#222;stroke-width:1}
+.cv{fill:#fff59a;stroke:#9d8f2a;stroke-width:.8}.cvt{font:12px Arial,sans-serif;fill:#000}
+.cr{fill:#fff;stroke:#7d8c94;stroke-width:.8}.crt{font:10.5px Arial,sans-serif;fill:#1b3c8f}
+.sf{fill:#fff;stroke:#222;stroke-width:1.2}.sf.act{fill:#35d06a}
+.sft{font:13px Arial,sans-serif;fill:#15202b}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"view" "tray" "plan"}.kpi{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}.two{grid-template-columns:minmax(0,1fr)}.da{grid-template-columns:minmax(0,1fr)}.em{max-width:420px}}
+@media(max-width:600px){.wisch{display:block}.fs svg{min-width:900px}.sheet svg{min-width:980px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-inline:-12px;scrollbar-width:none}nav a{flex:none}.lead{font-size:17px}.tb .path{display:none}}
+.ic .gs{fill:none;stroke:#8a7a3a}.ic .el{fill:none;stroke:#3b6fb0}.st.on .ic .gs{stroke:#e9c46a}.st.on .ic .el{stroke:#7aa7e6}
+.kf{display:block;width:100%;height:auto;background:#0b161c;border:1px solid #24363f;border-radius:4px}
+.kf text{font:11px Barlow,sans-serif;fill:#86a3ad}.kf .nt{font-size:10px;fill:#5f7f8a}.kf .pgt{fill:#ff8a8d;font-weight:600}
+.kf .ax{fill:none;stroke:#3a535d}.kf .gl{fill:none;stroke:#16262d}.kf .nl{fill:none;stroke:#2f4a54;stroke-width:1.2}
+.kf .pg{fill:none;stroke:#e5484d;stroke-width:2}.kf .rl{fill:none;stroke:#e9c46a;stroke-width:1.5;stroke-dasharray:5 4}
+.kf .bp{fill:#3cc4c4;stroke:#06141a;stroke-width:2}.kf .bp.as{fill:#e9c46a}.kf .bp.max{fill:#e5484d}
+.leg{font-size:13px;color:#86a3ad;margin:6px 0 4px}
+.pal button small{flex:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs><clipPath id="karm"><rect x="300" y="28" width="90" height="72"/></clipPath>
+ <symbol id="lg" viewBox="0 0 520 100">
+  <rect width="100" height="100" rx="22" fill="#0b7c84"/>
+  <g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g>
+  <g transform="translate(128 0)" fill="none" stroke-width="14">
+   <g style="stroke:var(--l1)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g>
+   <g style="stroke:var(--l2)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#karm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g>
+  </g>
+ </symbol></defs>
+</svg>
+
+<header class="band top">
+ <a href="#anlage" aria-label="SLITek, zum Anfang"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
+ <nav aria-label="Seiten"><a href="#anlage">Anlage</a><a href="#projekt">PCS 7-Projekt</a><a href="../zuckerfabrik/">Zuckerfabrik</a><a href="../muellverbrennung/">Müllverbrennung</a><a href="../biogas/">Biogasanlage</a><a href="../">Engineering-Seite</a></nav>
+</header>
+
+<main>
+<section id="anlage" class="band hero"><div class="in">
+ <h1>Eine Gasverdichterstation entsteht, Station für Station in PCS 7</h1>
+ <p class="lead">Gasmenge und Eingangsdruck wählen, die Station in sinnvoller Reihenfolge bauen und zusehen, wie der Verdichter anfährt: erst Öl, Dichtgas und Gaswarnung, dann der Antrieb. Ein Klick auf eine gebaute Station öffnet ihre CFC-Pläne im Testbetrieb.</p>
+ <div class="grid">
+  <div class="plan">
+   <label for="rR">Gasmenge <output id="oR">800.000 m³/h</output></label>
+   <input type="range" id="rR" min="200" max="2000" step="50" value="800">
+   <label for="rP">Druck der ankommenden Leitung <output id="oP">50 bar</output></label>
+   <input type="range" id="rP" min="35" max="70" step="1" value="50">
+   <dl class="kpi" id="kpi"></dl>
+   <div class="emw"><h3>Verdichterkennfeld</h3><svg class="kf" id="kf" viewBox="0 0 320 206" role="img" aria-label="Kennfeld des Verdichters mit Pumpgrenze, Regellinie und Betriebspunkt"></svg>
+    <p class="leg">Rot die Pumpgrenze, gelb gestrichelt die Regellinie der Antipumpregelung, grau Linien gleicher Drehzahl.</p><p class="small" id="emh" aria-live="polite"></p></div>
+   <p class="small">Vereinfachte Simulation mit typischen Größenordnungen einer Station mit elektrisch angetriebenen Turboverdichtern, Mengen in Normkubikmetern. Das Anfahren läuft zeitgerafft. Mit der Netzleitstelle folgt die Gasmenge einem Tagesgang, ein Tag dauert vier Minuten.</p>
+  </div>
+  <div class="view">
+   <div class="fs"><svg id="fs" viewBox="0 18 1200 648" role="group" aria-label="Fließbild der Gasverdichterstation"></svg></div>
+   <p class="wisch">Das Fließbild lässt sich seitlich verschieben.</p>
+   <p id="msg" aria-live="polite"></p>
+  </div>
+  <div class="tray">
+   <div class="trh"><h3>Stationen bauen</h3><div class="ctl"><button id="bTip">Tipp</button><button id="bAll" class="go">Alles bauen</button><button id="bNeu">Neu</button></div></div>
+   <div class="pal" id="pal"></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="projekt" class="band"><div class="in">
+ <h2>Was dabei im PCS 7-Projekt entsteht</h2>
+ <p>Jede Station bringt eine Teilanlage in die technologische Hierarchie, ihre Messstellen aus der Liste des Import-Export-Assistenten, je Messstelle einen CFC-Plan aus dem Musterplan, dazu Ablaufketten und OS-Bilder. Die Zahlen sind eine Schätzung für dieses Modell und wachsen mit der Zahl der Verdichtereinheiten.</p>
+ <dl class="cnt" id="cnt"></dl>
+ <div class="two">
+  <div><h3>Technologische Hierarchie</h3><ul class="th" id="th"></ul></div>
+  <div><h3>Bauprotokoll</h3><ol class="log" id="log"></ol></div>
+ </div>
+</div></section>
+</main>
+
+<footer class="band foot alt"><div class="in">
+ <div class="row">
+  <div>
+   <svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)" role="img" aria-label="SLITek"><use href="#lg"/></svg>
+   <div style="margin-top:10px"><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="../datenschutz/">Datenschutzerklärung</a></p></div>
+   <p><a href="../zuckerfabrik/">Zur Zuckerfabrik</a> · <a href="../muellverbrennung/">Zur Müllverbrennung</a> · <a href="../biogas/">Zur Biogasanlage</a> · <a href="../">Zur Engineering-Seite mit Videos aus einem echten PCS 7-Projekt</a></p>
+  </div>
+  <div style="max-width:60ch">
+   <p>Fließbild, Werte und Kennfeld rechnet der Browser, die CFC-Pläne sind vereinfacht nachgebildet. Die Bausteintypen stammen aus der PCS 7 Advanced Process Library, die Werte sind typische Größenordnungen und keine Daten einer realen Anlage. Eine echte Antipumpregelung läuft meist in einem eigenen, schnellen Regler, hier zeigt PIDConL das Prinzip.</p>
+   <p>SIMATIC und PCS 7 sind Marken der Siemens AG.</p>
+  </div>
+ </div>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dT">
+ <div class="tb"><b id="dT">CFC</b><span class="path" id="dPath"></span><span class="tm">Testbetrieb</span><button id="dX" aria-label="Schließen">×</button></div>
+ <div class="dw">
+  <div class="dtabs" id="dTabs" role="tablist" aria-label="Pläne der Station"></div><div class="sheet"><svg id="cfc"></svg></div>
+  <aside class="da">
+   <div><h3 id="dN"></h3><p class="sta" id="dSt"></p><p id="dProz"></p></div>
+   <div><h4>Dieser Plan</h4><p id="dTx"></p></div>
+   <div><div id="dCtl"></div><button id="dF" aria-pressed="false">Störung auslösen</button>
+   <p class="small" style="color:#5b6b75">Gelb hinterlegt sind die Werte im Testbetrieb, sie kommen live aus der Simulation im Browser. Die Pläne sind vereinfacht nachgebildet.</p></div>
+  </aside>
+ </div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const de=(v,d=0)=>(+v||0).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const C1=222,C2=504,C3=786,BW=150;
+
+let R=800,PE=50,built=[];
+const fault={},run={},N={},grund={},wer={};
+const INIT={pe:1,pa:1,ve_T:15,ku_T:15};
+let V={...INIT};
+const S={dg_sp:1,as_sp:10,ku_sp:40,pa_sp:80};
+let fe={s:0,t:0},fl=20,ab=false,ko=10,bd=99,esdF=false,PI=1,PHI=0,PHIT=0,XS=0,NR=1,MAXP=false;
+const KS=['Grundstellung','Öl und Dichtgas','Gehäuse füllen','Saugarmatur öffnen','Antrieb starten','Laden','Lastbetrieb','Abfahren'];
+const FD=[0,4,5,3,0,6,0,5];
+const KA=['Antrieb aus, Armaturen zu, Antipumpventil offen','Ölpumpe an, Dichtgas auf die Dichtungen','Füllventil auf, Luft verdrängt, Druck steigt','Saugarmatur auf, Druckarmatur bleibt zu','Antrieb hoch, Gas kreist über das Antipumpventil','Druckarmatur auf, Antipumpventil schließt langsam','Stationsregelung führt die Drehzahl','Antipumpventil auf, Antrieb aus, Armaturen zu'];
+const KT=['Start Verdichter','Öldruck und Dichtgas da','Gehäusedruck gleich Saugdruck','Saugarmatur offen','Mindestdrehzahl erreicht','Laderampe fertig','Abfahren angefordert','Antrieb steht'];
+const KAP=550;
+const nE=()=>Math.ceil(R/500);
+const piMax=phi=>1+.95*(1.25*1.1025-.25*phi*phi);
+const xs=pi=>Math.sqrt(Math.max(0,pi-1)/1.6);
+const sp2=(pi,phi)=>Math.sqrt(Math.max(.25,((pi-1)/.95+.25*phi*phi)/1.25));
+const on=k=>!!run[k];
+const steht=k=>built.includes(k)&&!fault[k]&&!run[k];
+const zul=k=>steht(k)&&grund[k]=='zul';
+const lockd=k=>steht(k)&&grund[k]=='lock';
+const val=k=>()=>V[k]||0;
+function pNenn(){const nr=Math.ceil(R/KAP),phi=R/(nr*500),pi=Math.min(Math.max(1.05,S.pa_sp/PE),piMax(phi)),pt=Math.max(phi,xs(pi)*(1+S.as_sp/100));
+ return pt*500*nr*1000*.8/3600*2.3*288*(Math.pow(pi,.23)-1)/.82/1000}
+
+function motor(tag,ti,el,folge,raus,I,lim,tx){
+ const m=tag.split('_')[1],r=()=>on(el),ok=()=>!fault[el],fo=()=>!lockd(el);
+ return {tag,ti,el,
+  b:{fb:{t:'Pcs7DiIn',n:'FbkRun',x:C1,y:24,i:[['PV_In',r]],o:[['PV_Out',r]]},
+     pr:{t:'Pcs7DiIn',n:'Schutz',x:C1,y:128,i:[['PV_In',ok]],o:[['PV_Out',ok]]},
+     il:{t:'Intlk02',n:'Verr',x:C1,y:232,i:[['In1',fo],['In2',()=>true]],o:[['Out',fo]]},
+     ai:{t:'Pcs7AnIn',n:'Strom',x:C1,y:350,i:[['PV_In',val(I)]],o:[['PV_Out',val(I)]]},
+     mo:{t:'MotL',n:'Motor',x:C2,y:40,i:[['StartAut',()=>true],['StopAut',()=>false],['FbkRun',r],['Permit',()=>true],['Intlock',fo],['Protect',ok]],o:[['Start',r],['FbkRunOut',r]]},
+     mn:{t:'MonAnL',n:'I_Mon',x:C2,y:262,i:[['PV',val(I)],['PV_AH_Lim',()=>lim]],o:[['PV_Out',val(I)],['PV_AH_Act',()=>(V[I]||0)>lim]]},
+     do:{t:'Pcs7DiOu',n:'Start',x:C3,y:24,i:[['PV',r]],o:[['PV_Out',r]]}},
+  l:[['fb.PV_Out','mo.FbkRun'],['pr.PV_Out','mo.Protect'],['il.Out','mo.Intlock'],['mo.Start','do.PV'],['ai.PV_Out','mn.PV']],
+  rl:[[m+'_RM Rückmeldung','fb.PV_In'],[m+'_MS Motorschutz','pr.PV_In'],[folge,'il.In1'],[m+'_I Strom','ai.PV_In']],
+  rr:[['do.PV_Out',m+'_EIN Schütz'],['mo.FbkRunOut',raus]],tx};
+}
+function pid(tag,ti,el,o){
+ const pv=val(o.pv),sp=typeof o.sp=='string'?()=>S[o.sp]:o.sp,mv=val(o.mv);
+ return {tag,ti,el,ctl:o.ctl,
+  b:{ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:60,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     pc:{t:'PIDConL',n:'Regler',x:C2,y:30,i:[['PV',pv],['SP_Int',sp],['Gain',()=>o.g],['TI',()=>o.tn]],o:[['MV',mv],['ER',()=>sp()-pv()]]},
+     ao:{t:'Pcs7AnOu',n:'MV',x:C3,y:30,i:[['PV',mv]],o:[['PV_Out',mv]]}},
+  l:[['ai.PV_Out','pc.PV'],['pc.MV','ao.PV']],
+  rl:[[o.ein,'ai.PV_In']],rr:[['ao.PV_Out',o.aus]],
+  tx:o.tx||`PIDConL regelt die ${ti} auf den Sollwert SP_Int. Der Istwert kommt über den Kanalbaustein Pcs7AnIn, der Stellwert MV geht über Pcs7AnOu an ${o.wo}.`};
+}
+function ratio(tag,ti,el,o){
+ const ref=val(o.ref),f=o.f,spx=()=>ref()*f(),pv=val(o.pv),mv=val(o.mv);
+ return {tag,ti,el,ctl:o.ctl,
+  b:{mu:{t:'MUL_R',n:'Faktor',x:C1,y:30,i:[['IN1',ref],['IN2',f]],o:[['OUT',spx]]},
+     ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:150,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     pc:{t:'PIDConL',n:'Regler',x:C2,y:40,i:[['SP_Ext',spx],['SP_ExtLi',()=>true],['PV',pv],['Gain',()=>o.g],['TI',()=>o.tn]],o:[['MV',mv],['ER',()=>spx()-pv()]]},
+     ao:{t:'Pcs7AnOu',n:'MV',x:C3,y:40,i:[['PV',mv]],o:[['PV_Out',mv]]}},
+  l:[['mu.OUT','pc.SP_Ext'],['ai.PV_Out','pc.PV'],['pc.MV','ao.PV']],
+  rl:[[o.refT,'mu.IN1'],[o.ein,'ai.PV_In']],rr:[['ao.PV_Out',o.aus]],tx:o.tx};
+}
+function mon(tag,ti,el,o){
+ const pv=val(o.pv),L=()=>typeof o.lim=='function'?o.lim():o.lim;
+ return {tag,ti,el,
+  b:{ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:40,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     mn:{t:'MonAnL',n:'Mess',x:C2,y:30,i:[['PV',pv],['PV_AH_Lim',()=>L()[0]],['PV_WH_Lim',()=>L()[1]],['PV_WL_Lim',()=>L()[2]],['PV_AL_Lim',()=>L()[3]]],o:[['PV_Out',pv],['PV_AH_Act',()=>pv()>L()[0]],['PV_AL_Act',()=>pv()<L()[3]]]}},
+  l:[['ai.PV_Out','mn.PV']],rl:[[o.ein,'ai.PV_In']],rr:o.raus?[['mn.PV_Out',o.raus]]:[],tx:o.tx};
+}
+function vlv(tag,ti,el,folge,raus,offen,tx){
+ const v=tag.split('_')[1],fo=()=>!lockd(el),op=()=>!!offen(),cl=()=>!offen();
+ return {tag,ti,el,
+  b:{fo:{t:'Pcs7DiIn',n:'FbkOpen',x:C1,y:24,i:[['PV_In',op]],o:[['PV_Out',op]]},
+     fc:{t:'Pcs7DiIn',n:'FbkClose',x:C1,y:128,i:[['PV_In',cl]],o:[['PV_Out',cl]]},
+     il:{t:'Intlk02',n:'Verr',x:C1,y:232,i:[['In1',fo],['In2',()=>true]],o:[['Out',fo]]},
+     vl:{t:'VlvL',n:'Ventil',x:C2,y:40,i:[['OpenAut',op],['CloseAut',cl],['FbkOpen',op],['FbkClose',cl],['Permit',()=>true],['Intlock',fo]],o:[['Ctrl',op],['FbkOpenOut',op],['FbkCloseOut',cl]]},
+     do:{t:'Pcs7DiOu',n:'Ctrl',x:C3,y:24,i:[['PV',op]],o:[['PV_Out',op]]}},
+  l:[['fo.PV_Out','vl.FbkOpen'],['fc.PV_Out','vl.FbkClose'],['il.Out','vl.Intlock'],['vl.Ctrl','do.PV']],
+  rl:[[v+'_ZSO offen','fo.PV_In'],[v+'_ZSC zu','fc.PV_In'],[folge,'il.In1']],
+  rr:[['do.PV_Out',v+'_Y Magnetventil'],['vl.FbkOpenOut',raus]],tx};
+}
+const Ein=R=>Math.ceil(R/500)+1;
+
+/* Stationen. braucht: Reihenfolge beim Bauen. zu: ohne diese Stationen kein Gas. frei: Verriegelung, ? nur wenn gebaut. */
+const ST=[
+ {k:'eingang',a:'A10',n:'Eingang und Molchschleuse',kn:'Eingang',p:[80,300],braucht:[],frei:['?esd'],e:()=>1,eT:'Eingangsstrang',mst:()=>[0,6,0,6],os:1,
+  proz:'Die Fernleitung kommt mit 35 bis 70 bar an. Die Eingangsarmatur trennt die Station im Notfall von der Leitung, die Molchschleuse fängt Reinigungs- und Prüfmolche auf.',
+  pcs:'Armaturen als Ventilbausteine mit Endlagen, Druck- und Temperaturmessung, Molchmelder.',
+  ch:[vlv('A10_XV101','Eingangsarmatur','eingang','A80_ESD Notabschaltung','A20_PDI201\\Freigabe',()=>on('eingang'),'VlvL fährt die Eingangsarmatur, einen Kugelhahn mit Gas-über-Öl-Antrieb. Die Endlagen kommen über zwei Pcs7DiIn. Löst die Notabschaltung aus, verriegelt Intlk02 und die Armatur schließt.'),
+      mon('A10_PI102','Eingangsdruck','eingang',{pv:'pe',lim:[75,72,32,30],ein:'PT102 Eingang',tx:'Der Druck der ankommenden Leitung hängt davon ab, wie viel Gas unterwegs ist und wie weit die letzte Station entfernt liegt. MonAnL warnt, bevor er aus dem zulässigen Bereich läuft.'})]},
+ {k:'filter',a:'A20',n:'Filterabscheider',kn:'Filterabscheider',p:[235,300],braucht:['eingang'],zu:['eingang'],zuT:'kein Gas',warum:'Gefiltert wird das Gas, das durch den Eingang kommt: zuerst Eingang und Molchschleuse.',e:R=>Math.ceil(R/400),eT:'Filterabscheider',mst:n=>[0,2*n,0,3*n],os:1,
+  proz:'Staub, Rost aus der Leitung und Flüssigkeit würden die Laufräder des Verdichters beschädigen. Filterpatronen halten den Staub zurück, die Flüssigkeit sammelt sich im Sumpf.',
+  pcs:'Differenzdruck je Filter, Füllstand im Sumpf, Umschaltung auf den Reservefilter.',
+  ch:[mon('A20_PDI201','Differenzdruck Filter','filter',{pv:'fi_dp',lim:[.8,.6,0,0],ein:'PDT201 Filter',tx:'Der Differenzdruck steigt mit dem Quadrat der Gasmenge. Steigt er bei gleicher Menge, sind die Patronen zugesetzt und der Reservefilter übernimmt. Mehr Gas braucht mehr Filter.'}),
+      mon('A20_LI202','Flüssigkeit im Sumpf','filter',{pv:'fi_lvl',lim:[80,60,0,0],ein:'LT202 Sumpf',tx:'Kondensat und mitgerissene Flüssigkeit sammeln sich im Sumpf. Bei 60 % öffnet der Kondensatablass, ohne Kondensatbehälter steigt der Füllstand weiter.'})]},
+ {k:'kondensat',a:'A25',n:'Kondensatbehälter',kn:'Kondensat',p:[235,540],braucht:['filter'],warum:'Abgelassen wird aus dem Sumpf der Filter: zuerst der Filterabscheider.',e:()=>1,eT:'Behälter',mst:()=>[0,2,0,2],os:1,
+  proz:'Das Kondensat wird aus dem Sumpf in einen Behälter entspannt. Ein Tankwagen holt es ab, das ausgasende Gas geht in die Ausblaseleitung.',
+  pcs:'Ablassventil nach Füllstand, Behälterfüllstand mit Abholmeldung.',
+  ch:[vlv('A25_XV251','Kondensatablass','kondensat','A25_LSH252 Behälter nicht voll','A20_LI202\\Ablass',()=>on('kondensat')&&ab,'VlvL öffnet den Ablass, wenn der Sumpf 60 % erreicht, und schließt bei 20 %. Intlk02 sperrt, wenn der Behälter voll ist. Beobachten Sie FbkOpen im Testbetrieb.'),
+      mon('A25_LI252','Füllstand Kondensatbehälter','kondensat',{pv:'ko_lvl',lim:[90,80,0,0],ein:'LT252 Behälter',tx:'Mit jedem Ablass steigt der Füllstand. Bei 80 % meldet MonAnL, dann holt ein Tankwagen ab: daher der Sprung nach unten.'})]},
+ {k:'messung',a:'A30',n:'Gasmessung',kn:'Gasmessung',p:[400,300],braucht:['filter'],zu:['filter'],zuT:'kein Gas',warum:'Gemessen wird gefiltertes Gas, Staub verfälscht die Ultraschallzähler: zuerst der Filterabscheider.',e:R=>Math.ceil(R/600)+1,eT:'Messstrecken',mst:n=>[0,2*n,0,4*n+3],os:1,
+  proz:'Ultraschallzähler messen die Gasmenge, ein Prozess-Gaschromatograph die Zusammensetzung und den Brennwert. Aus beidem ergibt sich die Energie, nach der abgerechnet wird.',
+  pcs:'Mengenumwerter und Gaschromatograph rechnen eichpflichtig selbst, PCS 7 übernimmt die Werte über Modbus oder Profibus.',
+  ch:[mon('A30_FI301','Gasmenge','messung',{pv:'q',lim:()=>[R*1.25,R*1.15,0,0],ein:'FT301 Ultraschall',tx:'Die Gasmenge in tausend Normkubikmetern pro Stunde, umgerechnet auf 0 °C und 1,013 bar. Mit der Netzleitstelle folgt sie einem Tagesgang: morgens und abends mehr, nachts weniger.'}),
+      mon('A30_QI302','Brennwert','messung',{pv:'hs',lim:[12.8,12.5,10.2,9.8],ein:'QT302 Gaschromatograph',tx:'Der Brennwert von Erdgas der Gruppe H liegt um 11 kWh/m³ und schwankt mit der Herkunft. Gasmenge mal Brennwert ergibt den Energiefluss, bei dieser Station einige Gigawatt.'})]},
+ {k:'strom',a:'U10',n:'Umspannwerk',kn:'Umspannwerk',p:[400,540],braucht:[],e:R=>Math.ceil(R/1000)+1,eT:'Transformatoren',mst:n=>[n,4*n,0,4*n],os:1,
+  proz:'Die elektrischen Antriebe brauchen viel Leistung. Sie kommt aus dem 110-kV-Netz und wird auf die Spannung der Umrichter heruntertransformiert.',
+  pcs:'Leistungsschalter und Schutz in der Schaltanlage, PCS 7 übernimmt Meldungen und Messwerte über IEC 61850.',
+  ch:[mon('U10_JI101','Bezugsleistung','strom',{pv:'el',lim:()=>[nE()*22,nE()*20,0,0],ein:'JT101 Wirkleistung',tx:'Fast die ganze Bezugsleistung geht in die Antriebe der Verdichter. Sie steigt mit der Gasmenge und mit dem Druckverhältnis.'}),
+      mon('U10_TI102','Öltemperatur Transformator','strom',{pv:'tr_T',lim:[95,85,0,0],ein:'TT102 Trafoöl',tx:'Der Transformator erwärmt sich mit dem Quadrat seiner Last. Bei 85 °C warnt MonAnL, bei 95 °C löst der Schutz aus.'})]},
+ {k:'oel',a:'A45',n:'Schmieröl und Dichtgas',kn:'Öl und Dichtgas',p:[770,540],braucht:['strom'],frei:['strom'],warum:'Die Ölpumpen laufen elektrisch: zuerst das Umspannwerk.',e:Ein,eT:'Ölanlagen',mst:n=>[3*n,3*n,n,4*n],os:1,
+  proz:'Die Lager des Verdichters schwimmen auf Öl. Trockengasdichtungen halten das Gas an der Welle zurück, dafür bekommen sie gefiltertes Dichtgas mit etwas mehr Druck als im Gehäuse.',
+  pcs:'Ölpumpen mit Umschaltung auf die Reservepumpe, Öldruck und Öltemperatur, Dichtgas-Differenzdruckregelung.',
+  ch:[motor('A45_M451','Schmierölpumpe 1','oel','A45_LSL452 Öltank min','A40_SFC401\\Öldruck da','oe_I',40,'MotL fährt die Hauptölpumpe. Intlk02 schützt sie bei zu wenig Öl im Tank. Über die Randleiste meldet FbkRunOut der Ablaufkette des Verdichters, dass Öldruck da ist: ohne Öl kein Start.'),
+      pid('A45_PDIC453','Dichtgas über Gehäusedruck','oel',{pv:'dg_dp',sp:'dg_sp',mv:'dg_mv',ein:'PDT453 Dichtgas',aus:'PDV453 Dichtgasventil',g:1,tn:10,ctl:{k:'dg_sp',min:.5,max:2,st:.1,u:' bar',l:'Sollwert Dichtgas'},tx:'Das Dichtgas muss immer etwas über dem Druck im Verdichtergehäuse liegen, sonst gelangt ungefiltertes Gas an die Dichtflächen. PIDConL hält den Differenzdruck, das Dichtgas wird hinter dem Verdichter entnommen.'})]},
+ {k:'antrieb',a:'A50',n:'Antrieb und Umrichter',kn:'Antrieb',p:[575,540],braucht:['strom'],frei:['strom'],warum:'Der Elektromotor braucht Strom: zuerst das Umspannwerk.',e:Ein,eT:'Antriebe',mst:n=>[n,2*n,n,6*n],os:1,
+  proz:'Ein Elektromotor mit 10 bis 25 MW treibt den Verdichter. Der Frequenzumrichter stellt die Drehzahl und damit, wie stark der Verdichter den Druck erhöht.',
+  pcs:'Drehzahlsollwert als Kaskade aus der Stationsregelung, Umrichter über Profinet, Wicklungs- und Lagertemperaturen.',
+  ch:[pid('A50_SIC501','Drehzahl','antrieb',{pv:'ve_n',sp:()=>V.ve_nsp||0,mv:'an_mv',ein:'ST501 Drehzahl',aus:'SC501 Umrichter',g:.8,tn:5,tx:'Den Sollwert gibt nicht der Bediener vor, sondern die Druckregelung am Ausgang: eine Kaskade. Die Drehzahl steht in Prozent der Nenndrehzahl, unter 70 % läuft der Verdichter nicht stabil.'}),
+      mon('A50_JI502','Wellenleistung','antrieb',{pv:'pw',lim:()=>[NR*20,NR*18,0,0],ein:'JT502 Umrichter',tx:'Die Leistung steigt mit der Gasmenge und mit dem Druckverhältnis. Gas, das über das Antipumpventil im Kreis läuft, kostet Leistung, ohne etwas zu fördern.'})]},
+ {k:'verdichter',a:'A40',n:'Turboverdichter',kn:'Verdichter',p:[575,300],braucht:['messung','antrieb','oel','esd'],zu:['messung'],zuT:'kein Gas',frei:['antrieb','oel','esd','?kuehler'],warum:'Der Verdichter startet erst mit Gas aus der Messung, mit Antrieb, mit Schmieröl und Dichtgas und mit der Gaswarnung: zuerst Gasmessung, Antrieb, Öl und Dichtgas, Notabschaltung.',e:Ein,eT:'Verdichtereinheiten (n+1)',mst:n=>[2*n,6*n,2*n,10*n],sfc:n=>n,os:2,
+  proz:'Der Turboverdichter erhöht den Druck um das 1,2- bis 2-Fache und gleicht so aus, was die Leitung an Druck verliert. Unter einer Mindestmenge reißt die Strömung ab und schlägt zurück, das Pumpen. Das Antipumpventil verhindert es.',
+  pcs:'Anfahren als Ablaufkette (SFC), Antipumpregelung, Schwingungs- und Lagerüberwachung.',
+  ch:[{tag:'A40_SFC401',ti:'Anfahren des Verdichters',el:'verdichter',sfc:1,tx:'Die Ablaufkette fährt den Verdichter an: Öl und Dichtgas, Gehäuse mit Gas füllen, Saugarmatur auf, Antrieb hoch. Bis zum Laden läuft das Gas über das Antipumpventil im Kreis. Fällt eine Verriegelung, fährt die Kette ab.'},
+      pid('A40_FIC402','Antipumpregelung','verdichter',{pv:'as_pv',sp:'as_sp',mv:'as_mv',ein:'FT402 Saugmenge',aus:'FV402 Antipumpventil',g:2,tn:3,ctl:{k:'as_sp',min:5,max:20,st:1,u:' %',l:'Abstand zur Pumpgrenze'},tx:'Istwert ist der Abstand des Betriebspunkts zur Pumpgrenze in Prozent. Wird er kleiner als der Sollwert, öffnet das Antipumpventil und führt Gas von der Druckseite zurück auf die Saugseite. Im Kennfeld links sehen Sie den Betriebspunkt.'})]},
+ {k:'kuehler',a:'A60',n:'Gaskühler',kn:'Gaskühler',p:[770,300],braucht:['verdichter'],warum:'Gekühlt wird das Gas, das der Verdichter erwärmt: zuerst der Turboverdichter.',e:R=>Math.ceil(R/250),eT:'Kühlerfelder',mst:n=>[2*n,n,1,2*n+2],os:1,
+  proz:'Beim Verdichten wird das Gas 30 bis 50 °C wärmer. Luftkühler bringen es zurück unter 50 °C, sonst leidet die Umhüllung der Leitung.',
+  pcs:'Temperaturregelung über die Drehzahl der Lüfter, Schwingungsüberwachung je Lüfter.',
+  ch:[pid('A60_TIC601','Gastemperatur am Ausgang','kuehler',{pv:'ku_T',sp:'ku_sp',mv:'ku_mv',ein:'TT601 nach Kühler',aus:'SC601 Lüfter',g:1.5,tn:60,ctl:{k:'ku_sp',min:30,max:55,st:1,u:' °C',l:'Sollwert Gastemperatur'},tx:'PIDConL stellt die Drehzahl der Lüfter. Im Sommer und bei großem Druckverhältnis brauchen sie mehr Leistung. Über 50 °C warnt die Station, mehr verträgt die Umhüllung der Leitung nicht.'}),
+      motor('A60_M602','Kühlerlüfter 1','kuehler','A60_VSH603 Schwingung','A60_TIC601\\Lüfter bereit','ku_I',60,'MotL fährt einen der Lüfter. Intlk02 schaltet ihn bei zu starker Schwingung ab, etwa bei einem beschädigten Flügel. Die anderen Lüfter übernehmen.')]},
+ {k:'ausgang',a:'A70',n:'Ausgang und Stationsregelung',kn:'Ausgang',p:[1000,300],braucht:['kuehler'],zu:['verdichter'],zuT:'kein Gas',frei:['?esd'],warum:'Ins Ausgangsnetz geht gekühltes Gas: zuerst der Gaskühler.',e:()=>1,eT:'Ausgangsstrang',mst:()=>[0,4,1,6],os:2,
+  proz:'Über Rückschlagklappe und Ausgangsarmatur geht das Gas in die weiterführende Leitung. Hier sitzt die Stationsregelung: Sie hält den Ausgangsdruck und gibt den Antrieben die Drehzahl vor.',
+  pcs:'Ausgangsdruckregelung als Führungsregler der Drehzahlkaskade, Ausgangsarmatur, Begrenzungsregler für Druck und Temperatur.',
+  ch:[pid('A70_PIC701','Ausgangsdruck','ausgang',{pv:'pa',sp:'pa_sp',mv:'ve_nsp',ein:'PT701 Ausgang',aus:'A50_SIC501\\SP_Ext',g:.6,tn:30,ctl:{k:'pa_sp',min:60,max:100,st:1,u:' bar',l:'Sollwert Ausgangsdruck'},tx:'Der Führungsregler der Station: PIDConL vergleicht den Ausgangsdruck mit dem Sollwert und gibt über die Randleiste den Drehzahlsollwert an den Antrieb. Mehr Ausgangsdruck heißt größeres Druckverhältnis und mehr Leistung.'}),
+      vlv('A70_XV702','Ausgangsarmatur','ausgang','A80_ESD Notabschaltung','A30_FI301\\Freigabe',()=>on('ausgang'),'VlvL fährt die Ausgangsarmatur. Bei einer Notabschaltung schließt sie zusammen mit der Eingangsarmatur, die Station ist dann von beiden Leitungen getrennt.')]},
+ {k:'esd',a:'A80',n:'Notabschaltung und Gaswarnung',kn:'Notabschaltung',p:[575,85],braucht:['eingang'],warum:'Die Notabschaltung schließt die Eingangsarmatur: zuerst Eingang und Molchschleuse.',e:R=>Math.ceil(R/500)+2,eT:'Brandabschnitte',mst:n=>[0,3*n,0,6*n],os:1,
+  proz:'Gaswarnmelder und Flammenmelder überwachen die Verdichterhalle. Bei Gasalarm schließt die Notabschaltung Ein- und Ausgang und bläst den Verdichter über den Ausblasekamin aus.',
+  pcs:'Sicherheitsgerichtet in einer F-Steuerung (SIL), PCS 7 zeigt Meldungen und Zustände. Hier spielt „Störung auslösen“ einen Gasalarm.',
+  ch:[mon('A80_QI801','Gaswarnung Verdichterhalle','esd',{pv:'gw',lim:[40,20,0,0],ein:'QT801 Gaswarnmelder',tx:'Gemessen wird in Prozent der unteren Explosionsgrenze (UEG). Bei 20 % warnt die Anlage und schaltet die Lüftung hoch, bei 40 % löst die Notabschaltung aus. Probieren Sie „Störung auslösen“.'}),
+      vlv('A80_XV802','Ausblaseventil','esd','A80_ESD Notabschaltung','A40_SFC401\\Abfahren',()=>!!fault.esd&&bd<10,'Das Ausblaseventil ist im Normalbetrieb zu. Bei einer Notabschaltung öffnet es und entleert den Verdichter über den Ausblasekamin, damit kein Gas unter Druck in der Halle bleibt.')]},
+ {k:'leitstelle',a:'U30',n:'Netzleitstelle',kn:'Netzleitstelle',p:[1000,85],braucht:['ausgang'],warum:'Die Netzleitstelle steuert, was die Station ins Netz liefert: zuerst Ausgang und Stationsregelung.',e:()=>1,eT:'Fernwirkanbindung',mst:()=>[0,2,0,8],os:1,
+  proz:'Die Netzleitstelle des Fernleitungsbetreibers steuert viele Stationen. Sie bekommt die Messwerte und schickt Sollwerte und Fahrpläne, die Station fährt dann ferngesteuert.',
+  pcs:'Fernwirken über IEC 60870-5-104, Umschaltung zwischen örtlicher und ferngesteuerter Fahrweise.',
+  ch:[mon('U30_FY301','Gasmenge nach Fahrplan','leitstelle',{pv:'qsp',lim:()=>[R*1.25,R*1.15,0,0],ein:'IEC 104 Sollwert',tx:'Die Netzleitstelle schickt die Menge, die abgenommen wird: morgens und abends mehr, nachts weniger. Sinkt die Menge stark, kommen die laufenden Verdichter nahe an die Pumpgrenze.'}),
+      mon('U30_EI302','Energiefluss','leitstelle',{pv:'ef',lim:()=>[R*.0143,R*.0138,0,0],ein:'A30_QI302\\PV_Out',tx:'Gasmenge mal Brennwert, in Gigawatt: Durch diese Station fließt ein Vielfaches der Leistung eines großen Kraftwerks. Die Netzleitstelle bilanziert so das ganze Netz.'})]}
+];
+const byK=Object.fromEntries(ST.map(s=>[s.k,s]));
+const ORDER=['eingang','filter','messung','strom','oel','antrieb','esd','verdichter','kuehler','ausgang','kondensat','leitstelle'];
+const PAL=['verdichter','eingang','kuehler','strom','messung','esd','ausgang','oel','filter','leitstelle','antrieb','kondensat'];
+
+const ICON={
+ eingang:'<path class="gs" d="M-58 0H-30"/><path d="M-30 -14L-6 14V-14L-30 14Z"/><path class="gs" d="M-6 0H6"/><rect x="6" y="-18" width="48" height="36" rx="8"/><path class="ln" d="M-18 -14V-32M-28 -32H-8M18 -18V18M54 0H58"/>',
+ filter:'<rect x="-24" y="-46" width="48" height="86" rx="20"/><path class="ln" d="M-12 -28V12M0 -28V12M12 -28V12"/><path class="wat" d="M-16 28H16"/><path class="gs" d="M-58 0H-24M24 0H58"/>',
+ kondensat:'<rect x="-50" y="-20" width="100" height="40" rx="20"/><path class="wat" d="M-42 8H42"/><path class="ln" d="M0 -20V-50M-30 20V36M30 20V36M-38 36H-22M22 36H38"/>',
+ messung:'<path class="gs" d="M-58 0H58"/><rect x="-36" y="-14" width="42" height="28" rx="4"/><path class="ln" d="M-30 -14L-22 -28M0 -14L-8 -28"/><rect x="16" y="-48" width="36" height="34" rx="3"/><path class="ln" d="M22 -40H46M22 -32H46M22 -24H40M34 -14V0"/>',
+ verdichter:'<path class="gs" d="M-58 0H-44"/><path d="M-44 -34L38 -18V18L-44 34Z"/><path class="ln" d="M-24 -26V26M-2 -22V22M18 -20V20M0 26V50"/><path class="hot" d="M38 0H58"/>',
+ strom:'<circle class="ln" cx="-12" cy="0" r="20"/><circle class="ln" cx="12" cy="0" r="20"/><path class="el" d="M32 0H58M-12 -20V-44M-32 -44H8"/>',
+ antrieb:'<path class="el" d="M-58 0H-30"/><rect x="-30" y="-22" width="60" height="44" rx="6"/><path class="ln" d="M-18 -22V22M-6 -22V22M6 -22V22M18 -22V22M0 -50V-22"/><rect x="36" y="-26" width="20" height="52" rx="2"/><path class="ln" d="M40 -14H52M40 -4H52"/>',
+ oel:'<path class="hot" d="M-58 0H-30"/><rect x="-30" y="-14" width="52" height="34" rx="4"/><path class="hot" d="M-24 6H16"/><circle cx="40" cy="4" r="15"/><path class="ln" d="M40 4L50 -6M22 4H25"/>',
+ kuehler:'<path class="hot" d="M-58 0H-56"/><rect x="-56" y="-16" width="112" height="22" rx="3"/><path class="ln" d="M-48 -5H48"/><circle class="ln" cx="-28" cy="26" r="14"/><circle class="ln" cx="28" cy="26" r="14"/><path class="ln" d="M-42 26H-14M-28 12V40M14 26H42M28 12V40"/><path class="gs" d="M56 0H58"/>',
+ ausgang:'<path class="gs" d="M-58 0H-40"/><path d="M-40 -14L-16 14V-14L-40 14Z"/><path class="gs" d="M-16 0H4"/><path d="M4 -14V14L28 0Z"/><path class="ln" d="M28 -14V14M-28 -14V-30M-38 -30H-18M0 -50V-43"/><circle cx="0" cy="-34" r="9"/><path class="gs" d="M28 0H58"/>',
+ esd:'<path d="M-8 50V-36H8V50Z"/><path class="ln" d="M-16 -36H16M8 16H22M46 16H56M-34 -20V-12L-28 -6"/><path d="M22 4L46 28V4L22 28Z"/><circle cx="-34" cy="-12" r="13"/>',
+ leitstelle:'<rect x="-52" y="-30" width="66" height="44" rx="3"/><path class="ln" d="M-42 -18H4M-42 -8H-10M-42 2H-20M-19 14V26M-34 26H-4M36 46V-14M26 -26Q36 -36 46 -26M18 -34Q36 -52 54 -34M0 50V30"/>'
+};
+const MED={gas:'#e9c46a',heiss:'#e8763c',kond:'#8f8a80',el:'#7aa7e6',wel:'#a9bfcb',oel:'#c9a24a',aus:'#cfd8dc',sig:'#a98bd1'};
+const DUENN=['kond','el','oel','aus','sig','wel'];
+const PIPES=[['eingang','filter','gas','M138 300H177'],['filter','messung','gas','M293 300H342'],['messung','verdichter','gas','M458 300H517'],
+ ['verdichter','kuehler','heiss','M633 300H712'],['kuehler','ausgang','gas','M828 300H942'],['filter','kondensat','kond','M235 350V490'],
+ ['strom','antrieb','el','M458 540H517'],['antrieb','verdichter','wel','M575 490V350'],['oel','verdichter','oel','M712 540H650V330H633'],
+ ['verdichter','esd','aus','M575 250V135'],['ausgang','leitstelle','sig','M1000 250V135']];
+
+function zustand(){
+ for(const s of ST){run[s.k]=built.includes(s.k)&&!fault[s.k];delete grund[s.k];delete wer[s.k]}
+ let ch=true;
+ while(ch){ch=false;
+  for(const s of ST){if(!run[s.k])continue;
+   const fr=(s.frei||[]).filter(b=>b[0]!='?'||built.includes(b.slice(1))).map(b=>b.replace('?','')).filter(b=>!run[b]);
+   const zu=(s.zu||[]).filter(b=>!run[b]);
+   if(fr.length||zu.length){run[s.k]=false;grund[s.k]=fr.length?'lock':'zul';wer[s.k]=(fr.length?fr:zu).map(b=>byK[b].n);ch=true}}}
+}
+function tick(dt){
+ zustand();
+ const f=(k,t,tau=2)=>{const v=V[k]??0;V[k]=v+(t-v)*Math.min(1,dt/tau)};
+ const n=(k,a)=>(N[k]=(N[k]||0)*.92+(Math.random()-.5)*a*.35);
+ const mn=x=>Math.min(100,Math.max(0,x));
+ const tag=Date.now()/1000/240*2*Math.PI;
+ /* Eingang und Fahrplan */
+ f('pe',on('eingang')?PE+n('pe',.3):1,3);
+ f('qsp',on('leitstelle')?R*(1+.17*Math.sin(tag)+.09*Math.sin(2*tag+1)):R,2);
+ /* Verdichter: Ablaufkette */
+ if(on('verdichter')){if(fe.s==0||fe.s==7){fe.s=1;fe.t=0}else{fe.t+=dt;if(fe.s==4?(V.ve_n||0)>=68:fe.s<6&&fe.t>=FD[fe.s]){fe.s++;fe.t=0}}}
+ else if(fe.s>=1){if(fe.s<=6){fe.s=7;fe.t=0}else{fe.t+=dt;if(fe.t>=FD[7]){fe.s=0;fe.t=0}}}
+ const s=fe.s,lade=s==5?Math.min(1,fe.t/FD[5]):s==6?1:0,durch=on('ausgang')&&lade>0;
+ f('q',durch?(V.qsp||R)*lade*(1+n('q',.004)):0,2);
+ /* Betriebspunkt im Kennfeld */
+ NR=Math.max(1,Math.ceil((V.qsp||R)/KAP));
+ PHI=(V.q||0)/(NR*500);
+ let piZ=Math.max(1.05,S.pa_sp/Math.max(PE,1));
+ const pm=piMax(Math.max(PHI,.5));
+ MAXP=s==6&&durch&&piZ>pm;piZ=Math.min(piZ,pm);
+ PI=s==6?piZ:s==5?1.1+(piZ-1.1)*lade:s==4?1.1:s==7?1.05:1;
+ XS=xs(PI);
+ const ziel=XS*(1+S.as_sp/100);
+ PHIT=s>=4?Math.max(PHI,s==4||s==7?Math.max(ziel,.55):ziel):0;
+ const rec=PHIT>0?Math.max(0,PHIT-PHI)/PHIT:0;
+ f('ve_nsp',s==5||s==6?Math.max(70,sp2(PI,PHIT)*100):s==4?72:0,1.5);
+ f('ve_n',(V.ve_nsp||0)+(s?n('vn',.3):0),2);
+ f('as_pv',s>=4&&s<=6?(PHIT-XS)/Math.max(XS,.05)*100+n('ap',.4):0,2);
+ f('as_mv',s==4||s==7?100:s==5?mn(Math.max(rec*100,(1-lade)*100)):s==6?mn(rec*110+n('am',.5)):0,1.5);
+ const dh=2.3*288*(Math.pow(PI,.23)-1);
+ f('pw',s>=4?PHIT*500*NR*1000*.8/3600*dh/.82/1000*(1+n('pw',.01)):0,2);
+ f('an_mv',s?mn((V.ve_n||0)*.95+n('anm',.4)):0,2);
+ f('ve_T',s>=4?15+dh/.82/2.3+n('vT',.3):15,4);
+ /* Kühler und Ausgang */
+ const ku=on('kuehler')&&s>=4;
+ f('ku_T',ku?Math.min(V.ve_T||15,S.ku_sp)+n('kT',.2):V.ve_T||15,5);
+ f('ku_mv',ku?mn(15+((V.ve_T||15)-S.ku_sp)*3+n('km',.5)):0,3);
+ f('ku_I',ku?20+(V.ku_mv||0)*.4+n('kI',.5):0,1);
+ f('pa',built.includes('ausgang')?(durch?Math.max(PE,1)*PI+n('pa',.15):Math.max(1,S.pa_sp-4)):1,4);
+ /* Filter und Kondensat */
+ const fi=on('filter'),nf=byK.filter.e(R);
+ f('fi_dp',fi?.06+.5*Math.pow((V.q||0)/(nf*400),2)+n('fd',.004):0,2);
+ if(fi){fl=Math.min(95,fl+dt*(V.q||0)/Math.max(R,1)*1.4);
+  if(on('kondensat')){if(fl>=60)ab=true;if(ab){fl-=dt*9;if(fl<=20){fl=20;ab=false}}}else ab=false}else ab=false;
+ f('fi_lvl',fi?fl:0,.8);
+ if(ab)ko+=dt*1.6;if(ko>82)ko=12;
+ f('ko_lvl',built.includes('kondensat')?ko:0,1);
+ /* Messung */
+ const me=on('messung');
+ f('hs',me?11.2+.25*Math.sin(tag*.37)+n('hs',.01):0,4);
+ f('ef',me?(V.q||0)*(V.hs||11.2)/1000:0,3);
+ /* Strom und Öl */
+ f('el',on('strom')?(V.pw||0)/.96+.4+(V.ku_mv||0)*.004*byK.kuehler.e(R)+n('el',.02):0,2);
+ f('tr_T',on('strom')?35+40*Math.pow((V.el||0)/(nE()*20+2),2)+n('tT',.2):20,10);
+ const oe=on('oel');
+ f('oe_I',oe?28+n('oI',.8):0,1);f('dg_dp',oe?S.dg_sp+n('dg',.02):0,2);f('dg_mv',oe?mn(30+(S.dg_sp-1)*20+n('dgm',.5)):0,2);
+ /* Gaswarnung und Ausblasen */
+ if(fault.esd&&!esdF)bd=0;esdF=!!fault.esd;if(fault.esd)bd+=dt;
+ f('gw',built.includes('esd')?(fault.esd?45:Math.max(0,1.2+n('gw',.8))):0,fault.esd?1:3);
+}
+
+const fs=$('#fs');
+function drawFS(nk){
+ let p='',g='';
+ for(const [a,b,m,d] of PIPES){if(!built.includes(a)||!built.includes(b))continue;
+  const w=DUENN.includes(m)?6:8;
+  p+=`<path class="pb" d="${d}" style="stroke-width:${w}"/><path class="pf" id="p-${a}-${b}" d="${d}" style="stroke:${MED[m]};stroke-width:${w/2.3}"/>`}
+ for(const s of ST){const [x,y]=s.p;
+  if(!built.includes(s.k)){g+=`<g transform="translate(${x} ${y})"><rect class="ghost" x="-58" y="-50" width="116" height="100" rx="8"/><text class="gn" text-anchor="middle" y="6">?</text></g>`;continue}
+  g+=`<g class="st${s.k==nk?' neu':''}" id="g-${s.k}" data-k="${s.k}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${s.n}: CFC-Pläne öffnen">
+   <g class="ic">${ICON[s.k]}</g><circle class="lamp" cx="58" cy="-44" r="5"/>
+   <g class="lk" transform="translate(58 -26)"><rect x="-6" y="0" width="12" height="9" rx="1.5"/><path d="M-3.5 0V-3a3.5 3.5 0 0 1 7 0V0"/></g>
+   <text class="lbl" text-anchor="middle" y="70">${s.kn}</text><text class="val v1" text-anchor="middle" y="90"></text><text class="val v2" text-anchor="middle" y="108"></text></g>`}
+ const leer=built.length?'':'<text class="lbl fst" x="600" y="190" text-anchor="middle">Noch keine Station gebaut. Wählen Sie unten die erste.</text>';
+ fs.innerHTML=p+g+leer;
+}
+fs.addEventListener('click',e=>{const t=e.target.closest('.st');if(t)oeffne(t.dataset.k)});
+fs.addEventListener('keydown',e=>{const t=e.target.closest('.st');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();oeffne(t.dataset.k)}});
+
+function zeilen(k){
+ const lauf=fe.s>=4&&fe.s<=6;
+ switch(k){
+  case 'eingang':return[`${de(V.pe,1)} bar Eingang`,'Armatur offen'];
+  case 'filter':return[`Δp ${de(V.fi_dp,2)} bar`,`Sumpf ${de(V.fi_lvl)} %`];
+  case 'kondensat':return[ab?'Ablass offen':'Ablass zu',`Behälter ${de(V.ko_lvl)} %`];
+  case 'messung':return[`${de((V.q||0)/1000,2)} Mio. m³/h`,`${de(V.hs,2)} kWh/m³`];
+  case 'strom':return[`${de(V.el,1)} MW Bezug`,`Trafo ${de(V.tr_T)} °C`];
+  case 'oel':return['Öldruck da',`Dichtgas +${de(V.dg_dp,1)} bar`];
+  case 'antrieb':return fe.s?[`Drehzahl ${de(V.ve_n)} %`,`${de(V.pw,1)} MW`]:['bereit','wartet auf den Verdichter'];
+  case 'verdichter':return[KS[fe.s],lauf?`Druckverhältnis ${de(PI,2)}`:`${byK.verdichter.e(R)} Einheiten (n+1)`];
+  case 'kuehler':return[`${de(V.ve_T)} → ${de(V.ku_T)} °C`,`Lüfter ${de(V.ku_mv)} %`];
+  case 'ausgang':return[`Ausgang ${de(V.pa,1)} bar`,`Soll ${de(S.pa_sp)} bar`];
+  case 'esd':return['überwacht',`Gas ${de(V.gw,1)} % UEG`];
+  case 'leitstelle':return[`Soll ${de((V.qsp||0)/1000,2)} Mio. m³/h`,`${de(V.ef,1)} GW Energiefluss`];
+ }
+}
+function kennfeld(){
+ const X=x=>40+x/130*268,Y=p=>172-(p-1)/1.3*156,P=(x,p)=>X(x).toFixed(1)+' '+Y(p).toFixed(1);
+ let s='';
+ for(const p of [1.2,1.6,2])s+=`<path class="gl" d="M40 ${Y(p)}H308"/><text x="34" y="${Y(p)+4}" text-anchor="end">${de(p,1)}</text>`;
+ for(const x of [25,50,75,100,125])s+=`<text x="${X(x).toFixed(1)}" y="187" text-anchor="middle">${x}</text>`;
+ s+='<path class="ax" d="M40 12V172H308"/><text x="44" y="10">Druckverhältnis</text><text x="308" y="202" text-anchor="end">Volumenstrom in % der Auslegung</text>';
+ for(const sp of [.7,.8,.9,1,1.05]){let d='',lx=0,ly=0;
+  for(let x=0;x<=130;x+=2.5){const p=1+.95*(1.25*sp*sp-.25*(x/100)**2);if(p<1.02||x<xs(p)*100)continue;d+=(d?'L':'M')+P(x,p);lx=X(x);ly=Y(p)}
+  if(d)s+=`<path class="nl" d="${d}"/><text class="nt" x="${(lx-2).toFixed(1)}" y="${(ly-4).toFixed(1)}" text-anchor="end">${de(sp*100)} %</text>`}
+ let d='';for(let x=30;x<=96;x+=2){const p=1+1.6*(x/100)**2;if(p>2.3)break;d+=(d?'L':'M')+P(x,p)}
+ s+=`<path class="pg" d="${d}"/><text class="pgt" x="${X(44).toFixed(1)}" y="${Y(1.95).toFixed(1)}">Pumpgrenze</text>`;
+ const k=1+S.as_sp/100;d='';for(let x=30;x<=112;x+=2){const p=1+1.6*(x/100/k)**2;if(p>2.3)break;d+=(d?'L':'M')+P(x,p)}
+ s+=`<path class="rl" d="${d}"/>`;
+ if(fe.s>=4&&fe.s<=7)s+=`<circle class="bp${MAXP?' max':(V.as_mv||0)>3?' as':''}" cx="${X(Math.min(130,PHIT*100)).toFixed(1)}" cy="${Y(Math.min(2.3,PI)).toFixed(1)}" r="6"/>`;
+ $('#kf').innerHTML=s;
+}
+function upd(){
+ for(const k of built){const g=document.getElementById('g-'+k);if(!g)continue;
+  const L=zeilen(k),r=on(k),b=!!fault[k],lk=lockd(k),z=zul(k);
+  g.classList.toggle('on',r);g.classList.toggle('bad',b);g.classList.toggle('lock',lk);g.classList.toggle('zu',z);
+  g.querySelector('.v1').textContent=L[0];g.querySelector('.v2').textContent=b?(k=='esd'?'Gasalarm':'Störung'):lk?'verriegelt':z?(byK[k].zuT||'kein Zulauf'):L[1]}
+ const q=(V.q||0)>1,an={'eingang-filter':q,'filter-messung':q,'messung-verdichter':q||(fe.s>=2&&fe.s<=6),'verdichter-kuehler':q,'kuehler-ausgang':q,'filter-kondensat':ab,
+  'strom-antrieb':(V.pw||0)>.3,'antrieb-verdichter':(V.ve_n||0)>5,'oel-verdichter':on('oel')&&fe.s>=1,'verdichter-esd':!!fault.esd&&bd<10,'ausgang-leitstelle':on('ausgang')&&on('leitstelle')};
+ for(const [a,b] of PIPES){const p=document.getElementById(`p-${a}-${b}`);if(p)p.classList.toggle('on',!!an[a+'-'+b])}
+ const lauf=fe.s>=4&&fe.s<=6;
+ const K=[[de((V.q||0)/1000,2),'Mio. m³/h Erdgas durch die Station'],[de(V.ef||0,1),'GW Energiefluss im Gas'],[lauf?de(PI,2):'–','Druckverhältnis'],
+  [de(V.pw||0,1),'MW Antriebsleistung'],[`${lauf?NR:0} von ${byK.verdichter.e(R)}`,'Verdichtern in Betrieb'],[de(V.ku_T||15),'°C Gas am Ausgang']];
+ $('#kpi').innerHTML=K.map(([v,t])=>`<div><dt>${v}</dt><dd>${t}</dd></div>`).join('');
+ kennfeld();
+ const h=$('#emh'),s=fe.s;let tx='',err=false;
+ if(fault.esd){tx='Gasalarm: Die Notabschaltung hat Ein- und Ausgang geschlossen und bläst den Verdichter über den Ausblasekamin aus.';err=true}
+ else if(!built.includes('verdichter'))tx='Noch kein Verdichter. Er braucht Gas aus der Messung, Antrieb, Öl und Dichtgas und die Notabschaltung.';
+ else if(!s)tx=lockd('verdichter')?`Der Verdichter ist verriegelt: ${(wer.verdichter||[]).join(', ')} steht.`:'Der Verdichter steht.';
+ else if(s<4)tx=`Der Verdichter fährt an: ${KS[s]}.`;
+ else if(s==4)tx='Der Antrieb läuft hoch, das Gas läuft über das Antipumpventil im Kreis.';
+ else if(s==7)tx='Der Verdichter fährt ab, das Antipumpventil ist offen.';
+ else if(!on('ausgang'))tx='Der Verdichter läuft im Kreis über das Antipumpventil, bis Gaskühler und Ausgang gebaut sind.';
+ else if(MAXP){tx='Ausgangsdruck nicht erreichbar: Der Verdichter läuft mit Höchstdrehzahl. Sollwert in A70_PIC701 senken oder mehr Eingangsdruck.';err=true}
+ else if((V.ku_T||0)>50){tx='Gas über 50 °C, zu warm für die Leitung: Sollwert in A60_TIC601 senken.';err=true}
+ else if((V.as_mv||0)>3)tx=`Wenig Gas für ${NR>1?'die laufenden Verdichter':'den laufenden Verdichter'}: Das Antipumpventil ist ${de(V.as_mv)} % offen und hält ${de(S.as_sp)} % Abstand zur Pumpgrenze.`;
+ else tx=`Lastbetrieb mit ${de(V.as_pv)} % Abstand zur Pumpgrenze, das Antipumpventil ist zu.`;
+ h.textContent=tx;h.classList.toggle('err',err);
+ updD();
+}
+function status(t,err){const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err)}
+function lagetext(){
+ zustand();
+ const fz=ST.filter(s=>fault[s.k]);
+ if(fz.length){
+  const lk=ST.filter(s=>lockd(s.k)).map(s=>s.n),zu=ST.filter(s=>zul(s.k)).map(s=>s.n);
+  return status(`Störung in ${fz.map(s=>s.n).join(', ')}.${lk.length?` Verriegelt: ${lk.join(', ')}.`:''}${zu.length?` Ohne Gas: ${zu.join(', ')}.`:''}${fz.some(s=>s.k=='esd')?' Gasalarm: Ein- und Ausgang sind zu, der Verdichter wird ausgeblasen.':''}${fz.some(s=>s.k=='kuehler')&&built.includes('verdichter')?' Ohne Kühlung ginge zu heißes Gas in die Leitung, darum ist der Verdichter verriegelt.':''}`,1)}
+ if(!built.length)return status('Die Station ist leer. Bauen Sie die erste Station.');
+ if(built.length==ST.length)return status(`Die Station ist komplett: ${de(R/1000,2)} Mio. m³/h Erdgas von ${de(PE)} auf ${de(S.pa_sp)} bar, dafür rund ${de(pNenn(),1)} MW Antriebsleistung bei ${de(R*11.2/1000,1)} GW Energiefluss. Klicken Sie auf eine Station.`);
+ status(`${built.length} von ${ST.length} Stationen gebaut. Gebaute Stationen lassen sich anklicken.`);
+}
+function laufText(k){return k=='verdichter'?`Läuft: ${KS[fe.s]}`:k=='antrieb'&&!fe.s?'Bereit, wartet auf den Verdichter':'Läuft'}
+function gebaut(k){if(k=='filter')fl=20}
+function neu0(){fe={s:0,t:0};fl=20;ab=false;ko=10;bd=99;esdF=false}
+
+function bauen(k,still){
+ const s=byK[k];
+ if(built.includes(k)){oeffne(k);return}
+ const fehlt=s.braucht.filter(b=>!built.includes(b));
+ if(fehlt.length){
+  status(`${s.n} geht noch nicht. ${s.warum}`,1);
+  const b=document.querySelector(`.pal [data-k=${k}]`);if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}
+  return}
+ built.push(k);
+ gebaut(k);
+ const n=s.e(R),m=s.mst(n).reduce((x,y)=>x+y,0);
+ drawFS(k);pal();pcs();speichern();zeige(s.p[0]);
+ if(!still)status(`${s.n} gebaut. Im PCS 7-Projekt: Teilanlage ${s.a} mit ${de(m)} Messstellen. ${s.pcs}`);
+ if(built.length==ST.length)setTimeout(lagetext,still?0:2600);
+}
+function zeige(x){const b=document.querySelector('.fs');if(b.scrollWidth>b.clientWidth+4)b.scrollTo({left:x/1200*b.scrollWidth-b.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function pal(){
+ $('#pal').innerHTML=PAL.map(k=>{const s=byK[k],i=built.indexOf(k);
+  return `<button data-k="${k}" class="${i>=0?'done':''}">${s.n}<small>${i>=0?(i+1)+'. gebaut':s.a}</small></button>`}).join('');
+}
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bauen(b.dataset.k)});
+$('#bTip').addEventListener('click',()=>{
+ const c=PAL.filter(k=>!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b)));
+ if(!c.length)return status('Alle Stationen sind gebaut.');
+ for(const k of c){const b=document.querySelector(`.pal [data-k=${k}]`);b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),2500)}
+ status(`Jetzt möglich: ${c.map(k=>byK[k].n).join(', ')}.`);
+});
+let auto=0;
+$('#bAll').addEventListener('click',()=>{
+ clearInterval(auto);
+ auto=setInterval(()=>{const k=ORDER.find(k=>!built.includes(k));if(!k){clearInterval(auto);return}bauen(k)},450);
+});
+$('#bNeu').addEventListener('click',()=>{
+ clearInterval(auto);built=[];for(const k in fault)delete fault[k];V={...INIT};neu0();
+ drawFS();pal();pcs();speichern();lagetext();
+});
+$('#rR').addEventListener('input',e=>{R=+e.target.value;$('#oR').textContent=de(R)+'.000 m³/h';pcs();lagetext();speichern()});
+$('#rP').addEventListener('input',e=>{PE=+e.target.value;$('#oP').textContent=de(PE)+' bar';lagetext();speichern()});
+
+function pcs(){
+ const t={mst:0,cfc:0,sfc:0,os:built.length?1:0,di:0,do:0,ai:0,ao:0};
+ for(const k of built){const s=byK[k],n=s.e(R),[mo,vl,pi,mn]=s.mst(n),m=mo+vl+pi+mn;
+  t.mst+=m;t.cfc+=m+1;t.sfc+=s.sfc?s.sfc(n):0;t.os+=s.os;t.di+=3*mo+2*vl;t.do+=mo+vl;t.ai+=pi+mn;t.ao+=pi}
+ const sig=t.di+t.do+t.ai+t.ao;
+ const C=[[built.length,'Teilanlagen in der technologischen Hierarchie'],[t.mst,'Messstellen aus der Import-Export-Liste'],[t.cfc,'CFC-Pläne, je Messstelle einer plus Koordinierung'],
+  [t.sfc,'SFC-Ablaufketten, eine je Verdichtereinheit'],[t.os,'OS-Bilder mit Übersicht'],[sig,`Signale: ${de(t.di)} DI, ${de(t.do)} DO, ${de(t.ai)} AI, ${de(t.ao)} AO`],
+  [Math.ceil(t.mst/400),'Automatisierungssysteme bei rund 400 Messstellen je AS']];
+ $('#cnt').innerHTML=C.map(([v,d])=>`<div><dt>${de(v)}</dt><dd>${d}</dd></div>`).join('');
+ const th=[...built].sort((a,b)=>byK[a].a.localeCompare(byK[b].a));
+ $('#th').innerHTML=built.length?`<li><span class="fo"></span>Verdichterstation<ul>${th.map(k=>{const s=byK[k],m=s.mst(s.e(R)).reduce((x,y)=>x+y,0);
+  return `<li><span class="fo"></span>${s.a} ${s.kn}<ul>${s.ch.map(c=>`<li class="pl">${c.tag} ${c.ti}</li>`).join('')}<li class="mehr">und ${de(m-s.ch.length)} weitere Messstellen</li></ul></li>`}).join('')}</ul></li>`
+  :'<li class="empty">Noch leer, die Hierarchie wächst mit jeder Station.</li>';
+ $('#log').innerHTML=built.length?built.map(k=>{const s=byK[k],n=s.e(R),m=s.mst(n).reduce((x,y)=>x+y,0);
+  return `<li><b>${s.a} ${s.n}</b>, ${n} ${s.eT}, ${de(m)} Messstellen<br><span>${s.proz} ${s.pcs}</span></li>`}).join('')
+  :'<li class="empty">Noch keine Station gebaut.</li>';
+}
+
+/* CFC- und SFC-Plan */
+const dlg=$('#dlg'),cfc=$('#cfc');
+let dk=null,dc=0,slots=[];
+const fv=v=>typeof v=='boolean'?(v?'1':'0'):(Math.abs(v)>=100?v.toFixed(1):Math.abs(v)>=10?v.toFixed(2):v.toFixed(3));
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function cfcSVG(c){
+ const B=c.b,hb=b=>34+Math.max(b.i.length,b.o.length)*18+8;
+ const pIn=(id,p)=>{const b=B[id];return[b.x,b.y+43+b.i.findIndex(q=>q[0]==p)*18]};
+ const pOut=(id,p)=>{const b=B[id];return[b.x+BW,b.y+43+b.o.findIndex(q=>q[0]==p)*18]};
+ let H=0;for(const id in B)H=Math.max(H,B[id].y+hb(B[id]));H+=40;
+ let s=`<rect class="cs" width="1150" height="${H}"/><rect class="cb" width="150" height="${H}"/><rect class="cb" x="1000" width="150" height="${H}"/>`;
+ const off=[-10,-4,4,10,-7];
+ c.l.forEach(([a,b],j)=>{const[x1,y1]=pOut(...a.split('.')),[x2,y2]=pIn(...b.split('.')),xm=Math.round((x1+x2)/2)+off[j%5];
+  s+=`<path class="cl" d="M${x1} ${y1}H${xm}V${y2}H${x2}"/>`});
+ for(const[t,to]of c.rl){const[x,y]=pIn(...to.split('.'));s+=`<path class="cl" d="M148 ${y}H${x}"/><rect class="cr" x="3" y="${y-9}" width="145" height="18"/><text class="crt" x="7" y="${y+4}">${esc(t)}</text>`}
+ for(const[fr,t]of c.rr){const[x,y]=pOut(...fr.split('.'));s+=`<path class="cl" d="M${x} ${y}H1002"/><rect class="cr" x="1002" y="${y-9}" width="145" height="18"/><text class="crt" x="1006" y="${y+4}">${esc(t)}</text>`}
+ slots=[];let vb='';
+ for(const id in B){const b=B[id],h=hb(b);
+  s+=`<rect class="cb2" x="${b.x}" y="${b.y}" width="${BW}" height="${h}"/><rect class="chd" x="${b.x}" y="${b.y}" width="${BW}" height="32"/><text class="ctb" x="${b.x+6}" y="${b.y+14}">${b.n}</text><text class="ct" x="${b.x+6}" y="${b.y+27}">${b.t}</text>`;
+  b.i.forEach(([p,fn],i)=>{const y=b.y+43+i*18;s+=`<text class="ct" x="${b.x+5}" y="${y+4}">${p}</text>`;
+   vb+=`<rect class="cv" x="${b.x-52}" y="${y-8}" width="46" height="15"/><text class="cvt" id="cv${slots.length}" x="${b.x-9}" y="${y+4}" text-anchor="end"></text>`;slots.push(fn)});
+  b.o.forEach(([p,fn],i)=>{const y=b.y+43+i*18;s+=`<text class="ct" x="${b.x+BW-5}" y="${y+4}" text-anchor="end">${p}</text>`;
+   vb+=`<rect class="cv" x="${b.x+BW+6}" y="${y-8}" width="46" height="15"/><text class="cvt" id="cv${slots.length}" x="${b.x+BW+49}" y="${y+4}" text-anchor="end"></text>`;slots.push(fn)})}
+ s+=`<text class="ct" x="160" y="${H-12}">Plan ${c.tag}   Blatt 1</text>`;
+ cfc.setAttribute('viewBox',`0 0 1150 ${H}`);cfc.innerHTML=s+vb;
+}
+function sfcSVG(){
+ const x=250,top=40,dy=66,H=top+8*dy+40;let s=`<rect class="cs" width="1150" height="${H}"/>`;
+ KS.forEach((k,i)=>{const y=top+i*dy;
+  s+=`<rect class="sf" id="sf${i}" x="${x-80}" y="${y}" width="160" height="32"/>${i==0?`<rect fill="none" stroke="#222" x="${x-76}" y="${y+4}" width="152" height="24"/>`:''}<text class="sft" x="${x}" y="${y+21}" text-anchor="middle">S${i+1} ${k}</text>`;
+  s+=`<path class="cl" d="M${x} ${y+32}V${y+dy}M${x-14} ${y+49}H${x+14}"/><text class="sft" x="${x+22}" y="${y+53}">T${i+1}  ${KT[i]}</text>`;
+  s+=`<path class="cl" d="M${x+80} ${y+16}H${x+130}"/><rect class="cr" x="${x+130}" y="${y+5}" width="330" height="22"/><text class="sft" x="${x+138}" y="${y+21}">${KA[i]}</text>`});
+ const ye=top+8*dy;
+ s+=`<path class="cl" d="M${x} ${ye-14}V${ye+6}H${x-120}V${top-16}H${x}V${top}"/><path d="M${x-6} ${top-8}L${x} ${top-2}L${x+6} ${top-8}" class="cl"/>`;
+ const W=[['Drehzahl','%',()=>V.ve_n||0],['Druckverhältnis','',()=>PI],['Antipumpventil','% offen',()=>V.as_mv||0],['Gasmenge','Tsd. m³/h',()=>V.q||0],['Schrittzeit','s',()=>fe.t]];
+ slots=[];
+ s+=`<text class="ctb" x="820" y="${top+20}">Verdichtereinheit 1</text>`;
+ W.forEach(([t,u,fn],i)=>{const y=top+48+i*30;s+=`<text class="sft" x="820" y="${y+4}">${t}</text><rect class="cv" x="940" y="${y-9}" width="70" height="18"/><text class="cvt" id="cv${slots.length}" x="1004" y="${y+5}" text-anchor="end"></text><text class="sft" x="1018" y="${y+4}">${u}</text>`;slots.push(fn)});
+ cfc.setAttribute('viewBox',`0 0 1150 ${H}`);cfc.innerHTML=s;
+}
+function zeigeD(){
+ const s=byK[dk],c=s.ch[dc];
+ $('#dT').textContent=c.sfc?'SFC':'CFC';
+ $('#dPath').textContent=`[${c.tag} -- Verdichterstation\\${s.a} ${s.kn}]`;
+ $('#dTabs').innerHTML=s.ch.map((q,i)=>`<button role="tab" aria-selected="${i==dc}" data-i="${i}">${q.tag}</button>`).join('');
+ c.sfc?sfcSVG():cfcSVG(c);
+ slots=slots.map((fn,i)=>[document.getElementById('cv'+i),fn]);
+ $('#dN').textContent=`${s.a} ${s.n}`;$('#dProz').textContent=s.proz;
+ $('#dTx').textContent=`${c.tag}, ${c.ti}. ${c.tx}`;
+ const k=c.ctl;
+ $('#dCtl').innerHTML=k?`<label for="dS">${k.l} <output id="dO">${de(S[k.k],k.st<1?1:0)}${k.u}</output></label><input type="range" id="dS" min="${k.min}" max="${k.max}" step="${k.st}" value="${S[k.k]}">`:'';
+ if(k)$('#dS').addEventListener('input',e=>{S[k.k]=+e.target.value;$('#dO').textContent=de(S[k.k],k.st<1?1:0)+k.u});
+ updD();
+}
+function updD(){
+ if(!dlg.open||!dk)return;
+ for(const[el,fn]of slots)if(el)el.textContent=fv(fn());
+ if(byK[dk].ch[dc].sfc)for(let i=0;i<8;i++){const r=document.getElementById('sf'+i);if(r)r.classList.toggle('act',i==fe.s)}
+ const st=$('#dSt'),b=!!fault[dk],lk=lockd(dk),r=on(dk),s=byK[dk],w=(wer[dk]||[]).join(', ');
+ st.className='sta '+(b?'bad':lk?'lock':r?'on':'');
+ st.textContent=b?'Störung ausgelöst, die Station steht':lk?`Verriegelt: ${w} steht`:r?laufText(dk):`Steht: ${s.zuT||'kein Zulauf'}, ${w} steht`;
+ $('#dF').setAttribute('aria-pressed',b);$('#dF').textContent=b?'Störung quittieren':'Störung auslösen';
+}
+function oeffne(k){dk=k;dc=0;zeigeD();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}updD()}
+$('#dTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dc=+b.dataset.i;zeigeD()}});
+$('#dX').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target==dlg)dlg.close()});
+$('#dF').addEventListener('click',()=>{fault[dk]=!fault[dk];if(!fault[dk])delete fault[dk];zustand();lagetext();updD()});
+
+function speichern(){try{localStorage.setItem('gvs1',JSON.stringify({R,PE,built}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('gvs1')||'null');
+ if(d){R=+d.R||R;PE=+d.PE||PE;for(const k of d.built||[])if(byK[k]&&!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b))){built.push(k);gebaut(k)}}}catch(e){}
+$('#rR').value=R;$('#oR').textContent=de(R)+'.000 m³/h';$('#rP').value=PE;$('#oP').textContent=de(PE)+' bar';
+drawFS();pal();pcs();lagetext();
+for(let i=0;i<120;i++)tick(.25);
+upd();
+setInterval(()=>tick(.25),250);
+setInterval(upd,500);
+}
+</script>
+</body>
+</html>

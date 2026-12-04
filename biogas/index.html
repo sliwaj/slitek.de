@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biogasanlage in PCS 7</title>
+<style>
+/* VOICE  sachlich wie eine Anlagendokumentation, der Besucher baut selbst
+   IDEA   Schwesterseite von Zuckerfabrik, Muellverbrennung und Gasverdichter: eine landwirtschaftliche Biogasanlage mit Mais und Guelle, vom Fahrsilo bis zu Strom und Waerme
+   PICTURE das Fliessbild im dunklen Leitwarten-Band, Substrat braun und gruen von links, Biogas gelb nach oben zum BHKW, Strom blau und Waerme orange nach rechts
+   COLOUR Nachtblau und Weiss, Petrol aus dem Logo, Biogas gelb, Guelle braun, Mais oliv, Strom blau, Waerme orange, Gruen nur "laeuft", Rot nur Stoerung
+   TYPE   wie die Schwesterseiten
+   LAYOUT wie die Schwesterseiten: Baukasten links schmal, Fliessbild rechts gross; unter 900 px Fliessbild zuerst */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1418);--ink:light-dark(#15202b,#e4ecef);--mut:light-dark(#4a5a66,#9fb0ba);
+--line:light-dark(#d3dce1,#26363e);--alt:light-dark(#f1f5f6,#111d23);--pet:light-dark(#0b7c84,#3cc4c4);
+--run:#35d06a;--bad:#e5484d;--hero:light-dark(#0f1d24,#071014)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,3.6vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,48px);max-width:26ch}
+h2{font-size:clamp(28px,3.2vw,40px);margin-bottom:14px;max-width:30ch}
+h3{font-size:20px;letter-spacing:0;margin-bottom:10px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--pet)}
+button{font:500 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1.5px solid var(--pet);background:transparent;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,.st:focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:14px}
+.top .logo{height:38px;width:auto;display:block}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);text-decoration:none;font-weight:500;border-radius:4px}
+nav a:hover{background:var(--alt)}
+.hero{background:var(--hero);color:#eef3f5}
+.lead{color:#b9c8d0;font-size:18px;margin:12px 0 24px}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"plan view" "tray tray";gap:20px 26px;align-items:start}
+.plan{grid-area:plan}.view{grid-area:view}.tray{grid-area:tray}
+.trh{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-bottom:10px}
+.trh h3{margin:0}
+.plan label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:500;color:#cfdbe1}
+.plan output{font:600 26px/1 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;margin:2px 0 14px;accent-color:#3cc4c4}
+.tray h3{color:#dfe8ec}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pal button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid #2f4a54;background:#12232b;color:#e4ecef;padding:6px 12px;line-height:1.25}
+.pal button small{color:#86a3ad;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pal button:hover{border-color:#3cc4c4}
+.pal button.done{background:#0b3a3f;border-color:#1f6f74}
+.pal button.done small{color:#9fe3e3}
+.pal button.hint{box-shadow:0 0 0 2px #e9c46a}
+.pal button.no{animation:no .35s}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.hero .ctl button{border-color:#3a5560;color:#dfe8ec}
+.hero .ctl .go{background:#3cc4c4;border-color:#3cc4c4;color:#06141a}
+.fs{background:#0b161c;border:1px solid #24363f;border-radius:6px;overflow-x:auto}
+.fs svg{display:block;width:100%;min-width:760px;height:auto}
+.st{cursor:pointer;outline:none}
+.ic *{fill:#14262e;stroke:#5f7f8a;stroke-width:2;stroke-linejoin:round}
+.ic .ln{fill:none}.ic .wat{fill:none;stroke:#3b82c4}.ic .hot{fill:none;stroke:#b07a2a}.ic .fl{fill:#e8a33c;stroke:none;opacity:.2}.ic .mu{fill:#6b5a40;stroke:none;opacity:.35}
+.st.on .ic *{stroke:#c3e3e8}.st.on .ic .wat{stroke:#5aa7e6}.st.on .ic .hot{stroke:#e9a23b}.st.on .ic .mu{opacity:1}
+.st.on.feuer .ic .fl{opacity:1}
+.st.bad .ic *{stroke:#e5484d}
+.st:hover .ic *,.st:focus-visible .ic *{stroke:#fff}
+.lamp{fill:#4b5a62}.st.on .lamp{fill:var(--run)}.st.bad .lamp{fill:var(--bad)}
+.lk{display:none;fill:none;stroke:#e9c46a;stroke-width:2}.st.lock .lk{display:inline}
+.st text,.fst{paint-order:stroke;stroke:#0b161c;stroke-width:5px;stroke-linejoin:round}
+.lbl{font:600 18px Barlow,sans-serif;fill:#e4ecef}
+.val{font:16px Barlow,sans-serif;fill:#9fc0c9;font-variant-numeric:tabular-nums}
+.st.bad .v2{fill:#ff8a8d}.st.lock .v2{fill:#e9c46a}.st.zu .v2{fill:#86a3ad}
+.ghost{fill:none;stroke:#2c4049;stroke-width:1.5;stroke-dasharray:5 6}
+.gn{font:600 15px Barlow,sans-serif;fill:#3a535d}
+.pb{fill:none;stroke:#22343c;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.pf{fill:none;stroke-width:3.5;stroke-dasharray:7 9;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.pf.on{opacity:1;animation:fl 1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-16}}
+.neu{animation:neu .6s ease-out}
+@keyframes neu{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pf.on,.neu,.pal button.no{animation:none}}
+#msg{min-height:3.1em;margin:12px 0 0;color:#dfe8ec;font-weight:500}
+.wisch{display:none;font-size:14px;color:#8fa6b0;margin:6px 0 0}
+#msg.err{color:#ffb3b5}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin:8px 0 0;padding-top:16px;border-top:1px solid #24363f}
+.kpi dt{font:600 clamp(24px,2.6vw,30px)/1 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi dd{margin:4px 0 0;color:#b9c8d0;font-size:14px;line-height:1.3}
+.emw{margin-top:18px;padding-top:14px;border-top:1px solid #24363f}
+.emw h3{font-size:17px;color:#dfe8ec;margin-bottom:8px}
+.em{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.em div{background:#12232b;border:1px solid #2f4a54;border-radius:4px;padding:5px 2px 4px;text-align:center;line-height:1.15}
+.em span{display:block;font-size:13px;color:#b9c8d0}
+.em b{display:block;font:600 19px/1.15 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums}
+.em small{display:block;font-size:12px;color:#86a3ad;font-variant-numeric:tabular-nums}
+.em .ueb{border-color:var(--bad)}.em .ueb b{color:#ff8a8d}
+#emh{min-height:2.6em;color:#b9c8d0}
+#emh.err{color:#ffb3b5}
+.small{font-size:14px;color:#8fa6b0;margin-top:10px}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:16px 18px;margin:22px 0 30px}
+.cnt div{border-top:3px solid var(--pet);padding-top:10px}
+.cnt dt{font:600 clamp(30px,3.4vw,40px)/1 "Barlow Semi Condensed",sans-serif;color:var(--pet);font-variant-numeric:tabular-nums}
+.cnt dd{margin:6px 0 0;color:var(--mut);font-size:15px;line-height:1.35}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 48px;align-items:start}
+.th,.th ul{list-style:none;margin:0;padding-left:20px}
+.th{padding-left:0;font-size:16px}
+.th li{margin:3px 0}
+.fo::before{content:"";display:inline-block;width:15px;height:11px;margin-right:7px;border:1.5px solid var(--pet);border-radius:1px 4px 1px 1px;vertical-align:-1px}
+.pl{color:var(--mut);font-size:15px}.pl::before{content:"";display:inline-block;width:10px;height:12px;margin-right:8px;border:1.5px solid var(--mut);vertical-align:-1px}
+.mehr{color:var(--mut);font-size:14px;font-style:italic}
+.log{margin:0;padding-left:26px}
+.log li{margin-bottom:12px}
+.log span{color:var(--mut);font-size:15px}
+.empty{color:var(--mut);font-style:italic}
+.alt{background:var(--alt)}
+.foot{font-size:15px;color:var(--mut)}
+.foot .row{display:flex;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
+.foot .logo{height:30px;width:auto}
+.foot p{margin:0 0 6px}
+dialog{padding:0;border:0;border-radius:6px;width:min(1260px,97vw);max-width:none;max-height:95vh;background:#eef1f3;color:#15202b;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(4,10,14,.72)}
+.tb{display:flex;align-items:center;gap:12px;background:#1f3d4c;color:#fff;padding:0 6px 0 14px;min-height:46px;font-size:15px}
+.tb b{font-weight:600}
+.tb .path{color:#b9d0da;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tm{background:#ffe866;color:#222;padding:2px 9px;border-radius:3px;font-size:13px;font-weight:600;white-space:nowrap}
+.tb button{border:0;color:#fff;font-size:26px;line-height:1;padding:0 12px}
+.dw{max-height:calc(95vh - 46px);overflow:auto}
+.dtabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#dfe5e8;border-bottom:1px solid #c5cfd4}
+.dtabs button{border:1px solid #9fb1b9;background:#f7f9fa;color:#15202b;font-size:15px;padding:0 12px}
+.dtabs button[aria-selected=true]{background:#0b7c84;border-color:#0b7c84;color:#fff}
+.sheet{overflow:auto;background:#fff}
+.sheet svg{display:block;width:100%;min-width:780px;height:auto}
+.da{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px 30px;padding:16px 20px 20px;border-top:1px solid #c5cfd4;background:#f8fafa;font-size:16px}
+.da h3{font-size:22px;margin-bottom:6px}
+.da h4{font:600 16px Barlow,sans-serif;margin:16px 0 4px}
+.da h4:first-child{margin-top:0}
+.da p{margin:0 0 8px}
+.sta{font-weight:600}.sta.on{color:#13853a}.sta.bad{color:#c62f34}.sta.lock{color:#9a6a00}
+.da label{display:flex;justify-content:space-between;gap:10px;font-weight:500;margin-top:12px}
+.da output{font-weight:600;color:#0b7c84;font-variant-numeric:tabular-nums}
+.da input[type=range]{accent-color:#0b7c84}
+#dF{border-color:#c62f34;color:#c62f34;margin-top:10px;width:100%}
+#dF[aria-pressed=true]{background:#c62f34;color:#fff}
+.cs{fill:#fff}.cb{fill:#eef1f4}
+.cb2{fill:#fff;stroke:#222;stroke-width:1}.chd{fill:#d6dfe4;stroke:#222;stroke-width:1}
+.ct{font:12px Arial,sans-serif;fill:#15202b}.ctb{font:bold 13px Arial,sans-serif;fill:#15202b}
+.cl{fill:none;stroke:#222;stroke-width:1}
+.cv{fill:#fff59a;stroke:#9d8f2a;stroke-width:.8}.cvt{font:12px Arial,sans-serif;fill:#000}
+.cr{fill:#fff;stroke:#7d8c94;stroke-width:.8}.crt{font:10.5px Arial,sans-serif;fill:#1b3c8f}
+.sf{fill:#fff;stroke:#222;stroke-width:1.2}.sf.act{fill:#35d06a}
+.sft{font:13px Arial,sans-serif;fill:#15202b}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"view" "tray" "plan"}.kpi{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}.two{grid-template-columns:minmax(0,1fr)}.da{grid-template-columns:minmax(0,1fr)}.em{max-width:420px}}
+@media(max-width:600px){.wisch{display:block}.fs svg{min-width:900px}.sheet svg{min-width:980px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-inline:-12px;scrollbar-width:none}nav a{flex:none}.lead{font-size:17px}.tb .path{display:none}}
+.ic .gb{fill:none;stroke:#8a7a3a}.ic .gu{fill:none;stroke:#6b5a40}.ic .hw{fill:none;stroke:#8a4a2a}.ic .el{fill:none;stroke:#3b6fb0}.ic .ma{fill:#7c8a2e;stroke:none;opacity:.35}
+.st.on .ic .gb{stroke:#e9c46a}.st.on .ic .gu{stroke:#b08d5a}.st.on .ic .hw{stroke:#e8763c}.st.on .ic .el{stroke:#7aa7e6}.st.on .ic .ma{opacity:1;stroke:none}.st.on .ic .fl{stroke:none}
+.pal button small{flex:none}
+.leg{font-size:13px;color:#86a3ad;margin:6px 0 4px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs><clipPath id="karm"><rect x="300" y="28" width="90" height="72"/></clipPath>
+ <symbol id="lg" viewBox="0 0 520 100">
+  <rect width="100" height="100" rx="22" fill="#0b7c84"/>
+  <g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g>
+  <g transform="translate(128 0)" fill="none" stroke-width="14">
+   <g style="stroke:var(--l1)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g>
+   <g style="stroke:var(--l2)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#karm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g>
+  </g>
+ </symbol></defs>
+</svg>
+
+<header class="band top">
+ <a href="#anlage" aria-label="SLITek, zum Anfang"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
+ <nav aria-label="Seiten"><a href="#anlage">Anlage</a><a href="#projekt">PCS 7-Projekt</a><a href="../zuckerfabrik/">Zuckerfabrik</a><a href="../muellverbrennung/">Müllverbrennung</a><a href="../gasverdichter/">Gasverdichter</a><a href="../">Engineering-Seite</a></nav>
+</header>
+
+<main>
+<section id="anlage" class="band hero"><div class="in">
+ <h1>Eine Biogasanlage entsteht, Station für Station in PCS 7</h1>
+ <p class="lead">Substratmenge und Gülleanteil wählen, die Anlage in sinnvoller Reihenfolge bauen und zusehen, wie der Fermenter in Gang kommt und das Blockheizkraftwerk Strom und Wärme daraus macht. Ein Klick auf eine gebaute Station öffnet ihre CFC-Pläne im Testbetrieb.</p>
+ <div class="grid">
+  <div class="plan">
+   <label for="rR">Substrat am Tag <output id="oR">40 t</output></label>
+   <input type="range" id="rR" min="10" max="150" step="5" value="40">
+   <label for="rG">davon Gülle, der Rest Maissilage <output id="oG">50 %</output></label>
+   <input type="range" id="rG" min="0" max="100" step="5" value="50">
+   <dl class="kpi" id="kpi"></dl>
+   <div class="emw"><h3>Fermenter und Gasqualität</h3><div class="em" id="em"></div><p class="leg">Temperatur in °C, Raumbelastung in kg organischer Trockenmasse je m³ und Tag, Methan in Prozent, Schwefelwasserstoff in ppm.</p><p class="small" id="emh" aria-live="polite"></p></div>
+   <p class="small">Vereinfachte Simulation mit typischen Größenordnungen einer landwirtschaftlichen Anlage. Im Gasspeicher vergehen zehn Minuten je Sekunde, das Anfahren läuft zeitgerafft.</p>
+  </div>
+  <div class="view">
+   <div class="fs"><svg id="fs" viewBox="0 18 1200 648" role="group" aria-label="Fließbild der Biogasanlage"></svg></div>
+   <p class="wisch">Das Fließbild lässt sich seitlich verschieben.</p>
+   <p id="msg" aria-live="polite"></p>
+  </div>
+  <div class="tray">
+   <div class="trh"><h3>Stationen bauen</h3><div class="ctl"><button id="bTip">Tipp</button><button id="bAll" class="go">Alles bauen</button><button id="bNeu">Neu</button></div></div>
+   <div class="pal" id="pal"></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="projekt" class="band"><div class="in">
+ <h2>Was dabei im PCS 7-Projekt entsteht</h2>
+ <p>Jede Station bringt eine Teilanlage in die technologische Hierarchie, ihre Messstellen aus der Liste des Import-Export-Assistenten, je Messstelle einen CFC-Plan aus dem Musterplan, dazu Ablaufketten und OS-Bilder. Die Zahlen sind eine Schätzung für dieses Modell und wachsen mit der Substratmenge und der Zahl der Gasmotoren.</p>
+ <dl class="cnt" id="cnt"></dl>
+ <div class="two">
+  <div><h3>Technologische Hierarchie</h3><ul class="th" id="th"></ul></div>
+  <div><h3>Bauprotokoll</h3><ol class="log" id="log"></ol></div>
+ </div>
+</div></section>
+</main>
+
+<footer class="band foot alt"><div class="in">
+ <div class="row">
+  <div>
+   <svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)" role="img" aria-label="SLITek"><use href="#lg"/></svg>
+   <div style="margin-top:10px"><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="../datenschutz/">Datenschutzerklärung</a></p></div>
+   <p><a href="../zuckerfabrik/">Zur Zuckerfabrik</a> · <a href="../muellverbrennung/">Zur Müllverbrennung</a> · <a href="../gasverdichter/">Zur Gasverdichterstation</a> · <a href="../">Zur Engineering-Seite mit Videos aus einem echten PCS 7-Projekt</a></p>
+  </div>
+  <div style="max-width:60ch">
+   <p>Fließbild, Werte und Biologie rechnet der Browser, die CFC-Pläne sind vereinfacht nachgebildet. Die Bausteintypen stammen aus der PCS 7 Advanced Process Library, die Werte sind typische Größenordnungen und keine Daten einer realen Anlage. Gasausbeuten und Grenzen sind Faustzahlen aus der landwirtschaftlichen Praxis.</p>
+   <p>SIMATIC und PCS 7 sind Marken der Siemens AG.</p>
+  </div>
+ </div>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dT">
+ <div class="tb"><b id="dT">CFC</b><span class="path" id="dPath"></span><span class="tm">Testbetrieb</span><button id="dX" aria-label="Schließen">×</button></div>
+ <div class="dw">
+  <div class="dtabs" id="dTabs" role="tablist" aria-label="Pläne der Station"></div><div class="sheet"><svg id="cfc"></svg></div>
+  <aside class="da">
+   <div><h3 id="dN"></h3><p class="sta" id="dSt"></p><p id="dProz"></p></div>
+   <div><h4>Dieser Plan</h4><p id="dTx"></p></div>
+   <div><div id="dCtl"></div><button id="dF" aria-pressed="false">Störung auslösen</button>
+   <p class="small" style="color:#5b6b75">Gelb hinterlegt sind die Werte im Testbetrieb, sie kommen live aus der Simulation im Browser. Die Pläne sind vereinfacht nachgebildet.</p></div>
+  </aside>
+ </div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const de=(v,d=0)=>(+v||0).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const C1=222,C2=504,C3=786,BW=150;
+
+let R=40,G=50,built=[];
+const fault={},run={},N={},grund={},wer={};
+const INIT={fe_T:40,gk_T:20,wv_T:30,ft:.15};
+let V={...INIT};
+const S={fe_sp:42,tp_sp:5,gs_sp:50,wv_sp:80};
+let fe={s:0,t:0},ak=.6,vol=0,gok=false,fla=false,VENT=0,NB=0,LD=0,OLR=0,vg=55,gp=false;
+const KS=['Grundstellung','Vorschmieren','Gasstrecke prüfen','Starten und zünden','Synchronisieren','Lastaufnahme','Lastbetrieb','Abfahren'];
+const FD=[0,2,3,0,2,4,0,4];
+const KA=['Motor steht, Gasventile zu, Kühlwasser warm gehalten','Ölpumpe an, Lager und Turbolader bekommen Öl','Dichtheitskontrolle der Gasventile','Anlasser dreht, Zündung an, Gasventile auf','Frequenz und Phase angleichen, Schalter ein','Leistung hochfahren, Wärme an den Heizkreis','Leistung folgt dem Füllstand im Gasspeicher','Last runter, Schalter aus, Pumpen laufen nach'];
+const KT=['Gasspeicher über 30 %','Öldruck da','Gasstrecke dicht','Drehzahl über 1.400 1/min','Generatorschalter ein','Lastrampe fertig','Gasspeicher unter 10 % oder Störung','Nachlaufzeit vorbei'];
+const fG=()=>R*G/100,fM=()=>R*(100-G)/100;
+const nF=()=>Math.ceil(R/45);
+const gasN=()=>(fG()*22+fM()*200)/24;
+const ch4N=()=>{const g=fG()*22,m=fM()*200;return g+m?(g*.58+m*.52)/(g+m):.55};
+const pNenn=()=>gasN()*ch4N()*9.97*.40;
+const nB=()=>Math.max(1,Math.ceil(pNenn()*1.15/250));
+const olrN=()=>(fG()*.064+fM()*.285)*1000/(nF()*2500);
+const vcap=()=>Math.max(150,gasN()*6)*(built.includes('nachgaerer')?1:.15);
+const on=k=>!!run[k];
+const steht=k=>built.includes(k)&&!fault[k]&&!run[k];
+const zul=k=>steht(k)&&grund[k]=='zul';
+const lockd=k=>steht(k)&&grund[k]=='lock';
+const val=k=>()=>V[k]||0;
+
+function motor(tag,ti,el,folge,raus,I,lim,tx){
+ const m=tag.split('_')[1],r=()=>on(el),ok=()=>!fault[el],fo=()=>!lockd(el);
+ return {tag,ti,el,
+  b:{fb:{t:'Pcs7DiIn',n:'FbkRun',x:C1,y:24,i:[['PV_In',r]],o:[['PV_Out',r]]},
+     pr:{t:'Pcs7DiIn',n:'Schutz',x:C1,y:128,i:[['PV_In',ok]],o:[['PV_Out',ok]]},
+     il:{t:'Intlk02',n:'Verr',x:C1,y:232,i:[['In1',fo],['In2',()=>true]],o:[['Out',fo]]},
+     ai:{t:'Pcs7AnIn',n:'Strom',x:C1,y:350,i:[['PV_In',val(I)]],o:[['PV_Out',val(I)]]},
+     mo:{t:'MotL',n:'Motor',x:C2,y:40,i:[['StartAut',()=>true],['StopAut',()=>false],['FbkRun',r],['Permit',()=>true],['Intlock',fo],['Protect',ok]],o:[['Start',r],['FbkRunOut',r]]},
+     mn:{t:'MonAnL',n:'I_Mon',x:C2,y:262,i:[['PV',val(I)],['PV_AH_Lim',()=>lim]],o:[['PV_Out',val(I)],['PV_AH_Act',()=>(V[I]||0)>lim]]},
+     do:{t:'Pcs7DiOu',n:'Start',x:C3,y:24,i:[['PV',r]],o:[['PV_Out',r]]}},
+  l:[['fb.PV_Out','mo.FbkRun'],['pr.PV_Out','mo.Protect'],['il.Out','mo.Intlock'],['mo.Start','do.PV'],['ai.PV_Out','mn.PV']],
+  rl:[[m+'_RM Rückmeldung','fb.PV_In'],[m+'_MS Motorschutz','pr.PV_In'],[folge,'il.In1'],[m+'_I Strom','ai.PV_In']],
+  rr:[['do.PV_Out',m+'_EIN Schütz'],['mo.FbkRunOut',raus]],tx};
+}
+function pid(tag,ti,el,o){
+ const pv=val(o.pv),sp=typeof o.sp=='string'?()=>S[o.sp]:o.sp,mv=val(o.mv);
+ return {tag,ti,el,ctl:o.ctl,
+  b:{ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:60,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     pc:{t:'PIDConL',n:'Regler',x:C2,y:30,i:[['PV',pv],['SP_Int',sp],['Gain',()=>o.g],['TI',()=>o.tn]],o:[['MV',mv],['ER',()=>sp()-pv()]]},
+     ao:{t:'Pcs7AnOu',n:'MV',x:C3,y:30,i:[['PV',mv]],o:[['PV_Out',mv]]}},
+  l:[['ai.PV_Out','pc.PV'],['pc.MV','ao.PV']],
+  rl:[[o.ein,'ai.PV_In']],rr:[['ao.PV_Out',o.aus]],
+  tx:o.tx||`PIDConL regelt die ${ti} auf den Sollwert SP_Int. Der Istwert kommt über den Kanalbaustein Pcs7AnIn, der Stellwert MV geht über Pcs7AnOu an ${o.wo}.`};
+}
+function ratio(tag,ti,el,o){
+ const ref=val(o.ref),f=o.f,spx=()=>ref()*f(),pv=val(o.pv),mv=val(o.mv);
+ return {tag,ti,el,ctl:o.ctl,
+  b:{mu:{t:'MUL_R',n:'Faktor',x:C1,y:30,i:[['IN1',ref],['IN2',f]],o:[['OUT',spx]]},
+     ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:150,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     pc:{t:'PIDConL',n:'Regler',x:C2,y:40,i:[['SP_Ext',spx],['SP_ExtLi',()=>true],['PV',pv],['Gain',()=>o.g],['TI',()=>o.tn]],o:[['MV',mv],['ER',()=>spx()-pv()]]},
+     ao:{t:'Pcs7AnOu',n:'MV',x:C3,y:40,i:[['PV',mv]],o:[['PV_Out',mv]]}},
+  l:[['mu.OUT','pc.SP_Ext'],['ai.PV_Out','pc.PV'],['pc.MV','ao.PV']],
+  rl:[[o.refT,'mu.IN1'],[o.ein,'ai.PV_In']],rr:[['ao.PV_Out',o.aus]],tx:o.tx};
+}
+function mon(tag,ti,el,o){
+ const pv=val(o.pv),L=()=>typeof o.lim=='function'?o.lim():o.lim;
+ return {tag,ti,el,
+  b:{ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:40,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     mn:{t:'MonAnL',n:'Mess',x:C2,y:30,i:[['PV',pv],['PV_AH_Lim',()=>L()[0]],['PV_WH_Lim',()=>L()[1]],['PV_WL_Lim',()=>L()[2]],['PV_AL_Lim',()=>L()[3]]],o:[['PV_Out',pv],['PV_AH_Act',()=>pv()>L()[0]],['PV_AL_Act',()=>pv()<L()[3]]]}},
+  l:[['ai.PV_Out','mn.PV']],rl:[[o.ein,'ai.PV_In']],rr:o.raus?[['mn.PV_Out',o.raus]]:[],tx:o.tx};
+}
+function vlv(tag,ti,el,folge,raus,offen,tx){
+ const v=tag.split('_')[1],fo=()=>!lockd(el),op=()=>!!offen(),cl=()=>!offen();
+ return {tag,ti,el,
+  b:{fo:{t:'Pcs7DiIn',n:'FbkOpen',x:C1,y:24,i:[['PV_In',op]],o:[['PV_Out',op]]},
+     fc:{t:'Pcs7DiIn',n:'FbkClose',x:C1,y:128,i:[['PV_In',cl]],o:[['PV_Out',cl]]},
+     il:{t:'Intlk02',n:'Verr',x:C1,y:232,i:[['In1',fo],['In2',()=>true]],o:[['Out',fo]]},
+     vl:{t:'VlvL',n:'Ventil',x:C2,y:40,i:[['OpenAut',op],['CloseAut',cl],['FbkOpen',op],['FbkClose',cl],['Permit',()=>true],['Intlock',fo]],o:[['Ctrl',op],['FbkOpenOut',op],['FbkCloseOut',cl]]},
+     do:{t:'Pcs7DiOu',n:'Ctrl',x:C3,y:24,i:[['PV',op]],o:[['PV_Out',op]]}},
+  l:[['fo.PV_Out','vl.FbkOpen'],['fc.PV_Out','vl.FbkClose'],['il.Out','vl.Intlock'],['vl.Ctrl','do.PV']],
+  rl:[[v+'_ZSO offen','fo.PV_In'],[v+'_ZSC zu','fc.PV_In'],[folge,'il.In1']],
+  rr:[['do.PV_Out',v+'_Y Magnetventil'],['vl.FbkOpenOut',raus]],tx};
+}
+/* Stationen. braucht: Reihenfolge beim Bauen. zu: ohne diese Stationen kein Zulauf. frei: Verriegelung, ? nur wenn gebaut. */
+const ST=[
+ {k:'annahme',a:'A10',n:'Annahme und Fahrsilo',kn:'Annahme',p:[80,300],braucht:[],e:()=>1,eT:'Fahrsilo mit Waage',mst:()=>[1,0,0,4],os:1,
+  proz:'Maissilage lagert im Fahrsilo, ein Radlader holt sie täglich zum Feststoffeintrag. Jede Lieferung geht über die Fahrzeugwaage, damit belegt ist, was in die Anlage kam.',
+  pcs:'Fahrzeugwaage mit Lieferscheinen, Silovorrat, Sickersaftschacht.',
+  ch:[mon('A10_WI101','Fahrzeugwaage','annahme',{pv:'wa',lim:[44,40,0,0],ein:'WT101 Wiegebrücke',tx:'Jede Lieferung fährt über die Waage, Gewicht und Lieferant gehen ins Betriebstagebuch. Für die Abrechnung nach dem EEG muss belegt sein, welches Substrat in welcher Menge eingesetzt wurde.'}),
+      mon('A10_LI102','Silovorrat','annahme',{pv:'si',lim:[400,380,30,14],ein:'Vorrat in Tagen',tx:'Mais wird einmal im Jahr geerntet und siliert. Der Vorrat im Fahrsilo muss bis zur nächsten Ernte reichen, MonAnL warnt, wenn er knapp wird.'})]},
+ {k:'guelle',a:'A15',n:'Vorgrube Gülle',kn:'Vorgrube',p:[400,540],braucht:[],e:()=>1,eT:'Vorgrube',mst:()=>[2,2,0,3],os:1,
+  proz:'Die Gülle kommt aus dem Stall in die Vorgrube. Sie bringt Bakterien und Puffer mit und hält den Fermenter flüssig, liefert aber wenig Gas je Tonne.',
+  pcs:'Güllepumpe mit Trockenlaufschutz, Füllstand, Rührwerk in der Vorgrube.',
+  ch:[motor('A15_M151','Güllepumpe','guelle','A15_LSL152 Vorgrube min','A30_TIC301\\Zulauf Gülle','gu_I',25,'MotL fährt die Exzenterschneckenpumpe, die Gülle in den Fermenter fördert. Gepumpt wird mehrmals am Tag in kleinen Mengen, so bleibt die Fütterung gleichmäßig. Intlk02 schützt die Pumpe vor Trockenlauf.'),
+      mon('A15_LI152','Füllstand Vorgrube','guelle',{pv:'vg_lvl',lim:[90,80,15,10],ein:'LT152 Radar',tx:'Bei 70 % startet die Pumpe, bei 40 % stoppt sie. Ohne Fermenter kann sie nirgendwohin pumpen, dann läuft die Vorgrube voll.'})]},
+ {k:'eintrag',a:'A20',n:'Feststoffeintrag',kn:'Eintrag',p:[235,300],braucht:['annahme'],zu:['annahme'],zuT:'kein Mais',warum:'Eingetragen wird die Maissilage aus dem Fahrsilo: zuerst Annahme und Fahrsilo.',e:R=>Math.ceil(R/50),eT:'Feststoffdosierer',mst:n=>[3*n,0,n,2*n],os:1,
+  proz:'Der Radlader kippt die Silage in einen Dosierer auf Wiegezellen. Schnecken drücken sie unter dem Flüssigkeitsspiegel in den Fermenter.',
+  pcs:'Dosierung nach Gewicht, Eintragsschnecken, Fütterungsprogramm über den Tag.',
+  ch:[pid('A20_WIC201','Feststoffdosierung','eintrag',{pv:'ei_q',sp:()=>fM()/24,mv:'ei_mv',ein:'WT201 Wiegezellen',aus:'SC201 Schnecke',g:.8,tn:20,tx:'Der Dosierer steht auf Wiegezellen. PIDConL vergleicht die Gewichtsabnahme in Tonnen pro Stunde mit dem Sollwert aus der Tagesration und stellt die Drehzahl der Schnecke.'}),
+      motor('A20_M202','Eintragsschnecke','eintrag','A20_GSC203 Deckel zu','A30_TIC301\\Fütterung','ei_I',30,'MotL fährt die Schnecke, die Mais in den Fermenter drückt. Intlk02 sperrt, solange der Wartungsdeckel offen ist.')]},
+ {k:'fermenter',a:'A30',n:'Fermenter',kn:'Fermenter',p:[400,300],braucht:['eintrag','guelle'],warum:'Der Fermenter wird über die Vorgrube und den Feststoffeintrag gefüttert: zuerst beide.',e:()=>nF(),eT:'Fermenter je 2.500 m³',mst:n=>[3*n,2*n,n,8*n],os:2,
+  proz:'Im beheizten, gerührten Behälter bauen Bakterien ohne Luft das Substrat ab. Es entsteht Biogas aus gut der Hälfte Methan, der Rest ist vor allem Kohlendioxid.',
+  pcs:'Temperaturregelung über den Heizkreis, Rührwerke, Füllstand, Säureüberwachung FOS/TAC.',
+  ch:[pid('A30_TIC301','Fermentertemperatur','fermenter',{pv:'fe_T',sp:'fe_sp',mv:'fe_mv',ein:'TT301 Fermenter',aus:'TV301 Heizkreis',g:2,tn:120,ctl:{k:'fe_sp',min:35,max:52,st:1,u:' °C',l:'Sollwert Fermenter'},tx:'Die Bakterien arbeiten zwischen 37 und 44 °C am besten und vertragen keine schnellen Wechsel. PIDConL stellt das Ventil im Heizkreis, die Wärme kommt vom BHKW. Probieren Sie 50 °C: Die Biologie kippt.'}),
+      mon('A30_QI303','FOS/TAC','fermenter',{pv:'ft',lim:[.5,.4,0,0],ein:'QT303 Titrator',tx:'FOS/TAC setzt die flüchtigen Säuren ins Verhältnis zum Kalkpuffer. Unter 0,3 läuft die Biologie stabil, über 0,4 versäuert der Fermenter: zu viel Futter, zu kalt oder zu warm. Dann sinken Gasmenge und Methangehalt.'}),
+      motor('A30_M302','Rührwerk','fermenter','A30_LSL304 Füllstand min','A30_QI303\\Rührwerk läuft','ru_I',70,'MotL fährt eines der Tauchmotor-Rührwerke. Sie mischen frisches Substrat ein und lassen die Gasblasen aufsteigen. Mehr Trockenmasse macht den Brei zäher, der Strom steigt.')]},
+ {k:'nachgaerer',a:'A35',n:'Nachgärer mit Gasspeicher',kn:'Nachgärer',p:[575,300],braucht:['fermenter'],zu:['fermenter'],zuT:'kein Gärsubstrat',warum:'In den Nachgärer läuft, was aus dem Fermenter kommt: zuerst der Fermenter.',e:()=>nF(),eT:'Nachgärer',mst:n=>[2*n,n,0,5*n],os:1,
+  proz:'Hier gast der Rest aus, gut ein Zehntel des Biogases. Unter dem Doppelmembrandach sammelt sich das Gas der ganzen Anlage, der Speicher reicht für einige Stunden.',
+  pcs:'Füllstand des Gasspeichers, Stützluftgebläse, Über- und Unterdrucksicherung.',
+  ch:[mon('A35_LI351','Gasspeicher','nachgaerer',{pv:'gs_lvl',lim:[95,90,10,5],ein:'LT351 Seilzug',tx:'Ein Seilzug misst, wie hoch die innere Membran steht. Über 90 % geht die Fackel an, unter 10 % schaltet das BHKW ab, bei 30 % startet es wieder.'}),
+      motor('A35_M352','Stützluftgebläse','nachgaerer','A35_PSL353 Stützluft min','A35_LI351\\Dach gestützt','sl_I',8,'Das Gebläse hält die äußere Membran mit Luft straff, damit Wind und Schnee das Dach nicht eindrücken. MotL überwacht es, ein Ausfall wird sofort gemeldet.')]},
+ {k:'gaerrest',a:'A40',n:'Gärrestlager',kn:'Gärrestlager',p:[770,300],braucht:['nachgaerer'],zu:['nachgaerer'],zuT:'kein Gärrest',warum:'Ins Lager läuft der ausgegorene Rest aus dem Nachgärer: zuerst der Nachgärer.',e:R=>Math.ceil(R/40),eT:'Gärrestlager',mst:n=>[2*n,1,0,2*n],os:1,
+  proz:'Der Gärrest ist ein guter Dünger, darf aber nur zu bestimmten Zeiten aufs Feld. Das Lager fasst den Anfall mehrerer Monate und ist gasdicht abgedeckt.',
+  pcs:'Füllstand, Rührwerke vor dem Abpumpen, Entnahmestelle für Güllefässer.',
+  ch:[mon('A40_LI401','Füllstand Gärrestlager','gaerrest',{pv:'gl_lvl',lim:[95,85,0,0],ein:'LT401 Radar',tx:'Im Winter steigt der Füllstand, im Frühjahr und nach der Ernte wird ausgebracht. Hier läuft ein Jahr in vier Minuten.'}),
+      motor('A40_M402','Rührwerk Gärrestlager','gaerrest','A40_LSL403 Füllstand min','A45_M451\\Zulauf','gl_I',45,'Vor dem Abpumpen wird der Gärrest aufgerührt, damit sich keine Schwimmdecke bildet. MotL fährt das Rührwerk, Intlk02 sperrt bei zu wenig Füllstand.')]},
+ {k:'separator',a:'A45',n:'Separator',kn:'Separator',p:[770,540],braucht:['gaerrest'],zu:['gaerrest'],zuT:'kein Gärrest',warum:'Getrennt wird der Gärrest aus dem Lager: zuerst das Gärrestlager.',e:()=>1,eT:'Pressschneckenseparator',mst:()=>[2,1,0,3],os:1,
+  proz:'Eine Pressschnecke trennt den Gärrest in einen festen, lagerfähigen Dünger und eine Flüssigkeit, die sich leichter pumpen und ausbringen lässt.',
+  pcs:'Pressschnecke, Pumpe, Trockensubstanz im Feststoff.',
+  ch:[motor('A45_M451','Pressschnecke','separator','A45_LSH452 Abwurf voll','A40_LI401\\Entnahme','se_I',20,'Die Schnecke presst den Gärrest gegen ein Sieb. Feste Stoffe fallen auf einen Haufen, die Flüssigkeit geht zurück ins Lager. Intlk02 stoppt die Schnecke, wenn der Abwurf voll ist.'),
+      mon('A45_QI452','Trockensubstanz fest','separator',{pv:'sp_ts',lim:[35,32,20,18],ein:'QT452 NIR-Sensor',tx:'Je trockener der Feststoff, desto günstiger der Transport. Ein Nahinfrarot-Sensor misst den Trockensubstanzgehalt, typisch sind 25 bis 30 %.'})]},
+ {k:'gasreinigung',a:'A50',n:'Gasreinigung und -trocknung',kn:'Gasreinigung',p:[575,85],braucht:['fermenter'],zu:['fermenter'],zuT:'kein Biogas',warum:'Gereinigt wird das Biogas aus dem Fermenter: zuerst der Fermenter.',e:()=>1,eT:'Gasstrecke',mst:()=>[3,2,1,6],os:1,
+  proz:'Das Biogas ist feucht und enthält Schwefelwasserstoff. Ein Gaskühler holt das Wasser heraus, ein Aktivkohlefilter den Schwefel, ein Gebläse bringt den Druck für die Motoren.',
+  pcs:'Taupunktregelung mit Kältemaschine, Gasanalyse für Methan, Sauerstoff und Schwefelwasserstoff.',
+  ch:[pid('A50_TIC501','Gastrocknung','gasreinigung',{pv:'gk_T',sp:'tp_sp',mv:'gk_mv',ein:'TT501 nach Gaskühler',aus:'A50_M502 Kältemaschine',g:1,tn:60,ctl:{k:'tp_sp',min:3,max:15,st:1,u:' °C',l:'Sollwert Taupunkt'},tx:'Biogas ist wassergesättigt. Im Gaskühler kondensiert das Wasser aus. PIDConL hält die Temperatur nach dem Kühler und damit den Taupunkt. Feuchtes Gas setzt die Aktivkohle zu, dann steigt der Schwefelwasserstoff.'}),
+      mon('A50_QI502','Schwefelwasserstoff','gasreinigung',{pv:'h2s',lim:[150,100,0,0],ein:'QT502 Gasanalyse',tx:'Schwefelwasserstoff aus dem Eiweiß im Substrat bildet im Motor Säure. Etwas Luft im Gasraum lässt Bakterien den Schwefel binden, der Aktivkohlefilter holt den Rest heraus. Viel Gülle bringt viel Schwefel.'})]},
+ {k:'netz',a:'U10',n:'Netzanschluss',kn:'Netzanschluss',p:[1000,85],braucht:[],e:()=>1,eT:'Trafostation',mst:()=>[0,2,0,6],os:1,
+  proz:'Der Generatorstrom wird auf Mittelspannung transformiert und ins Netz eingespeist. Der Netz- und Anlagenschutz trennt das BHKW, wenn das Netz gestört ist.',
+  pcs:'Zähler und Schutz in der Trafostation, Messwerte über Modbus, Leistungsvorgabe des Netzbetreibers.',
+  ch:[mon('U10_JI101','Einspeiseleistung','netz',{pv:'exp',lim:()=>[nB()*250*1.05,nB()*250,-200,-300],ein:'JT101 Zähler',tx:'Eingespeist wird der Strom abzüglich Eigenbedarf für Rührwerke, Pumpen und Gebläse. Steht das BHKW, bezieht die Anlage Strom, der Wert wird negativ.'}),
+      mon('U10_FI102','Netzfrequenz','netz',{pv:'hz',lim:[51.5,50.2,49.8,47.5],ein:'NA-Schutz',tx:'Der Netz- und Anlagenschutz trennt das BHKW vom Netz, wenn Spannung oder Frequenz den zulässigen Bereich verlassen. Probieren Sie „Störung auslösen“: Das BHKW fährt ab, der Gasspeicher füllt sich, die Fackel übernimmt.'})]},
+ {k:'bhkw',a:'A60',n:'Blockheizkraftwerk',kn:'BHKW',p:[770,85],braucht:['gasreinigung','netz'],zu:['gasreinigung'],zuT:'kein Biogas',frei:['netz'],warum:'Das BHKW braucht gereinigtes Gas und einen Netzanschluss für den Strom: zuerst Gasreinigung und Netzanschluss.',e:()=>nB(),eT:'Gasmotoren je 250 kW',mst:n=>[4*n,3*n,2*n,14*n],sfc:n=>n,os:2,
+  proz:'Gasmotoren treiben Generatoren an. Rund 40 % der Energie im Gas werden Strom, gut 40 % nutzbare Wärme aus Kühlwasser und Abgas. Das ist Kraft-Wärme-Kopplung.',
+  pcs:'Start als Ablaufkette (SFC), Leistung nach Gasspeicher, Motorsteuerung des Herstellers über Profinet.',
+  ch:[{tag:'A60_SFC601',ti:'Start Gasmotor',el:'bhkw',sfc:1,tx:'Die Ablaufkette startet den Gasmotor: vorschmieren, Gasstrecke auf Dichtheit prüfen, starten und zünden, mit dem Netz synchronisieren, dann langsam Last aufnehmen. Fällt der Gasspeicher unter 10 %, fährt sie ab und lässt den Motor nachkühlen.'},
+      pid('A60_LIC602','Leistung nach Gasspeicher','bhkw',{pv:'gs_lvl',sp:'gs_sp',mv:'bk_last',ein:'A35_LI351\\PV_Out',aus:'Motorsteuerung Leistung',g:1.5,tn:300,ctl:{k:'gs_sp',min:20,max:80,st:5,u:' %',l:'Sollwert Gasspeicher'},tx:'Das BHKW soll das Gas verwerten, das der Fermenter liefert, nicht mehr und nicht weniger. PIDConL hält deshalb den Gasspeicher auf dem Sollwert und gibt die Leistung vor. Reicht ein Motor nicht, startet der nächste.'}),
+      mon('A60_TI603','Abgastemperatur','bhkw',{pv:'ab_T',lim:[560,530,0,0],ein:'TT603 nach Turbolader',tx:'Die Abgastemperatur zeigt, wie gleichmäßig der Motor verbrennt, sie steigt mit der Last. Ein Wärmetauscher holt danach noch Wärme für das Nahwärmenetz heraus.'})]},
+ {k:'waerme',a:'A70',n:'Wärmenetz',kn:'Wärmenetz',p:[1000,300],braucht:['bhkw'],zu:['bhkw'],zuT:'keine Wärme',warum:'Verteilt wird die Wärme des BHKW: zuerst das Blockheizkraftwerk.',e:()=>1,eT:'Wärmeverteilung',mst:()=>[3,3,2,6],os:1,
+  proz:'Die Wärme geht zuerst an den Fermenter, der Rest über einen Pufferspeicher ins Nahwärmenetz zu Häusern, Ställen oder einer Trocknung. Was keiner braucht, gibt der Notkühler ab.',
+  pcs:'Vorlaufregelung, Pufferspeicher, Wärmemengenzähler, Notkühler.',
+  ch:[pid('A70_TIC701','Vorlauf Nahwärmenetz','waerme',{pv:'wv_T',sp:'wv_sp',mv:'wv_mv',ein:'TT701 Vorlauf',aus:'TV701 Mischventil',g:1,tn:90,ctl:{k:'wv_sp',min:65,max:90,st:1,u:' °C',l:'Sollwert Vorlauf'},tx:'Die Wärme aus Kühlwasser und Abgas kommt mit rund 90 °C. PIDConL mischt Rücklauf bei und hält den Vorlauf ins Nahwärmenetz auf dem Sollwert.'}),
+      mon('A70_JI702','Wärmeleistung','waerme',{pv:'pth',lim:()=>[nB()*270*1.1,nB()*270,0,0],ein:'Wärmemengenzähler',tx:'Genutzte Wärme verbessert die Wirtschaftlichkeit der Anlage deutlich. Ein Teil heizt den Fermenter, im Winter mehr als im Sommer.'})]},
+ {k:'fackel',a:'A80',n:'Gasfackel',kn:'Fackel',p:[235,85],braucht:['fermenter'],warum:'Die Fackel verbrennt überschüssiges Biogas aus dem Fermenter: zuerst der Fermenter.',e:()=>1,eT:'Notfackel',mst:()=>[1,2,0,3],os:1,
+  proz:'Kann das BHKW das Gas nicht abnehmen, verbrennt es die Fackel. Sie ist vorgeschrieben: Methan wirkt viel stärker aufs Klima als Kohlendioxid und darf nicht entweichen.',
+  pcs:'Gasventil nach Gasspeicher, Flammenüberwachung, Zündung, Betriebsstundenzähler.',
+  ch:[vlv('A80_XV801','Gasventil Fackel','fackel','A80_BS802 Flamme da','A35_LI351\\Fackel an',()=>on('fackel')&&fla,'VlvL öffnet das Gasventil zur Fackel, wenn der Gasspeicher 90 % erreicht, und schließt bei 75 %. Ohne Flammenmeldung verriegelt Intlk02. Beobachten Sie FbkOpen, wenn das BHKW gestört ist.'),
+      mon('A80_FI803','Gasmenge Fackel','fackel',{pv:'fl_q',lim:()=>[gasN()*1.6,gasN()*1.4,0,0],ein:'FT803 Fackel',tx:'Was die Fackel verbrennt, bringt kein Geld und muss im Betriebstagebuch stehen. Sie springt an, wenn das BHKW gestört ist oder weniger Gas abnimmt, als der Fermenter liefert.'})]}
+];
+const byK=Object.fromEntries(ST.map(s=>[s.k,s]));
+const ORDER=['annahme','guelle','eintrag','fermenter','fackel','nachgaerer','gasreinigung','netz','bhkw','waerme','gaerrest','separator'];
+const PAL=['bhkw','annahme','nachgaerer','netz','fermenter','fackel','waerme','guelle','gasreinigung','separator','eintrag','gaerrest'];
+
+const ICON={
+ annahme:'<path class="ln" d="M-56 34V-4M44 34V-4M-58 34H58"/><path class="ma" d="M-50 34Q-6 -30 38 34Z"/><path d="M-50 34Q-6 -30 38 34"/><rect x="-58" y="40" width="116" height="8" rx="2"/>',
+ guelle:'<path class="ln" d="M-58 -10H58"/><rect x="-46" y="-10" width="70" height="46" rx="3"/><path class="gu" d="M-40 6H18"/><circle cx="44" cy="-26" r="12"/><path class="ln" d="M10 -10V-26H32M56 -26H58M44 -38V-50"/>',
+ eintrag:'<path d="M-40 -42H28L12 -8H-24Z"/><rect x="-46" y="-8" width="92" height="22" rx="4"/><path class="ln" d="M-38 3L-30 -4L-22 10L-14 -4L-6 10L2 -4L10 10L18 -4L26 10L34 3"/><path class="ma" d="M-30 -36H18L8 -14H-18Z"/><path class="ln" d="M46 3H58M-58 3H-46"/>',
+ fermenter:'<rect x="-52" y="-12" width="104" height="54" rx="3"/><path class="gb" d="M-52 -12Q0 -52 52 -12"/><path class="gu" d="M-46 10H46"/><path class="ln" d="M-22 -4V28M-32 28H-12M24 -4V22M16 22H32"/>',
+ nachgaerer:'<rect x="-54" y="0" width="108" height="40" rx="3"/><path class="gb" d="M-54 0Q0 -58 54 0"/><path class="gb" d="M-44 0Q0 -42 44 0"/><path class="gu" d="M-48 22H48"/>',
+ gaerrest:'<rect x="-56" y="2" width="112" height="36" rx="3"/><path class="ln" d="M-56 2Q0 -30 56 2"/><path class="gu" d="M-50 20H50"/><path class="ln" d="M-58 -20H-40"/>',
+ separator:'<rect x="-48" y="-22" width="80" height="26" rx="12"/><path class="ln" d="M-40 -9L-32 -18L-24 0L-16 -18L-8 0L0 -18L8 0L16 -18L24 -9"/><rect x="34" y="-18" width="18" height="18"/><path class="gu" d="M-58 -9H-48M-20 4V30"/><path class="ma" d="M8 12L26 40H-10Z"/>',
+ gasreinigung:'<rect x="-44" y="-44" width="30" height="84" rx="9"/><path class="ln" d="M-38 -24H-20M-38 -14H-20M-38 -4H-20"/><rect x="6" y="-30" width="38" height="56" rx="3"/><path class="ln" d="M12 -18H38M12 -6H38M12 6H38M25 26V40"/><path class="gb" d="M-58 0H-44M-14 -20H6M44 0H58"/>',
+ bhkw:'<rect x="-56" y="-26" width="112" height="56" rx="3"/><rect x="-46" y="-12" width="44" height="30" rx="4"/><path class="ln" d="M-38 -12V-20M-26 -12V-20M-14 -12V-20"/><circle class="ln" cx="24" cy="3" r="14"/><path class="ln" d="M-2 3H10M24 3L32 -5M40 -26V-48M34 -48H46"/>',
+ netz:'<circle class="ln" cx="-30" cy="4" r="16"/><circle class="ln" cx="-10" cy="4" r="16"/><path class="el" d="M-58 4H-46M6 4H24"/><path class="ln" d="M30 46L40 -46L50 46M26 -32H54M30 -12H50M33 8H47"/>',
+ waerme:'<rect x="-48" y="-44" width="32" height="88" rx="10"/><path class="hw" d="M-58 -24H-48M-16 -2H20M-16 24H20"/><path d="M20 -6L39 -26L58 -6V40H20Z"/><path class="ln" d="M31 16H46V40H31Z"/>',
+ fackel:'<path d="M-6 48V-20H6V48Z"/><path class="fl" d="M0 -22C-12 -30 -6 -40 0 -50C6 -40 12 -30 0 -22Z"/><path class="ln" d="M-30 48H30M-16 48L-6 18M16 48L6 18"/><path class="gb" d="M58 0H6"/>'
+};
+const MED={sub:'#a3b04a',gue:'#a8885a',gr:'#8a7258',bg:'#e9c46a',rg:'#f3dc8c',el:'#7aa7e6',hw:'#e8763c'};
+const DUENN=['el','hw'];
+const PIPES=[['annahme','eintrag','sub','M138 300H177'],['eintrag','fermenter','sub','M293 300H342'],['guelle','fermenter','gue','M400 490V350'],
+ ['fermenter','nachgaerer','gr','M458 300H517'],['nachgaerer','gaerrest','gr','M633 300H712'],['gaerrest','separator','gr','M770 350V490'],
+ ['fermenter','gasreinigung','bg','M400 250V85H517'],['fermenter','fackel','bg','M400 250V85H293'],['nachgaerer','gasreinigung','bg','M575 250V215H400'],
+ ['gasreinigung','bhkw','rg','M633 85H712'],['bhkw','netz','el','M828 85H942'],['bhkw','waerme','hw','M828 115H905V300H942']];
+
+function zustand(){
+ for(const s of ST){run[s.k]=built.includes(s.k)&&!fault[s.k];delete grund[s.k];delete wer[s.k]}
+ let ch=true;
+ while(ch){ch=false;
+  for(const s of ST){if(!run[s.k])continue;
+   const fr=(s.frei||[]).filter(b=>b[0]!='?'||built.includes(b.slice(1))).map(b=>b.replace('?','')).filter(b=>!run[b]);
+   const zu=(s.zu||[]).filter(b=>!run[b]);
+   if(fr.length||zu.length){run[s.k]=false;grund[s.k]=fr.length?'lock':'zul';wer[s.k]=(fr.length?fr:zu).map(b=>byK[b].n);ch=true}}}
+}
+function tick(dt){
+ zustand();
+ const f=(k,t,tau=2)=>{const v=V[k]??0;V[k]=v+(t-v)*Math.min(1,dt/tau)};
+ const n=(k,a)=>(N[k]=(N[k]||0)*.92+(Math.random()-.5)*a*.35);
+ const mn=x=>Math.min(100,Math.max(0,x));
+ const jahr=Date.now()/1000/240*2*Math.PI;
+ const fer=on('fermenter'),fg=fer&&on('guelle')?fG():0,fm=fer&&on('eintrag')?fM():0,fd=fg+fm;
+ /* Annahme, Vorgrube, Eintrag */
+ const ann=on('annahme');
+ f('wa',ann&&fM()>0&&Date.now()/1000%20<5?34+n('wa',1):0,.6);
+ f('si',ann?240+n('si',1):0,3);
+ if(on('guelle')){vg+=dt*1.5*G/50;if(fer&&G>0){if(vg>=70)gp=true;if(gp){vg-=dt*6;if(vg<=40)gp=false}}else gp=false;vg=Math.min(95,vg)}else gp=false;
+ f('vg_lvl',built.includes('guelle')?vg:0,.8);
+ f('gu_I',gp?17+n('gI',.5):0,.8);
+ f('ei_q',fm?fm/24+n('eq',.02):0,2);
+ f('ei_mv',fm?mn(15+fm/R*60+n('em',.5)):0,2);
+ f('ei_I',fm?12+(V.ei_mv||0)*.12+n('eI',.4):0,1);
+ /* Fermenter: Biologie */
+ OLR=fer?(fg*.064+fm*.285)*1000/(nF()*2500):0;
+ const heiz=on('waerme')&&fe.s>=5&&fe.s<=6;
+ f('fe_T',built.includes('fermenter')?(heiz&&fer?S.fe_sp:24)+n('fT',.05):V.fe_T,heiz&&fer?15:300);
+ const T=V.fe_T;
+ f('fe_mv',fer?(heiz?mn(25+(S.fe_sp-T)*20+OLR*5+n('fm',.5)):T<S.fe_sp?100:0):0,2);
+ if(fer&&fd>0)ak+=(1-ak)*dt/20;else if(built.includes('fermenter'))ak-=ak*dt/200;
+ ak=Math.min(1,Math.max(.05,ak));
+ const tf=T<20?.2:T<38?.2+.8*(T-20)/18:T<=45?1:Math.max(.2,1-(T-45)*.1);
+ const ftZ=.15+.1*Math.pow(Math.max(0,OLR-2.5),1.5)+Math.max(0,35-T)*.025+Math.max(0,T-45)*.06+(fd?(1-ak)*.12:0);
+ f('ft',built.includes('fermenter')?ftZ+n('ft',.004):.15,8);
+ const inh=Math.min(1,Math.max(.25,1-Math.max(0,V.ft-.35)*2));
+ const prodZ=fer?(fg*22+fm*200)/24*ak*tf*inh*(on('nachgaerer')?1:.88):0;
+ f('bg',prodZ*(1+n('bg',.02)),6);
+ const ch4Z=fd?(fg*22*.58+fm*200*.52)/(fg*22+fm*200)-Math.max(0,V.ft-.4)*.25:.5;
+ f('ch4',built.includes('fermenter')?ch4Z*100+n('ch',.2):0,6);
+ f('ru_I',fer?32+OLR*4+n('ru',.6):0,1);
+ /* Gasspeicher und BHKW */
+ const VC=vcap(),CH=Math.max(.3,(V.ch4||52)/100);
+ const lvl=vol/VC*100;
+ if(lvl>30)gok=true;if(lvl<10)gok=false;
+ const will=on('bhkw')&&gok;
+ if(will&&fe.s!=7){if(fe.s==0){fe.s=1;fe.t=0}else{fe.t+=dt;if(fe.s==3?(V.bk_n||0)>=1400:fe.s<6&&fe.t>=FD[fe.s]){fe.s++;fe.t=0}}}
+ else if(fe.s>=1){if(fe.s<=6){fe.s=7;fe.t=0}else{fe.t+=dt;if(fe.t>=FD[7]){fe.s=0;fe.t=0}}}
+ const s=fe.s,e=nB(),q1=250/.40/(CH*9.97),qd=(V.bg||0)+(lvl-S.gs_sp)/100*VC/2;
+ if(s==6){if(qd>NB*q1&&NB<e)NB++;else if(NB>1&&qd<(NB-1)*q1*.85)NB--;NB=Math.min(e,Math.max(1,NB));LD=Math.min(1,Math.max(.5,qd/(NB*q1)))}
+ else if(s==5){NB=1;LD=.5*Math.min(1,fe.t/FD[5])}else{NB=0;LD=0}
+ f('bk_n',s>=3&&s<=6?1500+n('bn',2):0,s==7?3:1.2);
+ f('pel',NB*250*LD*(1+n('pe',.006)),2);
+ f('bk_last',mn((V.pel||0)/(e*250)*100),1);
+ f('pth',(V.pel||0)*.43/.40,3);
+ f('ab_T',s>=4&&s<=6?380+LD*110+n('aT',1):s==7?150:30,s==7?4:3);
+ const qb=(V.pel||0)/.40/(CH*9.97);
+ /* Fackel und Überdruck */
+ if(on('fackel')&&lvl>90)fla=true;if(!on('fackel')||lvl<75)fla=false;
+ f('fl_q',fla?Math.max(gasN()*1.3,40)+n('fq',1):0,1.5);
+ vol+=((V.bg||0)-qb-(V.fl_q||0))*dt/6;
+ VENT=0;if(vol>VC){VENT=(vol-VC)*6/dt;vol=VC}if(vol<0)vol=0;
+ f('vent',VENT,1);
+ V.gs_lvl=vol/VC*100;
+ f('sl_I',on('nachgaerer')?4.5+n('sl',.2):0,1);
+ /* Gasreinigung */
+ const gr=on('gasreinigung'),raw=250+1500*G/100;
+ f('gk_T',gr?S.tp_sp+n('gk',.15):20,4);
+ f('gk_mv',gr?mn(20+(20-S.tp_sp)*3+(qb>1?10:0)+n('gm',.5)):0,3);
+ f('h2s',gr?raw*(.03+Math.max(0,S.tp_sp-8)*.015)+n('hs',1):built.includes('fermenter')?raw:0,4);
+ /* Netz und Wärme */
+ const eb=built.includes('fermenter')?12+R*.5:0;
+ f('exp',on('netz')?(V.pel||0)-eb+n('ex',1):0,2);
+ f('hz',on('netz')?50+n('hz',.02):0,2);
+ const wa=on('waerme');
+ f('qf',heiz&&fer?Math.min(V.pth||0,R*1.55+nF()*25+Math.max(0,S.fe_sp-T)*15):0,3);
+ f('wv_T',wa&&(V.pth||0)>5?S.wv_sp+n('wv',.2):30,wa?4:20);
+ f('wv_mv',wa&&(V.pth||0)>5?mn(40+(S.wv_sp-70)*2+n('wm',.5)):0,3);
+ /* Gärrest und Separator */
+ f('gl_lvl',built.includes('gaerrest')?55+30*Math.sin(jahr)+n('gl',.3):0,2);
+ f('gl_I',on('gaerrest')&&Math.sin(jahr*6)>.3?38+n('gi',.6):0,1);
+ f('se_I',on('separator')?14+n('se',.4):0,1);
+ f('sp_ts',on('separator')?27+n('ts',.3):0,3);
+}
+
+const fs=$('#fs');
+function drawFS(nk){
+ let p='',g='';
+ for(const [a,b,m,d] of PIPES){if(!built.includes(a)||!built.includes(b))continue;
+  const w=DUENN.includes(m)?6:8;
+  p+=`<path class="pb" d="${d}" style="stroke-width:${w}"/><path class="pf" id="p-${a}-${b}" d="${d}" style="stroke:${MED[m]};stroke-width:${w/2.3}"/>`}
+ for(const s of ST){const [x,y]=s.p;
+  if(!built.includes(s.k)){g+=`<g transform="translate(${x} ${y})"><rect class="ghost" x="-58" y="-50" width="116" height="100" rx="8"/><text class="gn" text-anchor="middle" y="6">?</text></g>`;continue}
+  g+=`<g class="st${s.k==nk?' neu':''}" id="g-${s.k}" data-k="${s.k}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${s.n}: CFC-Pläne öffnen">
+   <g class="ic">${ICON[s.k]}</g><circle class="lamp" cx="58" cy="-44" r="5"/>
+   <g class="lk" transform="translate(58 -26)"><rect x="-6" y="0" width="12" height="9" rx="1.5"/><path d="M-3.5 0V-3a3.5 3.5 0 0 1 7 0V0"/></g>
+   <text class="lbl" text-anchor="middle" y="70">${s.kn}</text><text class="val v1" text-anchor="middle" y="90"></text><text class="val v2" text-anchor="middle" y="108"></text></g>`}
+ const leer=built.length?'':'<text class="lbl fst" x="600" y="190" text-anchor="middle">Noch keine Station gebaut. Wählen Sie unten die erste.</text>';
+ fs.innerHTML=p+g+leer;
+}
+fs.addEventListener('click',e=>{const t=e.target.closest('.st');if(t)oeffne(t.dataset.k)});
+fs.addEventListener('keydown',e=>{const t=e.target.closest('.st');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();oeffne(t.dataset.k)}});
+
+function zeilen(k){
+ switch(k){
+  case 'annahme':return[`Mais ${de(fM())} t/Tag`,`Vorrat ${de(V.si)} Tage`];
+  case 'guelle':return[`Gülle ${de(fG())} t/Tag`,`Vorgrube ${de(V.vg_lvl)} %`];
+  case 'eintrag':return[`${de(V.ei_q,1)} t/h Mais`,`Schnecke ${de(V.ei_I)} A`];
+  case 'fermenter':return[`${de(V.fe_T,1)} °C`,`FOS/TAC ${de(V.ft,2)}`];
+  case 'nachgaerer':return[`Gasspeicher ${de(V.gs_lvl)} %`,`${de(vcap())} m³`];
+  case 'gaerrest':return[`Lager ${de(V.gl_lvl)} %`,`${de(R*.85)} t/Tag`];
+  case 'separator':return[`${de(R*.85*.18,1)} t/Tag fest`,`${de(V.sp_ts)} % TS`];
+  case 'gasreinigung':return[`Taupunkt ${de(V.gk_T)} °C`,`H₂S ${de(V.h2s)} ppm`];
+  case 'bhkw':return fe.s?[KS[fe.s],fe.s>=5&&fe.s<=6?`${de(V.pel)} kW Strom`:`${nB()} × 250 kW`]:['bereit',`${nB()} × 250 kW`];
+  case 'netz':return[(V.exp||0)>=0?`${de(V.exp)} kW Einspeisung`:`${de(-V.exp)} kW Bezug`,`${de(V.hz,2)} Hz`];
+  case 'waerme':return[`${de(V.pth)} kW Wärme`,`Fermenter ${de(V.qf)} kW`];
+  case 'fackel':return[(V.fl_q||0)>1?'brennt':'bereit',`${de(V.fl_q)} m³/h`];
+ }
+}
+function upd(){
+ for(const k of built){const g=document.getElementById('g-'+k);if(!g)continue;
+  const L=zeilen(k),r=on(k),b=!!fault[k],lk=lockd(k),z=zul(k);
+  g.classList.toggle('on',r);g.classList.toggle('bad',b);g.classList.toggle('lock',lk);g.classList.toggle('zu',z);
+  if(k=='fackel')g.classList.toggle('feuer',(V.fl_q||0)>1);
+  g.querySelector('.v1').textContent=L[0];g.querySelector('.v2').textContent=b?'Störung':lk?'verriegelt':z?(byK[k].zuT||'kein Zulauf'):L[1]}
+ const fer=on('fermenter'),gb=(V.pel||0)>1,fmm=fer&&on('eintrag')&&G<100;
+ const an={'annahme-eintrag':fmm,'eintrag-fermenter':fmm,'guelle-fermenter':gp,'fermenter-nachgaerer':fer&&on('nachgaerer'),'nachgaerer-gaerrest':on('gaerrest'),'gaerrest-separator':on('separator'),
+  'fermenter-gasreinigung':gb,'fermenter-fackel':(V.fl_q||0)>1,'nachgaerer-gasreinigung':gb&&on('nachgaerer'),'gasreinigung-bhkw':gb,'bhkw-netz':gb&&on('netz'),'bhkw-waerme':gb&&on('waerme')};
+ for(const [a,b] of PIPES){const p=document.getElementById(`p-${a}-${b}`);if(p)p.classList.toggle('on',!!an[a+'-'+b])}
+ const lauf=fe.s>=5&&fe.s<=6;
+ const K=[[de(V.bg||0),'m³/h Biogas aus Fermenter und Nachgärer'],[de(V.pel||0),'kW Strom aus dem BHKW'],[de(V.pth||0),`kW Wärme, davon ${de(V.qf||0)} kW für den Fermenter`],
+  [de(Math.round((V.pel||0)*8000/3500/10)*10),'Haushalte rechnerisch mit Strom versorgt'],[`${lauf?NB:0} von ${nB()}`,'Gasmotoren in Betrieb'],[de(V.fl_q||0),'m³/h Biogas über die Fackel']];
+ $('#kpi').innerHTML=K.map(([v,t])=>`<div><dt>${v}</dt><dd>${t}</dd></div>`).join('');
+ const fb=built.includes('fermenter'),T=V.fe_T||0,ft=V.ft||0,ch=V.ch4||0,h=V.h2s||0,gas=(V.bg||0)>1;
+ const EM=[['Temp.',de(T,1),'37–44',T<37||T>44],['FOS/TAC',de(ft,2),'max 0,4',ft>.4],['Raumbel.',de(OLR,1),'max 3,5',OLR>3.5],['Methan',gas?de(ch):'–','min 50',gas&&ch<50],['H₂S',gas?de(h):'–','max 100',gas&&h>100]];
+ $('#em').innerHTML=EM.map(([t,v,l,ue])=>`<div class="${fb&&ue?'ueb':''}"><span>${t}</span><b>${fb?v:'–'}</b><small>${l}</small></div>`).join('');
+ const hh=$('#emh'),s=fe.s;let tx='',err=false;
+ if(!fb)tx='Noch kein Fermenter. Er wird über die Vorgrube und den Feststoffeintrag gefüttert.';
+ else if((V.vent||0)>1){tx='Gasspeicher voll und keine Fackel: Die Überdrucksicherung bläst Biogas ab, Methan entweicht. Fackel bauen oder die Störung am BHKW quittieren.';err=true}
+ else if(ft>.4){tx=`Der Fermenter versäuert, FOS/TAC ${de(ft,2)}. `+(OLR>3.5?'Zu viel Mais je Kubikmeter: weniger Substrat oder mehr Gülle.':T<35?'Zu kalt: Ohne Wärme vom BHKW kühlt der Fermenter aus.':T>45?'Zu warm: Sollwert in A30_TIC301 senken.':'Die Biologie erholt sich langsam.');err=true}
+ else if(!on('fermenter'))tx='Der Fermenter steht, die Gasbildung lässt nach.';
+ else if(T<37&&!(on('waerme')&&s>=5&&s<=6))tx='Der Fermenter ist zu kalt, die Bakterien arbeiten langsam. Die Wärme kommt vom BHKW über das Wärmenetz.';
+ else if(!built.includes('bhkw'))tx='Das Biogas sammelt sich im Speicher. Gasreinigung, Netzanschluss und BHKW machen Strom und Wärme daraus.';
+ else if((V.fl_q||0)>1)tx='Der Gasspeicher ist fast voll, die Fackel verbrennt das überschüssige Biogas.';
+ else if(!s)tx=lockd('bhkw')?`Das BHKW ist verriegelt: ${(wer.bhkw||[]).join(', ')} steht.`:on('bhkw')?'Das BHKW wartet, bis der Gasspeicher 30 % erreicht.':'Das BHKW steht.';
+ else if(s<5)tx=`Das BHKW startet: ${KS[s]}.`;
+ else if(s==5)tx='Das BHKW nimmt Last auf.';
+ else if(s==7)tx='Das BHKW fährt ab und kühlt nach.';
+ else tx=`${NB} von ${nB()} Gasmotoren mit ${de(LD*100)} % Last. Die Leistung folgt dem Gasspeicher, Sollwert ${de(S.gs_sp)} %.`;
+ hh.textContent=tx;hh.classList.toggle('err',err);
+ updD();
+}
+function status(t,err){const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err)}
+function lagetext(){
+ zustand();
+ const fz=ST.filter(s=>fault[s.k]);
+ if(fz.length){
+  const lk=ST.filter(s=>lockd(s.k)).map(s=>s.n),zu=ST.filter(s=>zul(s.k)).map(s=>s.n),gasweg=fz.some(s=>['bhkw','netz','gasreinigung','fermenter'].includes(s.k));
+  return status(`Störung in ${fz.map(s=>s.n).join(', ')}.${lk.length?` Verriegelt: ${lk.join(', ')}.`:''}${zu.length?` Ohne Zulauf: ${zu.join(', ')}.`:''}${gasweg&&built.includes('bhkw')?(on('fackel')?' Das Biogas sammelt sich im Speicher, ab 90 % übernimmt die Fackel.':' Ohne Fackel läuft der Gasspeicher voll und bläst ab.'):''}`,1)}
+ if(!built.length)return status('Die Anlage ist leer. Bauen Sie die erste Station.');
+ if(built.length==ST.length)return status(`Die Anlage ist komplett: ${de(R)} t Substrat am Tag mit ${de(G)} % Gülle ergeben rund ${de(gasN())} m³/h Biogas mit ${de(ch4N()*100)} % Methan. ${nB()} Gasmotoren zu je 250 kW machen daraus etwa ${de(pNenn())} kW Strom und ${de(pNenn()*.43/.4)} kW Wärme. Klicken Sie auf eine Station.`);
+ status(`${built.length} von ${ST.length} Stationen gebaut. Gebaute Stationen lassen sich anklicken.`);
+}
+function laufText(k){return k=='bhkw'?(fe.s?`Läuft: ${KS[fe.s]}`:'Bereit, startet bei 30 % Gasspeicher'):k=='fackel'?(fla?'Läuft: Fackel brennt':'Bereit, zündet bei 90 % Gasspeicher'):'Läuft'}
+function gebaut(k){if(k=='fermenter'){ak=.6;V.ch4=ch4N()*100}}
+function neu0(){fe={s:0,t:0};ak=.6;vol=0;gok=false;fla=false;VENT=0;NB=0;LD=0;OLR=0;vg=55;gp=false}
+
+function bauen(k,still){
+ const s=byK[k];
+ if(built.includes(k)){oeffne(k);return}
+ const fehlt=s.braucht.filter(b=>!built.includes(b));
+ if(fehlt.length){
+  status(`${s.n} geht noch nicht. ${s.warum}`,1);
+  const b=document.querySelector(`.pal [data-k=${k}]`);if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}
+  return}
+ built.push(k);
+ gebaut(k);
+ const n=s.e(R),m=s.mst(n).reduce((x,y)=>x+y,0);
+ drawFS(k);pal();pcs();speichern();zeige(s.p[0]);
+ if(!still)status(`${s.n} gebaut. Im PCS 7-Projekt: Teilanlage ${s.a} mit ${de(m)} Messstellen. ${s.pcs}`);
+ if(built.length==ST.length)setTimeout(lagetext,still?0:2600);
+}
+function zeige(x){const b=document.querySelector('.fs');if(b.scrollWidth>b.clientWidth+4)b.scrollTo({left:x/1200*b.scrollWidth-b.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function pal(){
+ $('#pal').innerHTML=PAL.map(k=>{const s=byK[k],i=built.indexOf(k);
+  return `<button data-k="${k}" class="${i>=0?'done':''}">${s.n}<small>${i>=0?(i+1)+'. gebaut':s.a}</small></button>`}).join('');
+}
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bauen(b.dataset.k)});
+$('#bTip').addEventListener('click',()=>{
+ const c=PAL.filter(k=>!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b)));
+ if(!c.length)return status('Alle Stationen sind gebaut.');
+ for(const k of c){const b=document.querySelector(`.pal [data-k=${k}]`);b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),2500)}
+ status(`Jetzt möglich: ${c.map(k=>byK[k].n).join(', ')}.`);
+});
+let auto=0;
+$('#bAll').addEventListener('click',()=>{
+ clearInterval(auto);
+ auto=setInterval(()=>{const k=ORDER.find(k=>!built.includes(k));if(!k){clearInterval(auto);return}bauen(k)},450);
+});
+$('#bNeu').addEventListener('click',()=>{
+ clearInterval(auto);built=[];for(const k in fault)delete fault[k];V={...INIT};neu0();
+ drawFS();pal();pcs();speichern();lagetext();
+});
+$('#rR').addEventListener('input',e=>{R=+e.target.value;$('#oR').textContent=de(R)+' t';pcs();lagetext();speichern()});
+$('#rG').addEventListener('input',e=>{G=+e.target.value;$('#oG').textContent=de(G)+' %';pcs();lagetext();speichern()});
+
+function pcs(){
+ const t={mst:0,cfc:0,sfc:0,os:built.length?1:0,di:0,do:0,ai:0,ao:0};
+ for(const k of built){const s=byK[k],n=s.e(R),[mo,vl,pi,mn]=s.mst(n),m=mo+vl+pi+mn;
+  t.mst+=m;t.cfc+=m+1;t.sfc+=s.sfc?s.sfc(n):0;t.os+=s.os;t.di+=3*mo+2*vl;t.do+=mo+vl;t.ai+=pi+mn;t.ao+=pi}
+ const sig=t.di+t.do+t.ai+t.ao;
+ const C=[[built.length,'Teilanlagen in der technologischen Hierarchie'],[t.mst,'Messstellen aus der Import-Export-Liste'],[t.cfc,'CFC-Pläne, je Messstelle einer plus Koordinierung'],
+  [t.sfc,'SFC-Ablaufketten, eine je Gasmotor'],[t.os,'OS-Bilder mit Übersicht'],[sig,`Signale: ${de(t.di)} DI, ${de(t.do)} DO, ${de(t.ai)} AI, ${de(t.ao)} AO`],
+  [Math.ceil(t.mst/400),'Automatisierungssysteme bei rund 400 Messstellen je AS']];
+ $('#cnt').innerHTML=C.map(([v,d])=>`<div><dt>${de(v)}</dt><dd>${d}</dd></div>`).join('');
+ const th=[...built].sort((a,b)=>byK[a].a.localeCompare(byK[b].a));
+ $('#th').innerHTML=built.length?`<li><span class="fo"></span>Biogasanlage<ul>${th.map(k=>{const s=byK[k],m=s.mst(s.e(R)).reduce((x,y)=>x+y,0);
+  return `<li><span class="fo"></span>${s.a} ${s.kn}<ul>${s.ch.map(c=>`<li class="pl">${c.tag} ${c.ti}</li>`).join('')}<li class="mehr">und ${de(m-s.ch.length)} weitere Messstellen</li></ul></li>`}).join('')}</ul></li>`
+  :'<li class="empty">Noch leer, die Hierarchie wächst mit jeder Station.</li>';
+ $('#log').innerHTML=built.length?built.map(k=>{const s=byK[k],n=s.e(R),m=s.mst(n).reduce((x,y)=>x+y,0);
+  return `<li><b>${s.a} ${s.n}</b>, ${n} ${s.eT}, ${de(m)} Messstellen<br><span>${s.proz} ${s.pcs}</span></li>`}).join('')
+  :'<li class="empty">Noch keine Station gebaut.</li>';
+}
+
+/* CFC- und SFC-Plan */
+const dlg=$('#dlg'),cfc=$('#cfc');
+let dk=null,dc=0,slots=[];
+const fv=v=>typeof v=='boolean'?(v?'1':'0'):(Math.abs(v)>=100?v.toFixed(1):Math.abs(v)>=10?v.toFixed(2):v.toFixed(3));
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function cfcSVG(c){
+ const B=c.b,hb=b=>34+Math.max(b.i.length,b.o.length)*18+8;
+ const pIn=(id,p)=>{const b=B[id];return[b.x,b.y+43+b.i.findIndex(q=>q[0]==p)*18]};
+ const pOut=(id,p)=>{const b=B[id];return[b.x+BW,b.y+43+b.o.findIndex(q=>q[0]==p)*18]};
+ let H=0;for(const id in B)H=Math.max(H,B[id].y+hb(B[id]));H+=40;
+ let s=`<rect class="cs" width="1150" height="${H}"/><rect class="cb" width="150" height="${H}"/><rect class="cb" x="1000" width="150" height="${H}"/>`;
+ const off=[-10,-4,4,10,-7];
+ c.l.forEach(([a,b],j)=>{const[x1,y1]=pOut(...a.split('.')),[x2,y2]=pIn(...b.split('.')),xm=Math.round((x1+x2)/2)+off[j%5];
+  s+=`<path class="cl" d="M${x1} ${y1}H${xm}V${y2}H${x2}"/>`});
+ for(const[t,to]of c.rl){const[x,y]=pIn(...to.split('.'));s+=`<path class="cl" d="M148 ${y}H${x}"/><rect class="cr" x="3" y="${y-9}" width="145" height="18"/><text class="crt" x="7" y="${y+4}">${esc(t)}</text>`}
+ for(const[fr,t]of c.rr){const[x,y]=pOut(...fr.split('.'));s+=`<path class="cl" d="M${x} ${y}H1002"/><rect class="cr" x="1002" y="${y-9}" width="145" height="18"/><text class="crt" x="1006" y="${y+4}">${esc(t)}</text>`}
+ slots=[];let vb='';
+ for(const id in B){const b=B[id],h=hb(b);
+  s+=`<rect class="cb2" x="${b.x}" y="${b.y}" width="${BW}" height="${h}"/><rect class="chd" x="${b.x}" y="${b.y}" width="${BW}" height="32"/><text class="ctb" x="${b.x+6}" y="${b.y+14}">${b.n}</text><text class="ct" x="${b.x+6}" y="${b.y+27}">${b.t}</text>`;
+  b.i.forEach(([p,fn],i)=>{const y=b.y+43+i*18;s+=`<text class="ct" x="${b.x+5}" y="${y+4}">${p}</text>`;
+   vb+=`<rect class="cv" x="${b.x-52}" y="${y-8}" width="46" height="15"/><text class="cvt" id="cv${slots.length}" x="${b.x-9}" y="${y+4}" text-anchor="end"></text>`;slots.push(fn)});
+  b.o.forEach(([p,fn],i)=>{const y=b.y+43+i*18;s+=`<text class="ct" x="${b.x+BW-5}" y="${y+4}" text-anchor="end">${p}</text>`;
+   vb+=`<rect class="cv" x="${b.x+BW+6}" y="${y-8}" width="46" height="15"/><text class="cvt" id="cv${slots.length}" x="${b.x+BW+49}" y="${y+4}" text-anchor="end"></text>`;slots.push(fn)})}
+ s+=`<text class="ct" x="160" y="${H-12}">Plan ${c.tag}   Blatt 1</text>`;
+ cfc.setAttribute('viewBox',`0 0 1150 ${H}`);cfc.innerHTML=s+vb;
+}
+function sfcSVG(){
+ const x=250,top=40,dy=66,H=top+8*dy+40;let s=`<rect class="cs" width="1150" height="${H}"/>`;
+ KS.forEach((k,i)=>{const y=top+i*dy;
+  s+=`<rect class="sf" id="sf${i}" x="${x-80}" y="${y}" width="160" height="32"/>${i==0?`<rect fill="none" stroke="#222" x="${x-76}" y="${y+4}" width="152" height="24"/>`:''}<text class="sft" x="${x}" y="${y+21}" text-anchor="middle">S${i+1} ${k}</text>`;
+  s+=`<path class="cl" d="M${x} ${y+32}V${y+dy}M${x-14} ${y+49}H${x+14}"/><text class="sft" x="${x+22}" y="${y+53}">T${i+1}  ${KT[i]}</text>`;
+  s+=`<path class="cl" d="M${x+80} ${y+16}H${x+130}"/><rect class="cr" x="${x+130}" y="${y+5}" width="330" height="22"/><text class="sft" x="${x+138}" y="${y+21}">${KA[i]}</text>`});
+ const ye=top+8*dy;
+ s+=`<path class="cl" d="M${x} ${ye-14}V${ye+6}H${x-120}V${top-16}H${x}V${top}"/><path d="M${x-6} ${top-8}L${x} ${top-2}L${x+6} ${top-8}" class="cl"/>`;
+ const W=[['Drehzahl','1/min',()=>V.bk_n||0],['Leistung','kW',()=>V.pel||0],['Gasspeicher','%',()=>V.gs_lvl||0],['Abgas','°C',()=>V.ab_T||0],['Schrittzeit','s',()=>fe.t]];
+ slots=[];
+ s+=`<text class="ctb" x="820" y="${top+20}">Gasmotor 1</text>`;
+ W.forEach(([t,u,fn],i)=>{const y=top+48+i*30;s+=`<text class="sft" x="820" y="${y+4}">${t}</text><rect class="cv" x="940" y="${y-9}" width="70" height="18"/><text class="cvt" id="cv${slots.length}" x="1004" y="${y+5}" text-anchor="end"></text><text class="sft" x="1018" y="${y+4}">${u}</text>`;slots.push(fn)});
+ cfc.setAttribute('viewBox',`0 0 1150 ${H}`);cfc.innerHTML=s;
+}
+function zeigeD(){
+ const s=byK[dk],c=s.ch[dc];
+ $('#dT').textContent=c.sfc?'SFC':'CFC';
+ $('#dPath').textContent=`[${c.tag} -- Biogasanlage\\${s.a} ${s.kn}]`;
+ $('#dTabs').innerHTML=s.ch.map((q,i)=>`<button role="tab" aria-selected="${i==dc}" data-i="${i}">${q.tag}</button>`).join('');
+ c.sfc?sfcSVG():cfcSVG(c);
+ slots=slots.map((fn,i)=>[document.getElementById('cv'+i),fn]);
+ $('#dN').textContent=`${s.a} ${s.n}`;$('#dProz').textContent=s.proz;
+ $('#dTx').textContent=`${c.tag}, ${c.ti}. ${c.tx}`;
+ const k=c.ctl;
+ $('#dCtl').innerHTML=k?`<label for="dS">${k.l} <output id="dO">${de(S[k.k],k.st<1?1:0)}${k.u}</output></label><input type="range" id="dS" min="${k.min}" max="${k.max}" step="${k.st}" value="${S[k.k]}">`:'';
+ if(k)$('#dS').addEventListener('input',e=>{S[k.k]=+e.target.value;$('#dO').textContent=de(S[k.k],k.st<1?1:0)+k.u});
+ updD();
+}
+function updD(){
+ if(!dlg.open||!dk)return;
+ for(const[el,fn]of slots)if(el)el.textContent=fv(fn());
+ if(byK[dk].ch[dc].sfc)for(let i=0;i<8;i++){const r=document.getElementById('sf'+i);if(r)r.classList.toggle('act',i==fe.s)}
+ const st=$('#dSt'),b=!!fault[dk],lk=lockd(dk),r=on(dk),s=byK[dk],w=(wer[dk]||[]).join(', ');
+ st.className='sta '+(b?'bad':lk?'lock':r?'on':'');
+ st.textContent=b?'Störung ausgelöst, die Station steht':lk?`Verriegelt: ${w} steht`:r?laufText(dk):`Steht: ${s.zuT||'kein Zulauf'}, ${w} steht`;
+ $('#dF').setAttribute('aria-pressed',b);$('#dF').textContent=b?'Störung quittieren':'Störung auslösen';
+}
+function oeffne(k){dk=k;dc=0;zeigeD();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}updD()}
+$('#dTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dc=+b.dataset.i;zeigeD()}});
+$('#dX').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target==dlg)dlg.close()});
+$('#dF').addEventListener('click',()=>{fault[dk]=!fault[dk];if(!fault[dk])delete fault[dk];zustand();lagetext();updD()});
+
+function speichern(){try{localStorage.setItem('bga1',JSON.stringify({R,G,built}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('bga1')||'null');
+ if(d){R=+d.R||R;if(Number.isFinite(+d.G))G=+d.G;for(const k of d.built||[])if(byK[k]&&!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b))){built.push(k);gebaut(k)}}}catch(e){}
+$('#rR').value=R;$('#oR').textContent=de(R)+' t';$('#rG').value=G;$('#oG').textContent=de(G)+' %';
+drawFS();pal();pcs();lagetext();
+for(let i=0;i<120;i++)tick(.25);
+upd();
+setInterval(()=>tick(.25),250);
+setInterval(upd,500);
+}
+</script>
+</body>
+</html>
