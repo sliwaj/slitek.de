@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zuckerfabrik in PCS 7</title>
+<style>
+/* VOICE  sachlich wie eine Anlagendokumentation, der Besucher baut selbst
+   IDEA   die Seite ist ein Fliessbild in der Leitwarte, das mit dem PCS 7-Projekt waechst; jede Station oeffnet ihre CFC-Plaene im Testbetrieb
+   PICTURE das Fliessbild der Fabrik im dunklen Leitwarten-Band, Medien laufen durch die Rohre, darunter der CFC-Plan mit gelben Testwerten
+   COLOUR Nachtblau und Weiss, Petrol aus dem Logo, Ruebenbraun und Saftbernstein fuer die Medien, Gruen nur "laeuft", Rot nur Stoerung
+   TYPE   Barlow Semi Condensed fuer Ueberschriften, Barlow fuer Text; im CFC-Plan Arial wie im Werkzeug
+   LAYOUT Baukasten links schmal, Fliessbild rechts gross; unter 900 px Fliessbild zuerst, dann Baukasten */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1418);--ink:light-dark(#15202b,#e4ecef);--mut:light-dark(#4a5a66,#9fb0ba);
+--line:light-dark(#d3dce1,#26363e);--alt:light-dark(#f1f5f6,#111d23);--pet:light-dark(#0b7c84,#3cc4c4);
+--run:#35d06a;--bad:#e5484d;--hero:light-dark(#0f1d24,#071014)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,3.6vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,48px);max-width:26ch}
+h2{font-size:clamp(28px,3.2vw,40px);margin-bottom:14px;max-width:30ch}
+h3{font-size:20px;letter-spacing:0;margin-bottom:10px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--pet)}
+button{font:500 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1.5px solid var(--pet);background:transparent;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,.st:focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:14px}
+.top .logo{height:38px;width:auto;display:block}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);text-decoration:none;font-weight:500;border-radius:4px}
+nav a:hover{background:var(--alt)}
+.hero{background:var(--hero);color:#eef3f5}
+.lead{color:#b9c8d0;font-size:18px;margin:12px 0 24px}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"plan view" "tray tray";gap:20px 26px;align-items:start}
+.plan{grid-area:plan}.view{grid-area:view}.tray{grid-area:tray}
+.trh{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-bottom:10px}
+.trh h3{margin:0}
+.plan label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:500;color:#cfdbe1}
+.plan output{font:600 26px/1 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;margin:2px 0 14px;accent-color:#3cc4c4}
+.tray h3{color:#dfe8ec}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pal button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid #2f4a54;background:#12232b;color:#e4ecef;padding:6px 12px;line-height:1.25}
+.pal button small{color:#86a3ad;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pal button:hover{border-color:#3cc4c4}
+.pal button.done{background:#0b3a3f;border-color:#1f6f74}
+.pal button.done small{color:#9fe3e3}
+.pal button.hint{box-shadow:0 0 0 2px #e9c46a}
+.pal button.no{animation:no .35s}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.hero .ctl button{border-color:#3a5560;color:#dfe8ec}
+.hero .ctl .go{background:#3cc4c4;border-color:#3cc4c4;color:#06141a}
+.fs{background:#0b161c;border:1px solid #24363f;border-radius:6px;overflow-x:auto}
+.fs svg{display:block;width:100%;min-width:760px;height:auto}
+.st{cursor:pointer;outline:none}
+.ic *{fill:#14262e;stroke:#5f7f8a;stroke-width:2;stroke-linejoin:round}
+.ic .ln{fill:none}.ic .wat{fill:none;stroke:#3b82c4}.ic .fl{fill:#e8a33c;stroke:none;opacity:.2}
+.st.on .ic *{stroke:#c3e3e8}.st.on .ic .wat{stroke:#5aa7e6}.st.on .ic .fl{opacity:1}
+.st.bad .ic *{stroke:#e5484d}
+.st:hover .ic *,.st:focus-visible .ic *{stroke:#fff}
+.lamp{fill:#4b5a62}.st.on .lamp{fill:var(--run)}.st.bad .lamp{fill:var(--bad)}
+.lk{display:none;fill:none;stroke:#e9c46a;stroke-width:2}.st.lock .lk{display:inline}
+.st text,.fst{paint-order:stroke;stroke:#0b161c;stroke-width:5px;stroke-linejoin:round}
+.lbl{font:600 18px Barlow,sans-serif;fill:#e4ecef}
+.val{font:16px Barlow,sans-serif;fill:#9fc0c9;font-variant-numeric:tabular-nums}
+.st.bad .v2{fill:#ff8a8d}.st.lock .v2{fill:#e9c46a}.st.zu .v2{fill:#86a3ad}
+.ghost{fill:none;stroke:#2c4049;stroke-width:1.5;stroke-dasharray:5 6}
+.gn{font:600 15px Barlow,sans-serif;fill:#3a535d}
+.pb{fill:none;stroke:#22343c;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.pf{fill:none;stroke-width:3.5;stroke-dasharray:7 9;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.pf.on{opacity:1;animation:fl 1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-16}}
+.neu{animation:neu .6s ease-out}
+@keyframes neu{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pf.on,.neu,.pal button.no{animation:none}}
+#msg{min-height:3.1em;margin:12px 0 0;color:#dfe8ec;font-weight:500}
+.wisch{display:none;font-size:14px;color:#8fa6b0;margin:6px 0 0}
+#msg.err{color:#ffb3b5}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin:8px 0 0;padding-top:16px;border-top:1px solid #24363f}
+.kpi dt{font:600 clamp(24px,2.6vw,30px)/1 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi dd{margin:4px 0 0;color:#b9c8d0;font-size:14px;line-height:1.3}
+.small{font-size:14px;color:#8fa6b0;margin-top:10px}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:16px 18px;margin:22px 0 30px}
+.cnt div{border-top:3px solid var(--pet);padding-top:10px}
+.cnt dt{font:600 clamp(30px,3.4vw,40px)/1 "Barlow Semi Condensed",sans-serif;color:var(--pet);font-variant-numeric:tabular-nums}
+.cnt dd{margin:6px 0 0;color:var(--mut);font-size:15px;line-height:1.35}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 48px;align-items:start}
+.th,.th ul{list-style:none;margin:0;padding-left:20px}
+.th{padding-left:0;font-size:16px}
+.th li{margin:3px 0}
+.fo::before{content:"";display:inline-block;width:15px;height:11px;margin-right:7px;border:1.5px solid var(--pet);border-radius:1px 4px 1px 1px;vertical-align:-1px}
+.pl{color:var(--mut);font-size:15px}.pl::before{content:"";display:inline-block;width:10px;height:12px;margin-right:8px;border:1.5px solid var(--mut);vertical-align:-1px}
+.mehr{color:var(--mut);font-size:14px;font-style:italic}
+.log{margin:0;padding-left:26px}
+.log li{margin-bottom:12px}
+.log span{color:var(--mut);font-size:15px}
+.empty{color:var(--mut);font-style:italic}
+.alt{background:var(--alt)}
+.foot{font-size:15px;color:var(--mut)}
+.foot .row{display:flex;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
+.foot .logo{height:30px;width:auto}
+.foot p{margin:0 0 6px}
+dialog{padding:0;border:0;border-radius:6px;width:min(1260px,97vw);max-width:none;max-height:95vh;background:#eef1f3;color:#15202b;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(4,10,14,.72)}
+.tb{display:flex;align-items:center;gap:12px;background:#1f3d4c;color:#fff;padding:0 6px 0 14px;min-height:46px;font-size:15px}
+.tb b{font-weight:600}
+.tb .path{color:#b9d0da;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tm{background:#ffe866;color:#222;padding:2px 9px;border-radius:3px;font-size:13px;font-weight:600;white-space:nowrap}
+.tb button{border:0;color:#fff;font-size:26px;line-height:1;padding:0 12px}
+.dw{max-height:calc(95vh - 46px);overflow:auto}
+.dtabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#dfe5e8;border-bottom:1px solid #c5cfd4}
+.dtabs button{border:1px solid #9fb1b9;background:#f7f9fa;color:#15202b;font-size:15px;padding:0 12px}
+.dtabs button[aria-selected=true]{background:#0b7c84;border-color:#0b7c84;color:#fff}
+.sheet{overflow:auto;background:#fff}
+.sheet svg{display:block;width:100%;min-width:780px;height:auto}
+.da{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px 30px;padding:16px 20px 20px;border-top:1px solid #c5cfd4;background:#f8fafa;font-size:16px}
+.da h4{margin-top:0}
+.da h3{font-size:22px;margin-bottom:6px}
+.da h4{font:600 16px Barlow,sans-serif;margin:16px 0 4px}
+.da p{margin:0 0 8px}
+.sta{font-weight:600}.sta.on{color:#13853a}.sta.bad{color:#c62f34}.sta.lock{color:#9a6a00}
+.da label{display:flex;justify-content:space-between;gap:10px;font-weight:500;margin-top:12px}
+.da output{font-weight:600;color:#0b7c84;font-variant-numeric:tabular-nums}
+.da input[type=range]{accent-color:#0b7c84}
+#dF{border-color:#c62f34;color:#c62f34;margin-top:10px;width:100%}
+#dF[aria-pressed=true]{background:#c62f34;color:#fff}
+.cs{fill:#fff}.cb{fill:#eef1f4}
+.cb2{fill:#fff;stroke:#222;stroke-width:1}.chd{fill:#d6dfe4;stroke:#222;stroke-width:1}
+.ct{font:12px Arial,sans-serif;fill:#15202b}.ctb{font:bold 13px Arial,sans-serif;fill:#15202b}
+.cl{fill:none;stroke:#222;stroke-width:1}
+.cv{fill:#fff59a;stroke:#9d8f2a;stroke-width:.8}.cvt{font:12px Arial,sans-serif;fill:#000}
+.cr{fill:#fff;stroke:#7d8c94;stroke-width:.8}.crt{font:10.5px Arial,sans-serif;fill:#1b3c8f}
+.sf{fill:#fff;stroke:#222;stroke-width:1.2}.sf.act{fill:#35d06a}
+.sft{font:13px Arial,sans-serif;fill:#15202b}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"view" "tray" "plan"}.kpi{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}.two{grid-template-columns:minmax(0,1fr)}.da{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.wisch{display:block}.fs svg{min-width:900px}.sheet svg{min-width:980px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-inline:-12px;scrollbar-width:none}nav a{flex:none}.lead{font-size:17px}.tb .path{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs><clipPath id="karm"><rect x="300" y="28" width="90" height="72"/></clipPath>
+ <symbol id="lg" viewBox="0 0 520 100">
+  <rect width="100" height="100" rx="22" fill="#0b7c84"/>
+  <g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g>
+  <g transform="translate(128 0)" fill="none" stroke-width="14">
+   <g style="stroke:var(--l1)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g>
+   <g style="stroke:var(--l2)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#karm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g>
+  </g>
+ </symbol></defs>
+</svg>
+
+<header class="band top">
+ <a href="#fabrik" aria-label="SLITek, zum Anfang"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
+ <nav aria-label="Seiten"><a href="#fabrik">Fabrik</a><a href="#projekt">PCS 7-Projekt</a><a href="../muellverbrennung/">Müllverbrennung</a><a href="../">Engineering-Seite</a></nav>
+</header>
+
+<main>
+<section id="fabrik" class="band hero"><div class="in">
+ <h1>Eine Zuckerfabrik entsteht, Station für Station in PCS 7</h1>
+ <p class="lead">Rübenmenge wählen, die Stationen in sinnvoller Reihenfolge bauen und zusehen, wie die Fabrik anläuft. Ein Klick auf eine gebaute Station öffnet ihre CFC-Pläne im Testbetrieb.</p>
+ <div class="grid">
+  <div class="plan">
+   <label for="rR">Rüben pro Tag <output id="oR">10.000 t</output></label>
+   <input type="range" id="rR" min="3000" max="20000" step="500" value="10000">
+   <label for="rP">Zuckergehalt der Rüben <output id="oP">17,5 %</output></label>
+   <input type="range" id="rP" min="15" max="19" step="0.1" value="17.5">
+   <dl class="kpi" id="kpi"></dl>
+   <p class="small">Vereinfachte Simulation mit typischen Größenordnungen einer Rübenzuckerfabrik. Im Silo vergeht eine Minute je Sekunde, Kochung und Zentrifuge laufen zeitgerafft.</p>
+  </div>
+  <div class="view">
+   <div class="fs"><svg id="fs" viewBox="0 18 1200 648" role="group" aria-label="Fließbild der Zuckerfabrik"></svg></div>
+   <p class="wisch">Das Fließbild lässt sich seitlich verschieben.</p>
+   <p id="msg" aria-live="polite"></p>
+  </div>
+  <div class="tray">
+   <div class="trh"><h3>Stationen bauen</h3><div class="ctl"><button id="bTip">Tipp</button><button id="bAll" class="go">Alles bauen</button><button id="bNeu">Neu</button></div></div>
+   <div class="pal" id="pal"></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="projekt" class="band"><div class="in">
+ <h2>Was dabei im PCS 7-Projekt entsteht</h2>
+ <p>Jede Station bringt eine Teilanlage in die technologische Hierarchie, ihre Messstellen aus der Liste des Import-Export-Assistenten, je Messstelle einen CFC-Plan aus dem Musterplan, dazu Ablaufketten und OS-Bilder. Die Zahlen sind eine Schätzung für dieses Modell und wachsen mit der Rübenmenge.</p>
+ <dl class="cnt" id="cnt"></dl>
+ <div class="two">
+  <div><h3>Technologische Hierarchie</h3><ul class="th" id="th"></ul></div>
+  <div><h3>Bauprotokoll</h3><ol class="log" id="log"></ol></div>
+ </div>
+</div></section>
+</main>
+
+<footer class="band foot alt"><div class="in">
+ <div class="row">
+  <div>
+   <svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)" role="img" aria-label="SLITek"><use href="#lg"/></svg>
+   <div style="margin-top:10px"><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="../datenschutz/">Datenschutzerklärung</a></p></div>
+   <p><a href="../">Zur Engineering-Seite mit Videos aus einem echten PCS 7-Projekt</a></p>
+  </div>
+  <div style="max-width:60ch">
+   <p>Simulation und Pläne sind im Browser nachgebildet. Die Bausteintypen folgen der PCS 7 Advanced Process Library, die Werte sind typische Größenordnungen und keine Daten einer realen Anlage.</p>
+   <p>SIMATIC und PCS 7 sind Marken der Siemens AG.</p>
+  </div>
+ </div>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dT">
+ <div class="tb"><b id="dT">CFC</b><span class="path" id="dPath"></span><span class="tm" id="dTm">Testbetrieb</span><button id="dX" aria-label="Schließen">×</button></div>
+ <div class="dw">
+  <div class="dtabs" id="dTabs" role="tablist" aria-label="Pläne der Station"></div><div class="sheet"><svg id="cfc"></svg></div>
+  <aside class="da">
+   <div><h3 id="dN"></h3><p class="sta" id="dSt"></p><p id="dProz"></p></div>
+   <div><h4>Dieser Plan</h4><p id="dTx"></p></div>
+   <div><div id="dCtl"></div><button id="dF" aria-pressed="false">Störung auslösen</button>
+   <p class="small" style="color:#5b6b75">Gelb hinterlegt sind die Werte im Testbetrieb, sie kommen live aus der Simulation. Die Pläne sind nachgebildet, nicht aus einem PCS 7-Projekt exportiert.</p></div>
+  </aside>
+ </div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const de=(v,d=0)=>(+v||0).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const C1=222,C2=504,C3=786,BW=150;
+
+let R=10000,POL=17.5,built=[];
+const fault={},run={},N={};
+const INIT={ex_T:20,pr_T:20,kk_T:20,sa_ph:7,ve_bx:14,ve_p:1,kc_p:1000,tr_T:20,ke_p:1,wa_lvl:30};
+let V={...INIT};
+const S={wa_sp:60,ke_sp:60,ex_abzug:115,ex_Tsp:71,pr_Tsp:105,sa_phsp:11.1,ve_bxsp:68,ve_psp:3,tr_Tsp:95};
+let kc={s:0,t:0},ze={p:0,t:0},silo=0;
+const KS=['Grundstellung','Füllen','Eindicken','Impfen','Kristall aufziehen','Festkochen','Ablassen','Dämpfen'];
+const KD=[0,6,8,3,14,8,5,4];
+const KA=['Alle Ventile zu','Dicksaftventil auf, Vakuum 220 mbar','Heizdampf auf, Zulauf zu','Impfgut zugeben','Zulauf nach Übersättigung','Zulauf klein, festkochen','Belüften, Bodenventil auf','Dampf zum Reinigen'];
+const KT=['Start Kochung','Niveau > 35 %','TS > 80 %, Übersättigung 1,15','Impfzeit abgelaufen','Niveau > 85 %','TS > 92 %','Niveau < 2 %','Dämpfzeit abgelaufen'];
+const ZP=['Füllen','Anfahren','Decken','Schleudern','Bremsen','Ausräumen'],ZD=[2,3,2,4,3,2],ZN=[220,1150,1150,1200,60,60];
+const kcSP=()=>({p:kc.s>=1&&kc.s<=5?220:1000,ss:[0,1,1.15,1.15,1.1,1.2,0,0][kc.s]});
+
+const on=k=>!!run[k];
+const steht=k=>built.includes(k)&&!fault[k]&&!run[k];
+const grund={};
+const zul=k=>steht(k)&&grund[k]=='zul';
+const lockd=k=>steht(k)&&grund[k]=='lock';
+const val=k=>()=>V[k]||0;
+
+function motor(tag,ti,el,folge,raus,I,lim){
+ const m=tag.split('_')[1],r=()=>on(el),ok=()=>!fault[el],fo=()=>!lockd(el);
+ return {tag,ti,el,
+  b:{fb:{t:'Pcs7DiIn',n:'FbkRun',x:C1,y:24,i:[['PV_In',r]],o:[['PV_Out',r]]},
+     pr:{t:'Pcs7DiIn',n:'Schutz',x:C1,y:128,i:[['PV_In',ok]],o:[['PV_Out',ok]]},
+     il:{t:'Intlk02',n:'Verr',x:C1,y:232,i:[['In1',fo],['In2',()=>true]],o:[['Out',fo]]},
+     ai:{t:'Pcs7AnIn',n:'Strom',x:C1,y:350,i:[['PV_In',val(I)]],o:[['PV_Out',val(I)]]},
+     mo:{t:'MotL',n:'Motor',x:C2,y:40,i:[['StartAut',()=>true],['StopAut',()=>false],['FbkRun',r],['Permit',()=>true],['Intlock',fo],['Protect',ok]],o:[['Start',r],['FbkRunOut',r]]},
+     mn:{t:'MonAnL',n:'I_Mon',x:C2,y:262,i:[['PV',val(I)],['PV_AH_Lim',()=>lim]],o:[['PV_Out',val(I)],['PV_AH_Act',()=>(V[I]||0)>lim]]},
+     do:{t:'Pcs7DiOu',n:'Start',x:C3,y:24,i:[['PV',r]],o:[['PV_Out',r]]}},
+  l:[['fb.PV_Out','mo.FbkRun'],['pr.PV_Out','mo.Protect'],['il.Out','mo.Intlock'],['mo.Start','do.PV'],['ai.PV_Out','mn.PV']],
+  rl:[[m+'_RM Rückmeldung','fb.PV_In'],[m+'_MS Motorschutz','pr.PV_In'],[folge,'il.In1'],[m+'_I Strom','ai.PV_In']],
+  rr:[['do.PV_Out',m+'_EIN Schütz'],['mo.FbkRunOut',raus]],
+  tx:`MotL fährt den Antrieb. Er läuft nur, wenn Intlk02 freigibt (${folge.split('\\')[0]} läuft) und der Motorschutz in Ordnung ist. FbkRunOut geht über die Randleiste an den Antrieb davor, so entsteht die Folgeschaltung.`};
+}
+function pid(tag,ti,el,o){
+ const pv=val(o.pv),sp=typeof o.sp=='string'?()=>S[o.sp]:o.sp,mv=val(o.mv);
+ return {tag,ti,el,ctl:o.ctl,
+  b:{ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:60,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     pc:{t:'PIDConL',n:'Regler',x:C2,y:30,i:[['PV',pv],['SP_Int',sp],['Gain',()=>o.g],['TI',()=>o.tn]],o:[['MV',mv],['ER',()=>sp()-pv()]]},
+     ao:{t:'Pcs7AnOu',n:'MV',x:C3,y:30,i:[['PV',mv]],o:[['PV_Out',mv]]}},
+  l:[['ai.PV_Out','pc.PV'],['pc.MV','ao.PV']],
+  rl:[[o.ein,'ai.PV_In']],rr:[['ao.PV_Out',o.aus]],
+  tx:o.tx||`PIDConL regelt die ${ti} auf den Sollwert SP_Int. Der Istwert kommt über den Kanalbaustein Pcs7AnIn, der Stellwert MV geht über Pcs7AnOu an ${o.wo}.`};
+}
+function ratio(tag,ti,el,o){
+ const ref=val(o.ref),f=o.f,spx=()=>ref()*f(),pv=val(o.pv),mv=val(o.mv);
+ return {tag,ti,el,ctl:o.ctl,
+  b:{mu:{t:'MUL_R',n:'Faktor',x:C1,y:30,i:[['IN1',ref],['IN2',f]],o:[['OUT',spx]]},
+     ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:150,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     pc:{t:'PIDConL',n:'Regler',x:C2,y:40,i:[['SP_Ext',spx],['SP_ExtLi',()=>true],['PV',pv],['Gain',()=>o.g],['TI',()=>o.tn]],o:[['MV',mv],['ER',()=>spx()-pv()]]},
+     ao:{t:'Pcs7AnOu',n:'MV',x:C3,y:40,i:[['PV',mv]],o:[['PV_Out',mv]]}},
+  l:[['mu.OUT','pc.SP_Ext'],['ai.PV_Out','pc.PV'],['pc.MV','ao.PV']],
+  rl:[[o.refT,'mu.IN1'],[o.ein,'ai.PV_In']],rr:[['ao.PV_Out',o.aus]],tx:o.tx};
+}
+function mon(tag,ti,el,o){
+ const pv=val(o.pv),L=()=>typeof o.lim=='function'?o.lim():o.lim;
+ return {tag,ti,el,
+  b:{ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:40,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     mn:{t:'MonAnL',n:'Mess',x:C2,y:30,i:[['PV',pv],['PV_AH_Lim',()=>L()[0]],['PV_WH_Lim',()=>L()[1]],['PV_WL_Lim',()=>L()[2]],['PV_AL_Lim',()=>L()[3]]],o:[['PV_Out',pv],['PV_AH_Act',()=>pv()>L()[0]],['PV_AL_Act',()=>pv()<L()[3]]]}},
+  l:[['ai.PV_Out','mn.PV']],rl:[[o.ein,'ai.PV_In']],rr:o.raus?[['mn.PV_Out',o.raus]]:[],tx:o.tx};
+}
+const rh=()=>R/24;
+
+const ST=[
+ {k:'annahme',a:'A10',n:'Rübenannahme',kn:'Rübenannahme',p:[80,300],braucht:[],e:R=>Math.ceil(R/5000),eT:'Bandstraßen',mst:n=>[6*n,2,0,4+2*n],os:1,
+  proz:'Lkw werden verwogen und beprobt, die Rüben kommen auf den Rübenplatz und über Bänder in die Fabrik.',
+  pcs:'Bänder mit Folgeschaltung wie im Demoprojekt, Bandwaage als Messung.',
+  ch:[motor('A10_M101','Rübenband 1','annahme','A20_M202\\Motor.FbkRunOut','A10_M100\\Verr.In1','an_I',80),
+      mon('A10_WI102','Bandwaage','annahme',{pv:'an_t',lim:()=>[rh()*1.3,rh()*1.2,rh()*.3,rh()*.1],ein:'WI102 Bandwaage',tx:'MonAnL überwacht die Rübenmenge auf dem Band gegen vier Grenzen. Unter der unteren Grenze läuft das Band leer.'})]},
+ {k:'waesche',a:'A20',n:'Schwemme und Wäsche',kn:'Rübenwäsche',p:[235,300],braucht:['annahme'],warum:'Gewaschen wird, was angeliefert ist: zuerst die Rübenannahme.',e:R=>Math.ceil(R/8000),eT:'Waschstraßen',mst:n=>[8*n,6*n,3*n,6*n],os:1,
+  proz:'Im Schwemmwasser werden die Rüben gefördert, Steine und Kraut abgetrennt und in der Waschtrommel gewaschen.',
+  pcs:'Niveauregelung des Schwemmwasserbehälters, Pumpen mit Frequenzumrichter.',
+  ch:[pid('A20_LIC201','Niveau im Schwemmwasserbehälter','waesche',{pv:'wa_lvl',sp:'wa_sp',mv:'wa_mv',ein:'LT201 Niveau',aus:'P201 Drehzahl',g:2.5,tn:40,wo:'den Umrichter der Schwemmwasserpumpe',ctl:{k:'wa_sp',min:40,max:80,st:1,u:' %',l:'Sollwert Niveau'}}),
+      motor('A20_M202','Waschtrommel','waesche','A30_M301\\Motor.FbkRunOut','A10_M101\\Verr.In1','wa_I',95)]},
+ {k:'schneid',a:'A30',n:'Schnitzelmaschine',kn:'Schnitzelmaschinen',p:[390,300],braucht:['waesche'],warum:'Geschnitten werden nur saubere Rüben: zuerst Schwemme und Wäsche.',e:R=>Math.ceil(R/4000),eT:'Schneidmaschinen',mst:n=>[3*n+2,2*n,0,2*n+2],os:1,
+  proz:'Messer schneiden die Rüben in dünne Streifen, die Schnitzel. So lässt sich der Zucker gut herauslösen.',
+  pcs:'Antriebe der Schneidmaschinen, Schnitzelwaage als Führungsgröße für die Extraktion.',
+  ch:[motor('A30_M301','Schnitzelmaschine 1','schneid','A40_M401\\Motor.FbkRunOut','A20_M202\\Verr.In1','sc_I',240),
+      mon('A30_WI302','Schnitzelwaage','schneid',{pv:'sc_t',lim:()=>[rh()*1.25,rh()*1.15,rh()*.3,rh()*.1],ein:'WI302 Schnitzelwaage',raus:'A40_FIC401\\Faktor.IN1',tx:'Die Schnitzelmenge ist die Führungsgröße der Extraktion: PV_Out geht über die Randleiste in den Plan A40_FIC401.'})]},
+ {k:'kessel',a:'E10',n:'Kesselhaus und Turbine',kn:'Kesselhaus',p:[800,85],braucht:[],util:1,e:R=>Math.ceil(R/8000),eT:'Kessel',mst:n=>[10*n+4,14*n,8*n,20*n],os:2,
+  proz:'Kessel erzeugen Hochdruckdampf. Die Gegendruckturbine macht daraus Strom, der Abdampf heizt Extraktion, Verdampfstation und Kochstation.',
+  pcs:'Druckregelung und Dampfmengenmessung. Die Brennersteuerung selbst läuft meist in einer eigenen fehlersicheren Steuerung.',
+  ch:[pid('E10_PIC101','Frischdampfdruck','kessel',{pv:'ke_p',sp:'ke_sp',mv:'ke_mv',ein:'PT101 Dampfdruck',aus:'FV101 Brenngas',g:1.2,tn:90,wo:'das Brenngasventil',ctl:{k:'ke_sp',min:55,max:65,st:.5,u:' bar',l:'Sollwert Dampfdruck'}}),
+      mon('E10_FI102','Dampfmenge','kessel',{pv:'ke_d',lim:()=>[rh()*.4,rh()*.35,3,1],ein:'FT102 Dampf',tx:'Die Dampfmenge folgt dem Bedarf der Verbraucher: Extraktion, Verdampfstation und Kochstation. Ohne Verbraucher hält der Kessel eine kleine Grundlast.'})]},
+ {k:'extrak',a:'A40',n:'Extraktion',kn:'Extraktion',p:[550,300],braucht:['schneid','kessel'],warum:'Die Extraktion braucht Schnitzel und Wärme für etwa 70 °C: zuerst Schnitzelmaschine und Kesselhaus.',e:R=>Math.ceil(R/9000),eT:'Extraktionstürme',mst:n=>[6*n+2,10*n,6*n,14*n],os:1,
+  proz:'Im Extraktionsturm wandern die Schnitzel nach oben, warmes Wasser fließt ihnen entgegen und löst den Zucker. Es entsteht Rohsaft.',
+  pcs:'Verhältnisregelung: der Rohsaftabzug folgt der Schnitzelmenge. Temperaturregelung über Heizdampf.',
+  ch:[ratio('A40_FIC401','Rohsaftabzug','extrak',{refT:'A30_WI302\\Mess.PV_Out',ref:'sc_t',f:()=>S.ex_abzug/106,pv:'ex_q',mv:'ex_mvQ',ein:'FT401 Rohsaft',aus:'FV401 Rohsaft',g:.8,tn:20,ctl:{k:'ex_abzug',min:105,max:125,st:1,u:' %',l:'Saftabzug auf Rübe'},tx:'Verhältnisregelung: Schnitzelmenge mal Faktor (MUL_R) ist der externe Sollwert SP_Ext. So bleibt der Saftabzug bei jeder Schnitzelmenge gleich, hier in Kubikmetern je Tonne Schnitzel.'}),
+      pid('A40_TIC402','Maischetemperatur','extrak',{pv:'ex_T',sp:'ex_Tsp',mv:'ex_mvT',ein:'TT402 Maische',aus:'TV402 Heizdampf',g:3,tn:120,wo:'das Heizdampfventil des Maischeerwärmers',ctl:{k:'ex_Tsp',min:66,max:74,st:.5,u:' °C',l:'Sollwert Temperatur'}})]},
+ {k:'presse',a:'A45',n:'Schnitzelpressen und Trockner',kn:'Pressen und Trockner',p:[550,540],braucht:['extrak'],warum:'Gepresst wird, was aus der Extraktion kommt: zuerst die Extraktion.',e:R=>Math.ceil(R/3500),eT:'Pressen',mst:n=>[2*n+6,4,3,2*n+8],os:1,
+  proz:'Die ausgelaugten Schnitzel werden abgepresst und getrocknet. Sie gehen als Futtermittel in den Verkauf.',
+  pcs:'Pressenantriebe, Temperaturregelung der Trocknerabluft.',
+  ch:[motor('A45_M451','Schnitzelpresse 1','presse','A45_M460\\Motor.FbkRunOut','A40_M401\\Verr.In2','pr_I',160),
+      pid('A45_TIC452','Abluft des Trockners','presse',{pv:'pr_T',sp:'pr_Tsp',mv:'pr_mv',ein:'TT452 Abluft',aus:'FV452 Brennstoff',g:1.5,tn:150,wo:'den Brenner des Trockners',ctl:{k:'pr_Tsp',min:95,max:120,st:1,u:' °C',l:'Sollwert Abluft'}})]},
+ {k:'kalkofen',a:'K10',n:'Kalkofen',kn:'Kalkofen',p:[720,540],braucht:[],util:1,e:R=>Math.ceil(R/12000),eT:'Kalköfen',mst:n=>[8*n+4,6*n,3*n,10*n],os:1,
+  proz:'Kalkstein wird mit Koks gebrannt. Der Branntkalk wird zu Kalkmilch gelöscht, das Ofengas liefert die Kohlensäure für die Saftreinigung.',
+  pcs:'Temperaturüberwachung der Brennzone, Antriebe für Beschickung und Löschtrommel.',
+  ch:[mon('K10_TI101','Temperatur Brennzone','kalkofen',{pv:'kk_T',lim:[1200,1150,950,900],ein:'TT101 Brennzone',tx:'Die Brennzone muss heiß genug sein, damit der Kalkstein vollständig zerfällt, und darf nicht überhitzen. MonAnL meldet beides.'}),
+      motor('K10_M102','Kalklöschtrommel','kalkofen','K10_NOTHALT\\Verr.Out','K10_M101\\Verr.In1','kk_I',70)]},
+ {k:'saft',a:'A50',n:'Saftreinigung',kn:'Saftreinigung',p:[720,300],braucht:['extrak','kalkofen'],warum:'Gereinigt wird Rohsaft mit Kalkmilch und Kohlensäure: zuerst Extraktion und Kalkofen.',e:R=>Math.ceil(R/4000),eT:'Filter',mst:n=>[12+2*n,20+4*n,10,24+2*n],os:2,
+  proz:'Kalkmilch bindet die Nichtzuckerstoffe, Kohlensäure fällt den Kalk wieder aus (Saturation). Nach der Filtration bleibt klarer Dünnsaft.',
+  pcs:'Kalkmilch im Verhältnis zum Rohsaft, pH-Regelung der Saturation über das Ofengas.',
+  ch:[ratio('A50_FFC501','Kalkmilch zu Rohsaft','saft',{refT:'A40_FIC401\\PV.PV_Out',ref:'ex_q',f:()=>.071,pv:'sa_km',mv:'sa_mvK',ein:'FT501 Kalkmilch',aus:'FV501 Kalkmilch',g:.6,tn:15,tx:'Die Kalkmilch folgt dem Rohsaft im festen Verhältnis: 0,071 m³ Kalkmilch je m³ Rohsaft, das sind etwa 1,5 % Branntkalk auf Rübe.'}),
+      pid('A50_QIC502','pH-Wert der 1. Saturation','saft',{pv:'sa_ph',sp:'sa_phsp',mv:'sa_mv',ein:'QT502 pH',aus:'FV502 Saturationsgas',g:4,tn:60,wo:'das Gasventil für die Kohlensäure aus dem Kalkofen',ctl:{k:'sa_phsp',min:10.6,max:11.6,st:.05,u:'',l:'Sollwert pH'}})]},
+ {k:'verdampf',a:'A60',n:'Verdampfstation',kn:'Verdampfstation',p:[900,300],braucht:['saft','kessel'],warum:'Eingedampft wird Dünnsaft mit Dampf: zuerst Saftreinigung und Kesselhaus.',e:R=>5+Math.floor(R/5000),eT:'Verdampfer',mst:n=>[2*n,4*n,2*n+2,5*n],os:1,
+  proz:'In fünf Stufen wird Wasser verdampft, jede Stufe heizt mit den Brüden der vorigen. Aus Dünnsaft wird Dicksaft.',
+  pcs:'Regelung der Trockensubstanz am Ende, Druckregelung des Heizdampfs.',
+  ch:[pid('A60_QIC601','Trockensubstanz im Dicksaft','verdampf',{pv:'ve_bx',sp:'ve_bxsp',mv:'ve_mv',ein:'QT601 Dichte',aus:'FV601 Dicksaftabzug',g:1,tn:240,wo:'das Abzugsventil der letzten Stufe',ctl:{k:'ve_bxsp',min:62,max:72,st:.5,u:' % TS',l:'Sollwert Trockensubstanz'}}),
+      pid('A60_PIC602','Heizdampfdruck der 1. Stufe','verdampf',{pv:'ve_p',sp:'ve_psp',mv:'ve_pmv',ein:'PT602 Heizdampf',aus:'PV602 Abdampf',g:1.5,tn:60,wo:'das Abdampfventil zur 1. Stufe',ctl:{k:'ve_psp',min:2.5,max:3.5,st:.05,u:' bar',l:'Sollwert Druck'}})]},
+ {k:'koch',a:'A70',n:'Kochstation',kn:'Kochstation',p:[1100,300],braucht:['verdampf'],puffer:1,warum:'Gekocht wird Dicksaft: zuerst die Verdampfstation.',e:R=>Math.ceil(R/2500)+2,eT:'Kochapparate',mst:n=>[2*n,8*n,3*n,4*n],sfc:n=>n,os:2,
+  proz:'Im Vakuum wird der Dicksaft übersättigt, mit feinem Zucker geimpft, und die Kristalle wachsen. Das Gemisch heißt Füllmasse.',
+  pcs:'Jede Kochung ist eine Ablaufkette (SFC), dazu Druck- und Übersättigungsregelung. Ein Dicksaftlager puffert zur Verdampfstation.',
+  ch:[{tag:'A70_SFC701',ti:'Ablaufkette Kochapparat 1',el:'koch',sfc:1,tx:'Die Ablaufkette führt eine Kochung Schritt für Schritt. In jedem Schritt setzt sie Sollwerte und Ventile, die Transitionen prüfen Niveau, Trockensubstanz und Zeit. Hier zeitgerafft, real dauert eine Kochung zwei bis drei Stunden.'},
+      pid('A70_PIC701','Druck im Kochapparat 1','koch',{pv:'kc_p',sp:()=>kcSP().p,mv:'kc_pmv',ein:'PT701 Brüdenraum',aus:'TV701 Kühlwasser',g:.8,tn:30,tx:'Der Druck bestimmt die Siedetemperatur. Die Ablaufkette gibt den Sollwert vor: 220 mbar zum Kochen, beim Ablassen wird belüftet. Stellglied ist das Kühlwasser des Kondensators.'}),
+      pid('A70_QIC702','Übersättigung im Kochapparat 1','koch',{pv:'kc_ss',sp:()=>kcSP().ss,mv:'kc_ssmv',ein:'QT702 Übersättigung',aus:'FV702 Dicksaftzulauf',g:2,tn:45,tx:'Die Übersättigung entscheidet, ob vorhandene Kristalle wachsen oder neue entstehen. Den Sollwert setzt die Ablaufkette, Stellglied ist der Dicksaftzulauf.'})]},
+ {k:'zentri',a:'A80',n:'Zentrifugen',kn:'Zentrifugen',p:[1100,540],braucht:['koch'],warum:'Geschleudert wird Füllmasse: zuerst die Kochstation.',e:R=>Math.ceil(R/3200)+2,eT:'Zentrifugen',mst:n=>[3*n,4*n,0,2*n],os:1,
+  proz:'Zentrifugen trennen die Kristalle vom Sirup. Der Sirup geht in weitere Kochungen, am Ende bleibt Melasse.',
+  pcs:'Drehzahlüberwachung. Den Schleuderzyklus fährt meist die Zentrifugensteuerung, PCS 7 überwacht und koordiniert.',
+  ch:[motor('A80_M801','Zentrifuge 1','zentri','A90_M901\\Motor.FbkRunOut','A70_M711\\Verr.In1','ze_I',420),
+      mon('A80_SI802','Drehzahl Zentrifuge 1','zentri',{pv:'ze_n',lim:[1300,1250,0,0],ein:'SI802 Drehzahl',tx:'Die Drehzahl zeigt den Schleuderzyklus: Füllen bei rund 220/min, Schleudern bei 1150 bis 1200/min, Ausräumen langsam.'})]},
+ {k:'trock',a:'A90',n:'Trocknung und Silo',kn:'Trocknung und Silo',p:[880,540],braucht:['zentri'],warum:'Getrocknet wird Zucker aus den Zentrifugen: zuerst die Zentrifugen.',e:()=>2,eT:'Silos',mst:()=>[10,6,3,8],os:1,
+  proz:'Der feuchte Zucker wird getrocknet, gekühlt und im Silo gelagert, bis er verladen wird.',
+  pcs:'Temperaturregelung der Trocknerluft, Füllstand der Silos.',
+  ch:[pid('A90_TIC901','Temperatur der Trocknerluft','trock',{pv:'tr_T',sp:'tr_Tsp',mv:'tr_mv',ein:'TT901 Luft',aus:'TV901 Lufterhitzer',g:2,tn:90,wo:'den Dampf-Lufterhitzer',ctl:{k:'tr_Tsp',min:85,max:105,st:1,u:' °C',l:'Sollwert Luft'}}),
+      mon('A90_LI902','Füllstand Zuckersilo 1','trock',{pv:'tr_lvl',lim:[95,90,0,0],ein:'LT902 Silo',tx:'Der Silofüllstand steigt mit jeder Stunde Produktion. Bei 90 % warnt MonAnL, dann wird auf das nächste Silo umgeschaltet.'})]}
+];
+const byK=Object.fromEntries(ST.map(s=>[s.k,s]));
+const ORDER=['annahme','waesche','schneid','kessel','extrak','presse','kalkofen','saft','verdampf','koch','zentri','trock'];
+const PAL=['koch','annahme','saft','kessel','trock','schneid','verdampf','presse','extrak','kalkofen','waesche','zentri'];
+
+const ICON={
+ annahme:'<path d="M-56 34Q-40 -8 -12 34Z"/><circle cx="-40" cy="22" r="4"/><circle cx="-30" cy="12" r="4"/><circle cx="-24" cy="26" r="4"/><path d="M0 4H34V28H0ZM34 12H46L54 20V28H34Z"/><circle cx="10" cy="31" r="5"/><circle cx="44" cy="31" r="5"/>',
+ waesche:'<rect x="-52" y="-18" width="104" height="40" rx="20"/><path class="wat" d="M-44 8q7-6 14 0t14 0t14 0t14 0t14 0t14 0"/><path class="ln" d="M-34 22V36M34 22V36"/>',
+ schneid:'<path d="M-22 -46H22L12 -28H-12Z"/><circle cy="4" r="26"/><path class="ln" d="M0 4V-22M0 4L22.5 -9M0 4L22.5 17M0 4V30M0 4L-22.5 17M0 4L-22.5 -9"/>',
+ extrak:'<rect x="-16" y="-50" width="32" height="96" rx="3"/><path class="ln" d="M-16 -34L16 -22M-16 -10L16 2M-16 14L16 26"/><rect x="22" y="8" width="24" height="38" rx="3"/>',
+ saft:'<rect x="-54" y="-22" width="28" height="64" rx="4"/><rect x="-14" y="-34" width="28" height="76" rx="4"/><rect x="26" y="-22" width="28" height="64" rx="4"/><path class="ln" d="M-26 0H-14M14 0H26"/>',
+ verdampf:[88,78,68,58].map((h,i)=>`<rect x="${-56+i*29}" y="${44-h}" width="24" height="${h}" rx="9"/>`).join('')+'<path class="ln" d="M-32 -30H-27M-3 -20H2M26 -10H31"/>',
+ koch:'<path d="M-30 -18Q0 -54 30 -18V18L8 40H-8L-30 18Z"/><path class="ln" d="M0 -36V24M-12 22H12M30 -12H46V-32"/>',
+ zentri:[-38,0,38].map(c=>`<rect x="${c-7}" y="-42" width="14" height="12"/><path d="M${c-15} -26H${c+15}V12Q${c} 26 ${c-15} 12Z"/>`).join(''),
+ trock:'<rect x="-58" y="-14" width="66" height="28" rx="14" transform="rotate(8 -25 0)"/><path d="M18 -48H52V22L35 44L18 22Z"/>',
+ presse:'<rect x="-56" y="-4" width="58" height="26" rx="4"/><path class="ln" d="M-50 9l6-8 6 16 6-16 6 16 6-16 6 16 6-8"/><rect x="10" y="-26" width="46" height="24" rx="12"/><path class="ln" d="M46 -26V-42"/>',
+ kalkofen:'<path d="M-16 -50H16L24 38H-24Z"/><path class="fl" d="M-7 30q-8-14 2-26q2 10 8 12q4 8-2 14Z"/><path class="ln" d="M-30 -50H-16M24 30H40"/>',
+ kessel:'<rect x="-52" y="-22" width="52" height="58" rx="4"/><rect x="-44" y="-52" width="10" height="30"/><path class="fl" d="M-32 30q-8-12 2-22q2 8 8 10q3 7-2 12Z"/><path d="M8 4L40 -10V26L8 14Z"/><circle cx="50" cy="8" r="8"/>'
+};
+const MED={rue:'#b07a45',sch:'#d2ac72',roh:'#d6a13a',due:'#ecd28a',dic:'#c98a1c',fm:'#e2c9a4',zu:'#f4f6f7',pul:'#93a565',kal:'#d7dde0',dam:'#a9bfcb'};
+const PIPES=[['annahme','waesche','rue','M138 300H177'],['waesche','schneid','rue','M293 300H332'],['schneid','extrak','sch','M448 300H532'],
+ ['extrak','saft','roh','M598 300H664'],['saft','verdampf','due','M776 300H842'],['verdampf','koch','dic','M958 300H1068'],
+ ['koch','zentri','fm','M1100 342V496'],['zentri','trock','zu','M1046 540H934'],['extrak','presse','pul','M550 348V496'],
+ ['kalkofen','saft','kal','M720 492V344'],['kessel','extrak','dam','M774 122V205H550V250'],['kessel','verdampf','dam','M774 122V205H900V255'],
+ ['kessel','koch','dam','M774 122V205H1100V262']];
+
+function zustand(){
+ for(const s of ST){run[s.k]=built.includes(s.k)&&!fault[s.k];delete grund[s.k]}
+ let ch=true;
+ while(ch){ch=false;
+  for(const s of ST){if(!run[s.k])continue;
+   const z=!s.puffer&&s.braucht.some(b=>!run[b]),l=!s.util&&ST.some(c=>c.braucht.includes(s.k)&&built.includes(c.k)&&!run[c.k]&&!c.puffer);
+   if(z||l){run[s.k]=false;grund[s.k]=z?'zul':'lock';ch=true}}}
+}
+function tick(dt){
+ zustand();
+ const r=rh(),P=POL,E=k=>byK[k].e(R);
+ const f=(k,t,tau=2)=>{const v=V[k]??0;V[k]=v+(t-v)*Math.min(1,dt/tau)};
+ const n=(k,a)=>(N[k]=(N[k]||0)*.92+(Math.random()-.5)*a*.35);
+ const mn=x=>Math.min(100,Math.max(0,x));
+ let o=on('annahme');
+ f('an_t',o?r+n('an',r*.03):0,1.5);f('an_I',o?32+.09*r/E('annahme')+n('aI',1.2):0,1);
+ o=on('waesche');
+ f('wa_q',o?6*V.an_t+n('wq',25):0);f('wa_lvl',o?S.wa_sp+n('wl',.6):30,4);f('wa_mv',o?mn(30+.12*r/E('waesche')+(S.wa_sp-60)*.5+n('wm',.8)):0);f('wa_I',o?48+.1*r/E('waesche')+n('wI',1):0,1);
+ o=on('schneid');
+ f('sc_t',o?.97*V.an_t+n('sc',2):0,1.5);f('sc_I',o?70+.55*V.sc_t/E('schneid')+n('sI',2):0,1);
+ o=on('kessel');
+ const dem=(on('extrak')?.05:0)+(on('verdampf')?.16:0)+(on('koch')?.05:0);
+ f('ke_d',o?Math.max(6,r*dem)+n('kd',.8):0,5);f('ke_p',o?S.ke_sp+n('kp',.15):1,8);f('ke_mv',o?mn(10+V.ke_d*.55+(S.ke_sp-60)*1.5+n('km',.5)):0,3);f('ke_mw',o?V.ke_d*.105:0,3);
+ o=on('extrak');
+ f('ex_q',o?V.sc_t*S.ex_abzug/106+n('eq',2):0,2);f('ex_mvQ',o?mn(15+V.ex_q*.09+n('emq',.6)):0,2);
+ f('ex_T',o?S.ex_Tsp+n('eT',.15):20,10);f('ex_mvT',o?mn(25+r*.07+(S.ex_Tsp-71)*3+n('emT',.5)):0,3);f('ex_bx',o?P*100/S.ex_abzug*.97+.6+n('eb',.05):0,6);
+ o=on('presse');
+ f('pr_t',o?r*.055+n('pt',.2):0,4);f('pr_T',o?S.pr_Tsp+n('pT',.4):20,8);f('pr_mv',o?mn(20+r*.08+n('pm',.6)):0,3);f('pr_I',o?60+.25*r/E('presse')+n('pI',1.5):0,1);
+ o=on('kalkofen');
+ f('kk_T',o?1050+n('kT',6):20,15);f('kk_cao',o?r*.015+n('kc',.05):0,6);f('kk_I',o?38+n('kI',1):0,1);
+ o=on('saft');
+ f('sa_km',o?V.ex_q*.071+n('sk',.3):0,2);f('sa_mvK',o?mn(12+V.sa_km*1.1+n('smk',.5)):0,2);f('sa_q',o?V.ex_q*1.04+n('sq',2):0,3);
+ f('sa_ph',o?S.sa_phsp+n('sp',.02):7,6);f('sa_mv',o?mn(30+r*.05+(11.1-S.sa_phsp)*25+n('sm',.6)):0,3);
+ o=on('verdampf');
+ const dtt=(V.sa_q||0)*1.06,bxd=(V.ex_bx||15)*.95;
+ f('ve_t',o?dtt*bxd/S.ve_bxsp+n('vt',.5):0,4);f('ve_bx',o?S.ve_bxsp+n('vb',.08):14,10);f('ve_mv',o?mn(15+V.ve_t*.3+n('vm',.5)):0,3);
+ f('ve_p',o?S.ve_psp+n('vp',.01):1,6);f('ve_pmv',o?mn(20+(dtt-V.ve_t)*.09+n('vpm',.5)):0,3);
+ o=on('koch');
+ if(o){if(kc.s==0){kc.s=1;kc.t=0}kc.t+=dt;if(kc.t>=KD[kc.s]){kc.s=kc.s==7?1:kc.s+1;kc.t=0}}else{kc.s=0;kc.t=0}
+ const q=KD[kc.s]?kc.t/KD[kc.s]:0,s=kc.s;
+ f('kc_lvl',[0,35*q,35-5*q,30,30+55*q,85+5*q,90*(1-q),0][s]+(s?n('kl',.3):0),.6);
+ f('kc_bx',[0,70,70+10*q,80,80+8*q,88+4*q,92,0][s]+(s?n('kb',.05):0),.6);
+ f('kc_ss',[0,1,1+.15*q,1.15,1.1,1.2,1.2*(1-q),0][s]+(s?n('ks',.004):0),.6);
+ f('kc_p',kcSP().p+n('kp2',2),s==6?1.2:.8);f('kc_pmv',s>=1&&s<=5?55+n('kpm',.8):0,1);
+ f('kc_ssmv',[0,80,0,0,45,12,0,0][s]+(s?n('ksm',.6):0),1);f('kc_fm',o?r*.3:0,4);
+ o=on('zentri');
+ if(o){ze.t+=dt;if(ze.t>=ZD[ze.p]){ze.p=(ze.p+1)%6;ze.t=0}}else{ze.p=0;ze.t=0}
+ f('ze_n',o?ZN[ze.p]+n('zn',4):0,.9);f('ze_I',o?80+(V.ze_n||0)*.25+(ze.p==1?60:0)+n('zI',3):0,.6);
+ f('ze_zucker',o?r*(P-2.6)/100+n('zz',.3):0,5);f('ze_mel',o?r*.04:0,5);
+ o=on('trock');
+ f('tr_T',o?S.tr_Tsp+n('tT',.3):20,8);f('tr_mv',o?mn(18+V.ze_zucker*.5+n('tm',.5)):0,3);
+ if(o)silo+=(V.ze_zucker||0)*dt/60;f('tr_lvl',silo/300,1);
+}
+
+const fs=$('#fs');
+function drawFS(nk){
+ let p='',g='';
+ for(const [a,b,m,d] of PIPES){if(!built.includes(a)||!built.includes(b))continue;
+  const w=m=='dam'||m=='kal'?6:8;
+  p+=`<path class="pb" d="${d}" style="stroke-width:${w}"/><path class="pf" id="p-${a}-${b}" d="${d}" style="stroke:${MED[m]};stroke-width:${w/2.3}"/>`}
+ for(const s of ST){const [x,y]=s.p;
+  if(!built.includes(s.k)){g+=`<g transform="translate(${x} ${y})"><rect class="ghost" x="-58" y="-50" width="116" height="100" rx="8"/><text class="gn" text-anchor="middle" y="6">?</text></g>`;continue}
+  g+=`<g class="st${s.k==nk?' neu':''}" id="g-${s.k}" data-k="${s.k}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${s.n}: CFC-Pläne öffnen">
+   <g class="ic">${ICON[s.k]}</g><circle class="lamp" cx="58" cy="-44" r="5"/>
+   <g class="lk" transform="translate(58 -26)"><rect x="-6" y="0" width="12" height="9" rx="1.5"/><path d="M-3.5 0V-3a3.5 3.5 0 0 1 7 0V0"/></g>
+   <text class="lbl" text-anchor="middle" y="70">${s.kn}</text><text class="val v1" text-anchor="middle" y="90"></text><text class="val v2" text-anchor="middle" y="108"></text></g>`}
+ const leer=built.length?'':'<text class="lbl fst" x="600" y="190" text-anchor="middle">Noch keine Station gebaut. Wählen Sie links die erste.</text>';
+ fs.innerHTML=p+g+leer;
+}
+fs.addEventListener('click',e=>{const t=e.target.closest('.st');if(t)oeffne(t.dataset.k)});
+fs.addEventListener('keydown',e=>{const t=e.target.closest('.st');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();oeffne(t.dataset.k)}});
+
+function zeilen(k){
+ const s=byK[k],n=s.e(R);
+ switch(k){
+  case 'annahme':return[`${de(V.an_t)} t/h Rüben`,`${n} ${s.eT}`];
+  case 'waesche':return[`${de(V.wa_q)} m³/h Wasser`,`Niveau ${de(V.wa_lvl)} %`];
+  case 'schneid':return[`${de(V.sc_t)} t/h Schnitzel`,`${n} Maschinen`];
+  case 'kessel':return[`${de(V.ke_d)} t/h Dampf, ${de(V.ke_p)} bar`,`${de(V.ke_mw,1)} MW Strom`];
+  case 'extrak':return[`${de(V.ex_q)} m³/h Rohsaft`,`${de(V.ex_T,1)} °C, ${de(V.ex_bx,1)} % TS`];
+  case 'presse':return[`${de(V.pr_t,1)} t/h Trockenschnitzel`,`Abluft ${de(V.pr_T)} °C`];
+  case 'kalkofen':return[`${de(V.kk_T)} °C Brennzone`,`${de(V.kk_cao,1)} t/h Branntkalk`];
+  case 'saft':return[`${de(V.sa_q)} m³/h Dünnsaft`,`pH ${de(V.sa_ph,2)}`];
+  case 'verdampf':return[`${de(V.ve_t)} t/h Dicksaft`,`${de(V.ve_bx,1)} % TS${on('verdampf')&&!on('koch')?', ins Lager':''}`];
+  case 'koch':return[KS[kc.s],on('koch')&&!on('verdampf')?'Dicksaft aus dem Lager':`${n} Apparate, ${de(V.kc_fm)} t/h`];
+  case 'zentri':return[`${de(V.ze_zucker,1)} t/h Zucker`,`${de(V.ze_n)}/min, ${on('zentri')?ZP[ze.p]:'steht'}`];
+  case 'trock':return[`Silo ${de(silo)} t`,`Luft ${de(V.tr_T)} °C`];
+ }
+}
+function upd(){
+ for(const k of built){const g=document.getElementById('g-'+k);if(!g)continue;
+  const L=zeilen(k),r=on(k),b=!!fault[k],lk=lockd(k);
+  g.classList.toggle('on',r);g.classList.toggle('bad',b);g.classList.toggle('lock',lk);g.classList.toggle('zu',zul(k));
+  g.querySelector('.v1').textContent=L[0];g.querySelector('.v2').textContent=b?'Störung':lk?'verriegelt':zul(k)?'kein Zulauf':L[1]}
+ for(const [a,b] of PIPES){const p=document.getElementById(`p-${a}-${b}`);if(p)p.classList.toggle('on',on(a)&&on(b))}
+ const K=[[de((V.an_t||0)*24),'t Rüben pro Tag verarbeitet'],[de((V.ze_zucker||0)*24),'t Weißzucker pro Tag'],[de((V.ze_mel||0)*24),'t Melasse pro Tag'],
+  [de((V.pr_t||0)*24),'t Trockenschnitzel pro Tag'],[de(V.ke_d||0),'t/h Dampf'],[de(V.ke_mw||0,1),'MW Strom aus der Turbine']];
+ $('#kpi').innerHTML=K.map(([v,t])=>`<div><dt>${v}</dt><dd>${t}</dd></div>`).join('');
+ updD();
+}
+function status(t,err){const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err)}
+function lagetext(){
+ const fz=ST.filter(s=>fault[s.k]);
+ if(fz.length)return status(`Störung in ${fz.map(s=>s.n).join(', ')}. Die Verriegelung hält die Stationen davor an, dahinter fehlt der Zulauf.${built.includes('koch')&&run.koch&&!run.verdampf?' Die Kochstation arbeitet aus dem Dicksaftlager weiter.':''}`,1);
+ if(!built.length)return status('Die Fabrik ist leer. Bauen Sie die erste Station.');
+ if(built.length==ST.length)return status(`Die Fabrik ist komplett: aus ${de(R)} t Rüben pro Tag werden rund ${de(R*(POL-2.6)/100)} t Weißzucker. Klicken Sie auf eine Station.`);
+ status(`${built.length} von ${ST.length} Stationen gebaut. Gebaute Stationen lassen sich anklicken.`);
+}
+
+function bauen(k,still){
+ const s=byK[k];
+ if(built.includes(k)){oeffne(k);return}
+ const fehlt=s.braucht.filter(b=>!built.includes(b));
+ if(fehlt.length){
+  status(`${s.n} geht noch nicht. ${s.warum}`,1);
+  const b=document.querySelector(`.pal [data-k=${k}]`);if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}
+  return}
+ built.push(k);
+ const n=s.e(R),m=s.mst(n).reduce((x,y)=>x+y,0);
+ drawFS(k);pal();pcs();speichern();zeige(s.p[0]);
+ if(!still)status(`${s.n} gebaut. Im PCS 7-Projekt: Teilanlage ${s.a} mit ${de(m)} Messstellen. ${s.pcs}`);
+ if(built.length==ST.length)setTimeout(lagetext,still?0:2600);
+}
+function zeige(x){const b=document.querySelector('.fs');if(b.scrollWidth>b.clientWidth+4)b.scrollTo({left:x/1200*b.scrollWidth-b.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function pal(){
+ $('#pal').innerHTML=PAL.map(k=>{const s=byK[k],i=built.indexOf(k);
+  return `<button data-k="${k}" class="${i>=0?'done':''}">${s.n}<small>${i>=0?(i+1)+'. gebaut':s.a}</small></button>`}).join('');
+}
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bauen(b.dataset.k)});
+$('#bTip').addEventListener('click',()=>{
+ const c=PAL.filter(k=>!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b)));
+ if(!c.length)return status('Alle Stationen sind gebaut.');
+ for(const k of c){const b=document.querySelector(`.pal [data-k=${k}]`);b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),2500)}
+ status(`Jetzt möglich: ${c.map(k=>byK[k].n).join(', ')}.`);
+});
+let auto=0;
+$('#bAll').addEventListener('click',()=>{
+ clearInterval(auto);
+ auto=setInterval(()=>{const k=ORDER.find(k=>!built.includes(k));if(!k){clearInterval(auto);return}bauen(k)},450);
+});
+$('#bNeu').addEventListener('click',()=>{
+ clearInterval(auto);built=[];for(const k in fault)delete fault[k];V={...INIT};silo=0;kc={s:0,t:0};ze={p:0,t:0};
+ drawFS();pal();pcs();speichern();lagetext();
+});
+$('#rR').addEventListener('input',e=>{R=+e.target.value;$('#oR').textContent=de(R)+' t';pcs();speichern()});
+$('#rP').addEventListener('input',e=>{POL=+e.target.value;$('#oP').textContent=de(POL,1)+' %';speichern()});
+
+function pcs(){
+ const t={mst:0,cfc:0,sfc:0,os:built.length?1:0,di:0,do:0,ai:0,ao:0};
+ for(const k of built){const s=byK[k],n=s.e(R),[mo,vl,pi,mn]=s.mst(n),m=mo+vl+pi+mn;
+  t.mst+=m;t.cfc+=m+1;t.sfc+=s.sfc?s.sfc(n):0;t.os+=s.os;t.di+=3*mo+2*vl;t.do+=mo+vl;t.ai+=pi+mn;t.ao+=pi}
+ const sig=t.di+t.do+t.ai+t.ao;
+ const C=[[built.length,'Teilanlagen in der technologischen Hierarchie'],[t.mst,'Messstellen aus der Import-Export-Liste'],[t.cfc,'CFC-Pläne, je Messstelle einer plus Koordinierung'],
+  [t.sfc,'SFC-Ablaufketten für die Kochapparate'],[t.os,'OS-Bilder mit Übersicht'],[sig,`Signale: ${de(t.di)} DI, ${de(t.do)} DO, ${de(t.ai)} AI, ${de(t.ao)} AO`],
+  [Math.ceil(t.mst/400),'Automatisierungssysteme bei rund 400 Messstellen je AS']];
+ $('#cnt').innerHTML=C.map(([v,d])=>`<div><dt>${de(v)}</dt><dd>${d}</dd></div>`).join('');
+ const th=[...built].sort((a,b)=>byK[a].a.localeCompare(byK[b].a));
+ $('#th').innerHTML=built.length?`<li><span class="fo"></span>Zuckerfabrik<ul>${th.map(k=>{const s=byK[k],m=s.mst(s.e(R)).reduce((x,y)=>x+y,0);
+  return `<li><span class="fo"></span>${s.a}_${s.kn.split(' ')[0]}<ul>${s.ch.map(c=>`<li class="pl">${c.tag} ${c.ti}</li>`).join('')}<li class="mehr">und ${de(m-s.ch.length)} weitere Messstellen</li></ul></li>`}).join('')}</ul></li>`
+  :'<li class="empty">Noch leer, die Hierarchie wächst mit jeder Station.</li>';
+ $('#log').innerHTML=built.length?built.map(k=>{const s=byK[k],n=s.e(R),m=s.mst(n).reduce((x,y)=>x+y,0);
+  return `<li><b>${s.a} ${s.n}</b>, ${n} ${s.eT}, ${de(m)} Messstellen<br><span>${s.proz} ${s.pcs}</span></li>`}).join('')
+  :'<li class="empty">Noch keine Station gebaut.</li>';
+}
+
+/* CFC- und SFC-Plan */
+const dlg=$('#dlg'),cfc=$('#cfc');
+let dk=null,dc=0,slots=[];
+const fv=v=>typeof v=='boolean'?(v?'1':'0'):(Math.abs(v)>=100?v.toFixed(1):Math.abs(v)>=10?v.toFixed(2):v.toFixed(3));
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function cfcSVG(c){
+ const B=c.b,hb=b=>34+Math.max(b.i.length,b.o.length)*18+8;
+ const pIn=(id,p)=>{const b=B[id];return[b.x,b.y+43+b.i.findIndex(q=>q[0]==p)*18]};
+ const pOut=(id,p)=>{const b=B[id];return[b.x+BW,b.y+43+b.o.findIndex(q=>q[0]==p)*18]};
+ let H=0;for(const id in B)H=Math.max(H,B[id].y+hb(B[id]));H+=40;
+ let s=`<rect class="cs" width="1150" height="${H}"/><rect class="cb" width="150" height="${H}"/><rect class="cb" x="1000" width="150" height="${H}"/>`;
+ const off=[-10,-4,4,10,-7];
+ c.l.forEach(([a,b],j)=>{const[x1,y1]=pOut(...a.split('.')),[x2,y2]=pIn(...b.split('.')),xm=Math.round((x1+x2)/2)+off[j%5];
+  s+=`<path class="cl" d="M${x1} ${y1}H${xm}V${y2}H${x2}"/>`});
+ for(const[t,to]of c.rl){const[x,y]=pIn(...to.split('.'));s+=`<path class="cl" d="M148 ${y}H${x}"/><rect class="cr" x="3" y="${y-9}" width="145" height="18"/><text class="crt" x="7" y="${y+4}">${esc(t)}</text>`}
+ for(const[fr,t]of c.rr){const[x,y]=pOut(...fr.split('.'));s+=`<path class="cl" d="M${x} ${y}H1002"/><rect class="cr" x="1002" y="${y-9}" width="145" height="18"/><text class="crt" x="1006" y="${y+4}">${esc(t)}</text>`}
+ slots=[];let vb='';
+ for(const id in B){const b=B[id],h=hb(b);
+  s+=`<rect class="cb2" x="${b.x}" y="${b.y}" width="${BW}" height="${h}"/><rect class="chd" x="${b.x}" y="${b.y}" width="${BW}" height="32"/><text class="ctb" x="${b.x+6}" y="${b.y+14}">${b.n}</text><text class="ct" x="${b.x+6}" y="${b.y+27}">${b.t}</text>`;
+  b.i.forEach(([p,fn],i)=>{const y=b.y+43+i*18;s+=`<text class="ct" x="${b.x+5}" y="${y+4}">${p}</text>`;
+   vb+=`<rect class="cv" x="${b.x-52}" y="${y-8}" width="46" height="15"/><text class="cvt" id="cv${slots.length}" x="${b.x-9}" y="${y+4}" text-anchor="end"></text>`;slots.push(fn)});
+  b.o.forEach(([p,fn],i)=>{const y=b.y+43+i*18;s+=`<text class="ct" x="${b.x+BW-5}" y="${y+4}" text-anchor="end">${p}</text>`;
+   vb+=`<rect class="cv" x="${b.x+BW+6}" y="${y-8}" width="46" height="15"/><text class="cvt" id="cv${slots.length}" x="${b.x+BW+49}" y="${y+4}" text-anchor="end"></text>`;slots.push(fn)})}
+ s+=`<text class="ct" x="160" y="${H-12}">Plan ${c.tag}   Blatt 1</text>`;
+ cfc.setAttribute('viewBox',`0 0 1150 ${H}`);cfc.innerHTML=s+vb;
+}
+function sfcSVG(){
+ const x=250,top=24,dy=66;let s=`<rect class="cs" width="1150" height="${top+8*dy+40}"/>`;
+ KS.forEach((k,i)=>{const y=top+i*dy;
+  s+=`<rect class="sf" id="sf${i}" x="${x-80}" y="${y}" width="160" height="32"/>${i==0?`<rect fill="none" stroke="#222" x="${x-76}" y="${y+4}" width="152" height="24"/>`:''}<text class="sft" x="${x}" y="${y+21}" text-anchor="middle">S${i+1} ${k}</text>`;
+  s+=`<path class="cl" d="M${x} ${y+32}V${y+dy}M${x-14} ${y+49}H${x+14}"/><text class="sft" x="${x+22}" y="${y+53}">T${i+1}  ${KT[i]}</text>`;
+  s+=`<path class="cl" d="M${x+80} ${y+16}H${x+130}"/><rect class="cr" x="${x+130}" y="${y+5}" width="300" height="22"/><text class="sft" x="${x+138}" y="${y+21}">${KA[i]}</text>`});
+ const ye=top+8*dy;
+ s+=`<path class="cl" d="M${x} ${ye-14}V${ye+6}H${x-120}V${top+dy-14}H${x}"/><path d="M${x-6} ${top+dy-20}L${x} ${top+dy-14}L${x-6} ${top+dy-8}" class="cl"/>`;
+ const W=[['Niveau','%',()=>V.kc_lvl||0],['Trockensubstanz','% TS',()=>V.kc_bx||0],['Übersättigung','',()=>V.kc_ss||0],['Druck','mbar',()=>V.kc_p||0],['Schrittzeit','s',()=>kc.t]];
+ slots=[];
+ s+=`<text class="ctb" x="820" y="${top+20}">Kochapparat 1</text>`;
+ W.forEach(([t,u,fn],i)=>{const y=top+48+i*30;s+=`<text class="sft" x="820" y="${y+4}">${t}</text><rect class="cv" x="960" y="${y-9}" width="70" height="18"/><text class="cvt" id="cv${slots.length}" x="1024" y="${y+5}" text-anchor="end"></text><text class="sft" x="1038" y="${y+4}">${u}</text>`;slots.push(fn)});
+ cfc.setAttribute('viewBox',`0 0 1150 ${top+8*dy+40}`);cfc.innerHTML=s;
+}
+function zeigeD(){
+ const s=byK[dk],c=s.ch[dc];
+ $('#dT').textContent=c.sfc?'SFC':'CFC';
+ $('#dPath').textContent=`[Zuckerfabrik\\${s.a}_${s.kn.split(' ')[0]}\\${c.tag}]`;
+ $('#dTabs').innerHTML=s.ch.map((q,i)=>`<button role="tab" aria-selected="${i==dc}" data-i="${i}">${q.tag}</button>`).join('');
+ c.sfc?sfcSVG():cfcSVG(c);
+ slots=slots.map((fn,i)=>[document.getElementById('cv'+i),fn]);
+ $('#dN').textContent=`${s.a} ${s.n}`;$('#dProz').textContent=s.proz;
+ $('#dTx').textContent=`${c.tag}, ${c.ti}. ${c.tx}`;
+ const k=c.ctl;
+ $('#dCtl').innerHTML=k?`<label for="dS">${k.l} <output id="dO">${de(S[k.k],k.st<1?2:0)}${k.u}</output></label><input type="range" id="dS" min="${k.min}" max="${k.max}" step="${k.st}" value="${S[k.k]}">`:'';
+ if(k)$('#dS').addEventListener('input',e=>{S[k.k]=+e.target.value;$('#dO').textContent=de(S[k.k],k.st<1?2:0)+k.u});
+ updD();
+}
+function updD(){
+ if(!dlg.open||!dk)return;
+ for(const[el,fn]of slots)if(el)el.textContent=fv(fn());
+ if(byK[dk].ch[dc].sfc)for(let i=0;i<8;i++){const r=document.getElementById('sf'+i);if(r)r.classList.toggle('act',i==kc.s)}
+ const st=$('#dSt'),b=!!fault[dk],lk=lockd(dk),r=on(dk),s=byK[dk];
+ const nb=ST.filter(c=>c.braucht.includes(dk)&&built.includes(c.k)&&!run[c.k]&&!c.puffer).map(c=>c.n),vb=s.braucht.filter(x=>!run[x]).map(x=>byK[x].n);
+ st.className='sta '+(b?'bad':lk?'lock':r?'on':'');
+ st.textContent=b?'Störung ausgelöst, die Station steht':lk?`Verriegelt: ${nb.join(', ')} steht`:r?(dk=='koch'&&!on('verdampf')?'Läuft aus dem Dicksaftlager':'Läuft'):`Steht: kein Zulauf von ${vb.join(', ')}`;
+ $('#dF').setAttribute('aria-pressed',b);$('#dF').textContent=b?'Störung quittieren':'Störung auslösen';
+}
+function oeffne(k){dk=k;dc=0;zeigeD();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}updD()}
+$('#dTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dc=+b.dataset.i;zeigeD()}});
+$('#dX').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target==dlg)dlg.close()});
+$('#dF').addEventListener('click',()=>{fault[dk]=!fault[dk];if(!fault[dk])delete fault[dk];zustand();lagetext();updD()});
+
+function speichern(){try{localStorage.setItem('zf1',JSON.stringify({R,POL,built}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('zf1')||'null');
+ if(d){R=+d.R||R;POL=+d.POL||POL;for(const k of d.built||[])if(byK[k]&&!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b)))built.push(k)}}catch(e){}
+$('#rR').value=R;$('#oR').textContent=de(R)+' t';$('#rP').value=POL;$('#oP').textContent=de(POL,1)+' %';
+drawFS();pal();pcs();lagetext();
+for(let i=0;i<40;i++)tick(.25);
+upd();
+setInterval(()=>tick(.25),250);
+setInterval(upd,500);
+}
+</script>
+</body>
+</html>
