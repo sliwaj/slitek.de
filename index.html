@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SLITek PCS 7 Engineering</title>
+<title>SLITek PCS 7-Anlagen</title>
 <style>
 /* VOICE  sachlich wie eine gute Anlagendokumentation, Arbeit statt Werbung
-   IDEA   die Seite verhaelt sich wie ein PCS 7-Projekt: Videos in der Leitwarte, Schritte als CFC-Bausteine mit Anschluessen
-   PICTURE das Video gross im dunklen Leitwarten-Band, dazu eine bedienbare Bandfolge mit zehn Baendern
-   COLOUR weiss bzw. Nachtblau, Tinte, Petrol aus dem Logo, Signalgruen nur fuer "laeuft", Rot nur fuer Stoerung
+   IDEA   die Startseite ist eine Leitwarte: sechs Anlagenfenster nebeneinander, jedes zeigt sein laufendes Fliessbild
+   PICTURE die sechs Fliessbilder als Fenster im dunklen Leitwarten-Band, darunter das echte Projekt in der VM
+   COLOUR weiss bzw. Nachtblau, Tinte, Petrol aus dem Logo, Signalgruen nur fuer "laeuft"
    TYPE   Barlow Semi Condensed fuer Ueberschriften, Barlow fuer Text (DIN-nah wie Anlagenbeschriftung)
-   LAYOUT Titel ueber die volle Breite, darunter Video mit Kapitelliste rechts; Telefon: Titel, Video, Kapitel als Chips */
+   LAYOUT 3 x 2 Fenster am Bildschirm, 2 x 3 am Tablet, eins untereinander am Telefon */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0c1418);--ink:light-dark(#15202b,#e4ecef);--mut:light-dark(#4a5a66,#9fb0ba);
 --line:light-dark(#d3dce1,#26363e);--alt:light-dark(#f1f5f6,#111d23);--pet:light-dark(#0b7c84,#3cc4c4);
---run:light-dark(#18a048,#35d06a);--off:light-dark(#b9c3c8,#4b5a62);--bad:#d93a3a;--hero:light-dark(#0f1d24,#071014)}
+--run:light-dark(#18a048,#35d06a);--hero:light-dark(#0f1d24,#071014)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
@@ -26,83 +26,38 @@ h1{font-size:clamp(32px,4.4vw,52px);max-width:24ch}
 h2{font-size:clamp(28px,3.2vw,40px);margin-bottom:14px;max-width:28ch}
 p{margin:0 0 12px;max-width:68ch}
 a{color:var(--pet)}
-button{font:500 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1.5px solid var(--pet);background:transparent;color:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:3px solid var(--pet);outline-offset:2px}
+a:focus-visible{outline:3px solid var(--pet);outline-offset:2px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:14px}
 .top .logo{height:38px;width:auto;display:block}
 nav{display:flex;flex-wrap:wrap;gap:2px}
 nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);text-decoration:none;font-weight:500;border-radius:4px}
 nav a:hover{background:var(--alt)}
-/* Beispielanlagen: aufklappende Liste im Menue, damit es auf eine Zeile passt */
-.dd{position:relative}
-.dd summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;font-weight:500;border-radius:4px;cursor:pointer;list-style:none}
-.dd summary::-webkit-details-marker{display:none}
-.dd summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
-.dd[open] summary::after{transform:translateY(2px) rotate(-135deg)}
-.dd summary:hover,.dd[open] summary{background:var(--alt)}
-.dd summary:focus-visible{outline:3px solid var(--pet);outline-offset:2px}
-.ddm{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;min-width:220px;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,.28)}
-.logo .s1{stroke:var(--ink)}.logo .s2{stroke:var(--pet)}
+nav .vmk{font-family:Consolas,"Cascadia Mono",monospace;font-size:16px;font-weight:600;color:var(--pet)}
 .hero{background:var(--hero);color:#eef3f5}
-.hero .lead{color:#b9c8d0;font-size:18px;margin:14px 0 26px}
-.player{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;align-items:start}
-.screen{background:#000;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #24363f}
-.screen video{display:block;width:100%;aspect-ratio:16/9;background:#000}
-.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.tabs button{border-color:#3a5560;color:#dfe8ec}
-.tabs button[aria-selected=true]{background:#3cc4c4;border-color:#3cc4c4;color:#06141a}
-.tabs span{opacity:.75;margin-left:6px;font-variant-numeric:tabular-nums}
-.side h3{font-size:19px;color:#dfe8ec;margin:4px 0 10px}
-.chap{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
-.chap button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:0;border-left:3px solid transparent;border-radius:0;padding:0 10px;color:#cfdbe1}
-.chap button:hover{background:#16282f}
-.chap button.on{border-left-color:#3cc4c4;background:#16282f;color:#fff}
-.chap time{font-variant-numeric:tabular-nums;color:#7fa3ad;min-width:3.2em}
-.note{font-size:14px;color:#8fa6b0;margin:10px 0 0}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:18px 28px;margin:34px 0 0;padding:22px 0 0;border-top:1px solid #24363f}
-.facts div{display:flex;gap:12px;align-items:baseline}
-.facts dt{font:600 clamp(34px,4vw,44px)/1 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums}
-.facts dd{margin:0;color:#c3d1d8;font-size:16px;line-height:1.3}
-.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin-top:26px}
-.blk{position:relative;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);display:flex;flex-direction:column}
-.blk::before,.blk::after{content:"";position:absolute;top:19px;width:15px;height:2px;background:var(--pet)}
-.blk::before{left:-16px}.blk::after{right:-16px}
-.blk header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:var(--pet);color:#fff;padding:8px 12px;border-radius:2px 2px 0 0}
-.blk h3{font-size:19px;letter-spacing:0}
-.blk small{font-size:13px;opacity:.9;white-space:nowrap}
-.blk img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;border-bottom:1px solid var(--line);background:#c4c4c4}
-.blk p{margin:0;padding:12px 14px 16px;font-size:16px}
+.hero .lead{color:#b9c8d0;font-size:18px;margin:14px 0 0}
+/* Leitwarte: sechs Fenster */
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:30px 0 0;padding:0;list-style:none}
+.win{display:flex;flex-direction:column;height:100%;background:#0b161b;border:1px solid #2a3f48;border-radius:6px;overflow:hidden;color:#e4ecef;text-decoration:none;
+ box-shadow:0 8px 22px rgba(0,0,0,.35);transition:border-color .15s,transform .15s,box-shadow .15s}
+.win:hover{border-color:#3cc4c4;transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.win:focus-visible{outline:3px solid #3cc4c4;outline-offset:3px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;background:#16282f;border-bottom:1px solid #2a3f48}
+.bar h2{font-size:20px;letter-spacing:0;margin:0;max-width:none}
+.run{display:flex;align-items:center;gap:7px;font-size:14px;color:#9fb0ba;white-space:nowrap}
+.run::before{content:"";width:9px;height:9px;border-radius:50%;background:#35d06a;box-shadow:0 0 0 3px rgba(53,208,106,.18)}
+.win img{display:block;width:100%;height:auto;aspect-ratio:960/518;background:#0f1a1f}
+.cap{flex:1;padding:10px 14px 14px;font-size:15px;line-height:1.4;color:#b9c8d0;border-top:1px solid #1d2d34}
+.cap b{display:block;margin-top:6px;color:#3cc4c4;font-weight:500}
+.win:hover .cap b{text-decoration:underline}
+/* VM_PCS7 */
 .alt{background:var(--alt)}
-.bf{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px 40px;align-items:start}
-.bf ul{padding-left:20px;margin:0 0 16px}.bf li{margin-bottom:6px}
-.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
-.ctl button[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
-.ctl .go{background:var(--pet);color:#fff}
-#stat{font-weight:500;min-height:3em;margin:0}
-.fig{position:relative;min-height:330px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:13px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-.b .belt{stroke:var(--off);stroke-width:14}.b.run .belt{stroke:var(--run)}
-.b .mat{stroke:#0b2a1a;stroke-width:4;stroke-dasharray:3 12;opacity:0}.b.run .mat{opacity:.5;animation:flow .8s linear infinite}
-.b .rol{fill:var(--bg);stroke:var(--mut);stroke-width:2}
-.b .mot{fill:var(--off);stroke:var(--mut);stroke-width:1.5}.b.run .mot{fill:var(--run)}.b.fault .mot{fill:var(--bad)}
-.b .m{font-weight:600;fill:#fff;stroke:none}
-.b .lock{opacity:0;fill:none;stroke:var(--ink);stroke-width:2}.b.lock .lock{opacity:1}
-.flow{stroke:var(--mut);stroke-width:1.5}
-@keyframes flow{to{stroke-dashoffset:-15}}
-@media (prefers-reduced-motion:reduce){.b.run .mat{animation:none}}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;margin-top:18px;font-size:16px}
-th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}
-th{font:600 15px Barlow,sans-serif;color:var(--mut)}
-td:first-child{font-weight:600;white-space:nowrap;padding-right:28px}
-.gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-top:18px}
-.gal figure{flex:0 0 min(82%,760px);margin:0;scroll-snap-align:start}
-.gal img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#c4c4c4}
-.gal figcaption{font-size:15px;color:var(--mut);margin-top:8px}
-.galbar{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
-.galbar div{display:flex;gap:8px}
-.cta{background:var(--pet);color:#fff}
+.vm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:28px 48px;align-items:center}
+.vm .k{font-family:Consolas,"Cascadia Mono",monospace;font-weight:600;color:var(--pet);letter-spacing:0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:4px;background:#0b7c84;color:#fff;text-decoration:none;font-weight:500;margin-top:6px}
+.btn:hover{filter:brightness(1.1)}
+.vm .win{background:#0b161b}
+.vm .win img{aspect-ratio:952/619;background:#c4c4c4}
+.cta{background:#0b7c84;color:#fff}
 .cta a{color:#fff}
 .kon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:start}
 .kon dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px 18px;margin:0}
@@ -112,10 +67,9 @@ td:first-child{font-weight:600;white-space:nowrap;padding-right:28px}
 .foot .row{display:flex;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
 .foot .logo{height:30px;width:auto}
 .foot p{margin:0 0 6px}
-@media(max-width:900px){.player{grid-template-columns:minmax(0,1fr)}.chap{flex-direction:row;flex-wrap:wrap;gap:6px}.chap button{width:auto;border:1px solid #2c444d;border-radius:4px}.bf{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:820px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-inline:-12px;scrollbar-width:none}nav a,.dd{flex:none}.ddm{position:fixed;left:12px;right:12px;top:auto;margin-top:4px}.chain{grid-template-columns:minmax(0,1fr)}.blk::before,.blk::after{display:none}.kon{grid-template-columns:minmax(0,1fr)}
-table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;white-space:normal}.fig{min-height:420px}}
+@media(max-width:1000px){.wall{grid-template-columns:repeat(2,minmax(0,1fr))}.vm{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.wall{grid-template-columns:minmax(0,1fr)}.kon{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.win{transition:none}.win:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -132,72 +86,31 @@ table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </svg>
 
 <header class="band top">
- <a href="#video" aria-label="SLITek, zum Anfang"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
- <nav aria-label="Seiten">
-  <a href="#video">Video</a><a href="#projekt">Projekt</a><a href="#bandfolge">Bandfolge</a><a href="#werkzeuge">Werkzeuge</a><a href="#bilder">Bilder</a><a href="#kontakt">Kontakt</a><details class="dd"><summary>Beispielanlagen</summary><div class="ddm"><a href="zuckerfabrik/">Zuckerfabrik</a><a href="muellverbrennung/">Müllverbrennung</a><a href="gasverdichter/">Gasverdichter</a><a href="biogas/">Biogasanlage</a><a href="pharma/">Pharmaanlage</a><a href="compound/">Compoundieranlage</a></div></details>
- </nav>
+ <a href="#anlagen" aria-label="SLITek, zum Anfang"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
+ <nav aria-label="Seiten"><a href="#anlagen">Anlagen</a><a class="vmk" href="vm-pcs7/">VM_PCS7</a><a href="#kontakt">Kontakt</a></nav>
 </header>
 
 <main>
-<section id="video" class="band hero"><div class="in">
- <h1>PCS 7 Engineering vom leeren Projekt bis zur laufenden Anlage</h1>
- <p class="lead">Ein vollständiges Demoprojekt in SIMATIC PCS 7 V9.0 SP1, aufgebaut und getestet in einer virtuellen Maschine mit PLCSIM und OS-Simulation. Der Zeitraffer zeigt die Arbeitsschritte, der Rundgang das fertige Projekt.</p>
- <div class="player">
-  <div>
-   <div class="tabs" role="tablist" aria-label="Video wählen">
-    <button role="tab" id="t0" aria-selected="true" data-v="0">Zeitraffer<span>2:10</span></button>
-    <button role="tab" id="t1" aria-selected="false" data-v="1">Rundgang<span>0:55</span></button>
-   </div>
-   <div class="screen"><video id="vid" controls playsinline preload="metadata" poster="video/zeitraffer.jpg" src="video/zeitraffer.webm"></video></div>
-   <p class="note" id="vnote">Format WebM (VP9). Startet das Video nicht, hilft Chrome, Edge oder Firefox.</p>
-  </div>
-  <div class="side"><h3>Kapitel</h3><ol class="chap" id="chap"></ol></div>
- </div>
- <dl class="facts">
-  <div><dt>10</dt><dd>Förderbänder mit Bandfolge und Verriegelung</dd></div>
-  <div><dt>3</dt><dd>eigene SCL-Bausteine: Bandfolge, Mischer, Zweipunkt</dd></div>
-  <div><dt>2</dt><dd>Regler in Kaskade: pH führt den Säuredurchfluss</dd></div>
-  <div><dt>111</dt><dd>Bildobjekte, per VBA-Makro im Graphics Designer erzeugt</dd></div>
- </dl>
+<section id="anlagen" class="band hero"><div class="in">
+ <h1>Sechs Anlagen in PCS 7, zum Ausprobieren im Browser</h1>
+ <p class="lead">Jede Anlage ist ein bedienbares Fließbild mit dem PCS 7-Projekt dahinter: Werte verstellen, Störungen auslösen, CFC-Pläne im Testbetrieb ansehen. Alle sind beim ersten Öffnen komplett gebaut und laufen. Ein Klick auf ein Fenster öffnet die Anlage.</p>
+ <ul class="wall">
+  <li><a class="win" href="zuckerfabrik/"><span class="bar"><h2>Zuckerfabrik</h2><span class="run">läuft</span></span><img src="img/zucker.webp" width="960" height="518" alt=""><span class="cap">Von der Rübenannahme über Extraktion, Saftreinigung und Verdampfung bis zu Kochstation und Zentrifugen.<b>Zur Zuckerfabrik</b></span></a></li>
+  <li><a class="win" href="muellverbrennung/"><span class="bar"><h2>Müllverbrennung</h2><span class="run">läuft</span></span><img src="img/muell.webp" width="960" height="518" alt=""><span class="cap">Müllbunker, Rostfeuerung, Dampferzeuger und Turbine, Rauchgasreinigung nach 17. BImSchV, Fernwärme.<b>Zur Müllverbrennung</b></span></a></li>
+  <li><a class="win" href="gasverdichter/"><span class="bar"><h2>Gasverdichterstation</h2><span class="run">läuft</span></span><img src="img/gas.webp" width="960" height="518" alt=""><span class="cap">Erdgas von 50 auf 80 bar: Filterabscheider, drei Verdichter, Gaskühler und Notabschaltung.<b>Zur Gasverdichterstation</b></span></a></li>
+  <li><a class="win" href="biogas/"><span class="bar"><h2>Biogasanlage</h2><span class="run">läuft</span></span><img src="img/biogas.webp" width="960" height="518" alt="" loading="lazy"><span class="cap">Fermenter und Nachgärer, Gasreinigung, Blockheizkraftwerk mit Netzeinspeisung und Wärmenetz.<b>Zur Biogasanlage</b></span></a></li>
+  <li><a class="win" href="pharma/"><span class="bar"><h2>Pharmaanlage</h2><span class="run">läuft</span></span><img src="img/pharma.webp" width="960" height="518" alt="" loading="lazy"><span class="cap">Antikörper aus Zellkultur: Bioreaktor, Ernte, Chromatographie, UF/DF und Abfüllung, gefahren als Charge.<b>Zur Pharmaanlage</b></span></a></li>
+  <li><a class="win" href="compound/"><span class="bar"><h2>Compoundieranlage</h2><span class="run">läuft</span></span><img src="img/compound.webp" width="960" height="518" alt="" loading="lazy"><span class="cap">Kabelmischungen: Saugwaage, Innenmischer mit Ablaufkette, Extruder, Granulator, Kühlrinne und Sieb.<b>Zur Compoundieranlage</b></span></a></li>
+ </ul>
 </div></section>
 
-<section id="projekt" class="band"><div class="in">
- <h2>Ein Projekt, jeder Schritt des Engineerings</h2>
- <p>Die Schritte hängen zusammen wie Bausteine im CFC: Jeder baut auf dem vorigen auf. Alle Bilder stammen aus dem Projekt selbst.</p>
- <div class="chain" id="chain"></div>
-</div></section>
-
-<section id="bandfolge" class="band alt"><div class="in bf">
+<section id="vm" class="band alt"><div class="in vm">
  <div>
-  <h2>Ein Band läuft nur, wenn das nächste läuft</h2>
-  <p>So arbeitet der eigene SCL-Baustein FB900 in jedem der zehn Bänder. Der Materialfluss geht von Band 1 nach Band 10.</p>
-  <ul>
-   <li><b>Ein:</b> Band 10 zuerst, dann jedes Band, sobald sein Folgeband läuft.</li>
-   <li><b>Aus:</b> Band 1 zuerst, die übrigen Bänder fahren leer und folgen nacheinander.</li>
-   <li><b>Verriegelung:</b> Steht ein Band, gehen alle Bänder davor sofort aus. Das Schloss zeigt es an.</li>
-  </ul>
-  <p>Im Projekt beträgt der Takt 10 Sekunden, hier 1 Sekunde.</p>
-  <div class="ctl">
-   <button class="go" id="bEin">Anlage ein</button>
-   <button id="bAus">Anlage aus</button>
-   <button id="bSt" aria-pressed="false">Störung Band 6</button>
-  </div>
-  <p id="stat" aria-live="polite"></p>
+  <h2><span class="k">VM_PCS7</span>: das echte Projekt in der virtuellen Maschine</h2>
+  <p>Ein vollständiges Demoprojekt in SIMATIC PCS 7 V9.0 SP1 mit PLCSIM und OS-Simulation. Zeitraffer und Rundgang als Video, jeder Engineering-Schritt von der HW Konfig über CFC, SCL und Massendaten bis zum VBA-Bildgenerator, dazu eine bedienbare Bandfolge.</p>
+  <a class="btn" href="vm-pcs7/">VM_PCS7 öffnen</a>
  </div>
- <div class="fig" id="fig"><svg id="bsvg" role="img" aria-label="Zehn Förderbänder mit Motorzustand"></svg></div>
-</div></section>
-
-<section id="werkzeuge" class="band"><div class="in">
- <h2>Werkzeuge und was damit gebaut wurde</h2>
- <div class="scroll"><table class="stack">
-  <thead><tr><th>Werkzeug</th><th>Im Projekt</th></tr></thead>
-  <tbody id="tools"></tbody>
- </table></div>
-</div></section>
-
-<section id="bilder" class="band alt"><div class="in">
- <div class="galbar"><h2>Bilder aus dem Projekt</h2><div><button id="gPrev" aria-label="Vorheriges Bild">Zurück</button><button id="gNext" aria-label="Nächstes Bild">Weiter</button></div></div>
- <div class="gal" id="gal" tabindex="0" aria-label="Bildergalerie"></div>
+ <a class="win" href="vm-pcs7/" tabindex="-1" aria-hidden="true"><span class="bar"><span>OS-Runtime: Förderrichtung Band 1 bis 10</span><span class="run">läuft</span></span><img src="img/vm.webp" width="952" height="619" alt="" loading="lazy"></a>
 </div></section>
 
 <section id="kontakt" class="band cta"><div class="in kon">
@@ -217,153 +130,7 @@ table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <footer class="band foot"><div class="in row">
  <div><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)" aria-label="SLITek"><use href="#lg"/></svg><p style="margin-top:10px">Automatisierung und Retrofit</p></div>
  <div><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="datenschutz/">Datenschutzerklärung</a></p></div>
- <div style="max-width:46ch"><p>SIMATIC, PCS 7 und WinCC sind Marken der Siemens AG. Alle Bilder und Videos stammen aus einem eigenen Demoprojekt in einer virtuellen Maschine.</p></div>
+ <div style="max-width:46ch"><p>SIMATIC, PCS 7 und WinCC sind Marken der Siemens AG. Die Beispielanlagen sind vereinfachte Simulationen mit typischen Größenordnungen; das Bild unter VM_PCS7 stammt aus einem eigenen Demoprojekt in einer virtuellen Maschine.</p></div>
 </div></footer>
-
-<script>
-/* Beispielanlagen-Liste schliessen: Klick daneben, Escape, Scrollen */
-document.addEventListener('click',e=>{for(const d of document.querySelectorAll('details.dd[open]'))if(!d.contains(e.target))d.open=false});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const d of document.querySelectorAll('details.dd[open]')){d.open=false;d.querySelector('summary').focus()}});
-addEventListener('scroll',()=>{for(const d of document.querySelectorAll('details.dd[open]'))d.open=false},{passive:true});
-{
-const V = [
- {src:'video/zeitraffer.webm', poster:'video/zeitraffer.jpg', kap:[[0,'Titel'],[4,'Projekt anlegen'],[10.3,'Hardware'],[18,'CFC'],[25.7,'Laden'],[33.3,'OS übersetzen'],[41,'OS-Simulation'],[44.8,'Massendaten'],[56.3,'SCL'],[64,'Bandfolge'],[76.3,'Mischer'],[95.5,'Control Module Types'],[107,'VBA'],[114,'Rollenbahnen']]},
- {src:'video/rundgang.webm', poster:'video/rundgang.jpg', kap:[[0,'Titel'],[4,'SIMATIC Manager'],[7.8,'CFC und Testbetrieb'],[15.5,'Graphics Designer'],[19.3,'VBA-Makro'],[26.7,'OS-Runtime'],[30.5,'Bandfolge aus und ein'],[45.8,'Faceplate']]}
-];
-const B = [
- ['Projekt und Hardware','HW Konfig','hwkonfig','Mit dem PCS 7 Assistenten angelegt: AS 417-4 mit CP 443-1, PC-Station mit WinCC-Applikation, Ethernet zwischen AS und OS.'],
- ['Motoren im CFC','CFC','cfc','Motorbausteine MotL aus der Advanced Process Library, verschaltet und parametriert, Ablauf im Weckalarm OB35.'],
- ['Eigene Bausteine','SCL','scl','FB900 Bandfolge, FB910 Mischersimulation mit pH- und Wärmebilanz, FB920 Zweipunktregler. Anschlüsse als APL-Strukturen.'],
- ['Laden und testen','PLCSIM','cfctest','Hardware und gesamtes Programm in die simulierte CPU geladen, Online-Werte im CFC-Testbetrieb geprüft.'],
- ['OS übersetzen','OS','os','Bausteinsymbole und Faceplates aus der technologischen Hierarchie erzeugt, je Anlagenteil ein Bild.'],
- ['Massendaten','IEA','iea','Messstellentyp aus dem CFC-Plan, zehn Messstellen mit dem Import-Export-Assistenten aus einer CSV-Datei.'],
- ['Control Module Types','CMT','cmt','BandCMT aus dem Messstellentyp migriert, zehn Instanzen, Verweise im technologischen Listeneditor geschlossen.'],
- ['Regelung','APL-Vorlage','kaskade','Kaskade aus der Vorlage CascadeControl: pH führt den Säuredurchfluss, dazu eine Zweipunkt-Heizung auf 40 °C.'],
- ['Bilder mit VBA','Graphics Designer','vba2','Makros zeichnen Bandhintergrund und Rollenbahnen samt Dynamik und Faceplate-Aufruf; der Generator stammt aus einem älteren WinCC-Projekt.']
-];
-const T = [
- ['SIMATIC Manager','Multiprojekt mit AS, OS und Bibliothek, technologische Hierarchie Anlage, Teilanlage, Funktion.'],
- ['HW Konfig','CPU 417-4, CP 443-1, PC-Station mit WinCC-Applikation; Laden in PLCSIM über MPI und TCP/IP.'],
- ['CFC','APL-Bausteine MotL, PIDConL, MonAnL und Pcs7AnIn; Verschaltung, Ablaufreihenfolge, Testbetrieb mit Online-Werten.'],
- ['SCL','FB900 Bandfolge, FB910 Mischersimulation (Behälter 100 l, pH aus H⁺-Bilanz, Heizung 60 kW), FB920 Zweipunktregler.'],
- ['Import-Export-Assistent','Messstellentyp MotorTyp, Importdatei mit drei Kopfzeilen, zehn Messstellen in 33 s importiert.'],
- ['Control Module Types','BandCMT mit Unter-CMs, Parameter und Verweise im technologischen Listeneditor, 28 Verschaltungen geschlossen.'],
- ['OS und WinCC','OS übersetzen, Bildhierarchie, Faceplates, Meldungen; Bedienen und Prüfen über die OLE-Schnittstelle der Runtime.'],
- ['Graphics Designer und VBA','Makros für Bandhintergrund und Rollenbahnen, Dynamik an Motorvariablen, C-Aktionen für den Faceplate-Aufruf.'],
- ['PLCSIM und OS-Simulation','Test ohne Hardware: Bandfolge im 10-s-Takt in beiden Richtungen, Sollwertsprünge am Mischer.'],
- ['Fehlersuche','Fallen der APL-Vorlage behoben (SimOn, Skalierung, NegGain), Ladefehler SDB 7 und Projektrechte in WinCC geklärt.']
-];
-const G = [
- ['rollenbahn','OS-Runtime: Bänder als Control Modules, darunter die Rollenbahnen aus dem VBA-Makro'],
- ['faceplate','Klick auf eine Rollenbahn öffnet das Faceplate des Motors'],
- ['mischer','Mischer in der Runtime: Kaskade pH und Säure, Zweipunkt-Heizung, Simulation im Zeitraffer'],
- ['verlauf','Sollwertsprung: Säure sofort zu, pH steigt, Temperatur folgt dem neuen Sollwert'],
- ['gd','Graphics Designer: Bild(4) mit Bändern, alten Messstellen zum Vergleich und Rollenbahnen'],
- ['hintergrund','Bandhintergrund per VBA: Gurt, Rollen und Stützen für zehn Bänder'],
- ['cmtbild','Control Modules oben, die alten Messstellen darunter: beide schalten im gleichen Takt'],
- ['kaskade','CFC-Plan der Kaskadenregelung aus der APL-Vorlage']
-];
-const $ = id => document.getElementById(id);
-const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-
-// Video und Kapitel
-const vid = $('vid'), chap = $('chap'); let cur = 0;
-function zeigeKapitel() {
- chap.innerHTML = V[cur].kap.map(([t, n], i) => `<li><button data-t="${t}" data-i="${i}"><time>${fmt(t)}</time>${n}</button></li>`).join('');
-}
-function waehle(i) {
- if (i === cur) return; cur = i;
- for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', String(+b.dataset.v === i));
- vid.poster = V[i].poster; vid.src = typeof blobs[i] === 'string' && blobs[i].startsWith('blob:') ? blobs[i] : V[i].src; zeigeKapitel();
-}
-document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) waehle(+b.dataset.v); });
-// Springen; kann der Server keine Byte-Bereiche, das Video einmal ganz laden und als Blob abspielen
-const blobs = {};
-function spiele() { const p = vid.play(); if (p) p.catch(() => {}); }
-function springe(t) {
- vid.currentTime = t; spiele();
- setTimeout(() => {
-  if (Math.abs(vid.currentTime - t) < 1.5 || blobs[cur] === 'laedt') return;
-  const i = cur, weiter = () => { vid.addEventListener('loadedmetadata', () => { vid.currentTime = t; spiele(); }, { once: true }); vid.src = blobs[i]; };
-  if (blobs[i]) return weiter();
-  blobs[i] = 'laedt'; $('vnote').textContent = 'Video wird geladen …';
-  fetch(V[i].src).then(r => r.blob()).then(b => { blobs[i] = URL.createObjectURL(b); $('vnote').textContent = ''; if (cur === i) weiter(); })
-   .catch(() => { blobs[i] = null; $('vnote').textContent = 'Springen ist hier nicht möglich; das Video läuft von vorn.'; });
- }, 900);
-}
-chap.addEventListener('click', e => { const b = e.target.closest('button'); if (b) springe(+b.dataset.t); });
-vid.addEventListener('timeupdate', () => {
- const k = V[cur].kap; let a = 0; for (let i = 0; i < k.length; i++) if (vid.currentTime >= k[i][0] - .05) a = i;
- for (const b of chap.querySelectorAll('button')) b.classList.toggle('on', +b.dataset.i === a);
-});
-vid.addEventListener('error', () => { $('vnote').textContent = 'Dieser Browser spielt WebM (VP9) nicht ab. Chrome, Edge oder Firefox zeigen das Video.'; });
-zeigeKapitel();
-
-// Projektschritte als CFC-Bausteine
-$('chain').innerHTML = B.map(([t, w, img, x]) => `<article class="blk"><header><h3>${t}</h3><small>${w}</small></header><img src="img/${img}.jpg" alt="${t}: Bildschirmfoto aus dem Projekt" loading="lazy"><p>${x}</p></article>`).join('');
-$('tools').innerHTML = T.map(([a, b]) => `<tr><td data-l="Werkzeug">${a}</td><td data-l="Im Projekt">${b}</td></tr>`).join('');
-$('gal').innerHTML = G.map(([img, c]) => `<figure><img src="img/${img}.jpg" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
-const gal = $('gal');
-function blaettern(d) { const f = gal.querySelector('figure'); if (f) gal.scrollBy({ left: d * (f.offsetWidth + 18), behavior: 'smooth' }); }
-$('gPrev').onclick = () => blaettern(-1); $('gNext').onclick = () => blaettern(1);
-gal.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { blaettern(1); e.preventDefault(); } if (e.key === 'ArrowLeft') { blaettern(-1); e.preventDefault(); } });
-
-// Bandfolge: gleiche Logik wie FB900, Takt 1 s statt 10 s
-const N = 10, run = Array(N + 2).fill(false), fault = Array(N + 2).fill(false), tOn = Array(N + 2).fill(0), tOff = Array(N + 2).fill(0);
-let anlage = true, meldung = 'Anlage ein: Band 10 lief zuerst an, die übrigen folgen gegen den Materialfluss.';
-for (let i = 7; i <= N; i++) run[i] = true;
-const svg = $('bsvg');
-function zeichne() {
- const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
- const cols = W < 560 ? 5 : 10, rows = N / cols, pad = 18, cw = (W - 2 * pad) / cols;
- const rh = Math.min(150, (H - 70) / rows), top = (H - 50 - rows * rh) / 2 + 10;
- let s = '';
- for (let i = 1; i <= N; i++) {
-  const c = (i - 1) % cols, r = Math.floor((i - 1) / cols), x = pad + c * cw, y = top + r * rh, mx = x + cw / 2, mr = Math.min(17, cw * .2), by = y + 62;
-  s += `<g class="b" id="b${i}"><circle class="mot" cx="${mx}" cy="${y + 22}" r="${mr}"/><text class="m" x="${mx}" y="${y + 27}" text-anchor="middle">M</text>
-<g class="lock" transform="translate(${mx + mr + 4} ${y + 10})"><rect x="0" y="7" width="12" height="10" rx="1.5"/><path d="M2.5 7V4.5a3.5 3.5 0 0 1 7 0V7"/></g>
-<line class="belt" x1="${x + 7}" y1="${by}" x2="${x + cw - 7}" y2="${by}"/><line class="mat" x1="${x + 9}" y1="${by}" x2="${x + cw - 9}" y2="${by}"/>
-<circle class="rol" cx="${x + 9}" cy="${by}" r="5"/><circle class="rol" cx="${x + cw - 9}" cy="${by}" r="5"/>
-<text x="${mx}" y="${by + 28}" text-anchor="middle">Band ${String(i).padStart(2, '0')}</text></g>`;
- }
- const fy = H - 24;
- s += `<line class="flow" x1="${pad}" y1="${fy}" x2="${W - pad - 8}" y2="${fy}"/><path d="M${W - pad} ${fy}l-10 -5v10z" fill="var(--mut)"/><text x="${pad}" y="${fy - 8}">Materialfluss Band 1 bis Band 10</text>`;
- svg.innerHTML = s; zeige();
-}
-function zeige() {
- for (let i = 1; i <= N; i++) {
-  const g = document.getElementById('b' + i); if (!g) return;
-  g.classList.toggle('run', run[i]); g.classList.toggle('fault', fault[i]);
-  g.classList.toggle('lock', anlage && !run[i] && !fault[i] && i < N && !run[i + 1]);
- }
- const n = run.filter(Boolean).length;
- $('stat').textContent = `${meldung} Es laufen ${n} von ${N} Bändern.`;
-}
-function schritt(dt) {
- const vor = run.slice();
- for (let i = N; i >= 1; i--) {
-  const folge = i === N ? true : run[i + 1];
-  if (run[i]) {
-   tOn[i] = 0;
-   if (fault[i] || !folge) { run[i] = false; tOff[i] = 0; continue; }
-   if (!anlage) { const vorband = i === 1 ? true : !run[i - 1]; if (vorband) { tOff[i] += dt; if (tOff[i] >= (i === 1 ? 0 : 1)) { run[i] = false; tOff[i] = 0; } } else tOff[i] = 0; }
-  } else {
-   tOff[i] = 0;
-   if (anlage && !fault[i] && folge) { tOn[i] += dt; if (tOn[i] >= (i === N ? 0 : 1)) { run[i] = true; tOn[i] = 0; } } else tOn[i] = 0;
-  }
- }
- if (run.some((v, i) => v !== vor[i])) zeige();
-}
-$('bEin').onclick = () => { anlage = true; meldung = 'Anlage ein: Band 10 zuerst, dann gegen den Materialfluss.'; zeige(); };
-$('bAus').onclick = () => { anlage = false; meldung = 'Anlage aus: Band 1 zuerst, die Bänder fahren leer.'; zeige(); };
-$('bSt').onclick = e => {
- fault[6] = !fault[6]; e.currentTarget.setAttribute('aria-pressed', String(fault[6]));
- meldung = fault[6] ? 'Störung Band 6: Band 6 steht, die Bänder 1 bis 5 gehen sofort aus.' : 'Störung behoben: Band 6 läuft wieder an, die Bänder davor folgen.';
- zeige();
-};
-const ro = new ResizeObserver(zeichne); ro.observe(svg);
-setInterval(() => schritt(.1), 100);
-}
-</script>
 </body>
 </html>

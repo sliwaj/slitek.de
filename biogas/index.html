@@ -171,14 +171,14 @@ dialog::backdrop{background:rgba(4,10,14,.72)}
 </svg>
 
 <header class="band top">
- <a href="#anlage" aria-label="SLITek, zum Anfang"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
- <nav aria-label="Seiten"><a href="#anlage">Anlage</a><a href="#projekt">PCS 7-Projekt</a><a href="../zuckerfabrik/">Zuckerfabrik</a><a href="../muellverbrennung/">Müllverbrennung</a><a href="../gasverdichter/">Gasverdichter</a><a href="../pharma/">Pharmaanlage</a><a href="../compound/">Compoundieranlage</a><a href="../">Engineering-Seite</a></nav>
+ <a href="../" aria-label="SLITek, zur Startseite mit allen Anlagen"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
+ <nav aria-label="Seiten"><a href="#anlage">Anlage</a><a href="#projekt">PCS 7-Projekt</a><a href="../zuckerfabrik/">Zuckerfabrik</a><a href="../muellverbrennung/">Müllverbrennung</a><a href="../gasverdichter/">Gasverdichter</a><a href="../pharma/">Pharmaanlage</a><a href="../compound/">Compoundieranlage</a><a href="../vm-pcs7/">Engineering-Seite</a></nav>
 </header>
 
 <main>
 <section id="anlage" class="band hero"><div class="in">
  <h1>Eine Biogasanlage entsteht, Station für Station in PCS 7</h1>
- <p class="lead">Substratmenge und Gülleanteil wählen, die Anlage in sinnvoller Reihenfolge bauen und zusehen, wie der Fermenter in Gang kommt und das Blockheizkraftwerk Strom und Wärme daraus macht. Ein Klick auf eine gebaute Station öffnet ihre CFC-Pläne im Testbetrieb.</p>
+ <p class="lead">Die Anlage ist schon komplett gebaut und läuft: Substratmenge und Gülleanteil wählen und zusehen, wie der Fermenter reagiert und was das Blockheizkraftwerk an Strom und Wärme daraus macht. Ein Klick auf eine Station öffnet ihre CFC-Pläne im Testbetrieb. Mit „Neu“ lässt sie sich leeren und Station für Station selbst aufbauen, „Tipp“ zeigt, was als Nächstes geht.</p>
  <div class="grid">
   <div class="plan">
    <label for="rR">Substrat am Tag <output id="oR">40 t</output></label>
@@ -217,7 +217,7 @@ dialog::backdrop{background:rgba(4,10,14,.72)}
   <div>
    <svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)" role="img" aria-label="SLITek"><use href="#lg"/></svg>
    <div style="margin-top:10px"><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="../datenschutz/">Datenschutzerklärung</a></p></div>
-   <p><a href="../zuckerfabrik/">Zur Zuckerfabrik</a> · <a href="../muellverbrennung/">Zur Müllverbrennung</a> · <a href="../gasverdichter/">Zur Gasverdichterstation</a> · <a href="../pharma/">Zur Pharmaanlage</a> · <a href="../compound/">Zur Compoundieranlage</a> · <a href="../">Zur Engineering-Seite mit Videos aus einem echten PCS 7-Projekt</a></p>
+   <p><a href="../zuckerfabrik/">Zur Zuckerfabrik</a> · <a href="../muellverbrennung/">Zur Müllverbrennung</a> · <a href="../gasverdichter/">Zur Gasverdichterstation</a> · <a href="../pharma/">Zur Pharmaanlage</a> · <a href="../compound/">Zur Compoundieranlage</a> · <a href="../vm-pcs7/">Zur Engineering-Seite mit Videos aus einem echten PCS 7-Projekt</a></p>
   </div>
   <div style="max-width:60ch">
    <p>Fließbild, Werte und Biologie rechnet der Browser, die CFC-Pläne sind vereinfacht nachgebildet. Die Bausteintypen stammen aus der PCS 7 Advanced Process Library, die Werte sind typische Größenordnungen und keine Daten einer realen Anlage. Gasausbeuten und Grenzen sind Faustzahlen aus der landwirtschaftlichen Praxis.</p>
@@ -711,8 +711,9 @@ function speichern(){try{localStorage.setItem('bga1',JSON.stringify({R,G,built})
 try{const d=JSON.parse(localStorage.getItem('bga1')||'null');
  if(d){R=+d.R||R;if(Number.isFinite(+d.G))G=+d.G;for(const k of d.built||[])if(byK[k]&&!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b))){built.push(k);gebaut(k)}}}catch(e){}
 $('#rR').value=R;$('#oR').textContent=de(R)+' t';$('#rG').value=G;$('#oG').textContent=de(G)+' %';
+try{if(localStorage.getItem('bga1')===null)for(const k of ORDER){built.push(k);gebaut(k)}}catch(e){if(!built.length)for(const k of ORDER){built.push(k);gebaut(k)}}
 drawFS();pal();pcs();lagetext();
-for(let i=0;i<120;i++)tick(.25);
+for(let i=0;i<720;i++)tick(.25);
 upd();
 setInterval(()=>tick(.25),250);
 setInterval(upd,500);

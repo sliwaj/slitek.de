@@ -167,14 +167,14 @@ dialog::backdrop{background:rgba(4,10,14,.72)}
 </svg>
 
 <header class="band top">
- <a href="#anlage" aria-label="SLITek, zum Anfang"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
- <nav aria-label="Seiten"><a href="#anlage">Anlage</a><a href="#projekt">PCS 7-Projekt</a><a href="../zuckerfabrik/">Zuckerfabrik</a><a href="../gasverdichter/">Gasverdichter</a><a href="../biogas/">Biogasanlage</a><a href="../pharma/">Pharmaanlage</a><a href="../compound/">Compoundieranlage</a><a href="../">Engineering-Seite</a></nav>
+ <a href="../" aria-label="SLITek, zur Startseite mit allen Anlagen"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
+ <nav aria-label="Seiten"><a href="#anlage">Anlage</a><a href="#projekt">PCS 7-Projekt</a><a href="../zuckerfabrik/">Zuckerfabrik</a><a href="../gasverdichter/">Gasverdichter</a><a href="../biogas/">Biogasanlage</a><a href="../pharma/">Pharmaanlage</a><a href="../compound/">Compoundieranlage</a><a href="../vm-pcs7/">Engineering-Seite</a></nav>
 </header>
 
 <main>
 <section id="anlage" class="band hero"><div class="in">
  <h1>Eine Müllverbrennungsanlage entsteht, Station für Station in PCS 7</h1>
- <p class="lead">Müllmenge und Heizwert wählen, die Anlage in sinnvoller Reihenfolge bauen und zusehen, wie sie anfährt: erst der Rauchgasweg, dann das Feuer. Ein Klick auf eine gebaute Station öffnet ihre CFC-Pläne im Testbetrieb.</p>
+ <p class="lead">Die Anlage ist schon komplett gebaut und läuft: Müllmenge und Heizwert wählen und zusehen, wie sie reagiert. Ein Klick auf eine Station öffnet ihre CFC-Pläne im Testbetrieb. Mit „Neu“ lässt sie sich leeren und Station für Station selbst aufbauen; dann fährt sie an wie in echt: erst der Rauchgasweg, dann das Feuer.</p>
  <div class="grid">
   <div class="plan">
    <label for="rR">Müll pro Tag <output id="oR">600 t</output></label>
@@ -213,7 +213,7 @@ dialog::backdrop{background:rgba(4,10,14,.72)}
   <div>
    <svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)" role="img" aria-label="SLITek"><use href="#lg"/></svg>
    <div style="margin-top:10px"><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="../datenschutz/">Datenschutzerklärung</a></p></div>
-   <p><a href="../zuckerfabrik/">Zur Zuckerfabrik</a> · <a href="../gasverdichter/">Zur Gasverdichterstation</a> · <a href="../biogas/">Zur Biogasanlage</a> · <a href="../pharma/">Zur Pharmaanlage</a> · <a href="../compound/">Zur Compoundieranlage</a> · <a href="../">Zur Engineering-Seite mit Videos aus einem echten PCS 7-Projekt</a></p>
+   <p><a href="../zuckerfabrik/">Zur Zuckerfabrik</a> · <a href="../gasverdichter/">Zur Gasverdichterstation</a> · <a href="../biogas/">Zur Biogasanlage</a> · <a href="../pharma/">Zur Pharmaanlage</a> · <a href="../compound/">Zur Compoundieranlage</a> · <a href="../vm-pcs7/">Zur Engineering-Seite mit Videos aus einem echten PCS 7-Projekt</a></p>
   </div>
   <div style="max-width:60ch">
    <p>Fließbild, Werte und Emissionen rechnet der Browser, die CFC-Pläne sind vereinfacht nachgebildet. Die Bausteintypen stammen aus der PCS 7 Advanced Process Library, die Werte sind typische Größenordnungen und keine Daten einer realen Anlage. Die Grenzwerte sind vereinfacht nach der 17. BImSchV angegeben.</p>
@@ -669,8 +669,9 @@ function speichern(){try{localStorage.setItem('mva1',JSON.stringify({R,HU,built}
 try{const d=JSON.parse(localStorage.getItem('mva1')||'null');
  if(d){R=+d.R||R;HU=+d.HU||HU;for(const k of d.built||[])if(byK[k]&&!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b))){built.push(k);if(k=='bunker')bu=.45*5*R}}}catch(e){}
 $('#rR').value=R;$('#oR').textContent=de(R)+' t';$('#rP').value=HU;$('#oP').textContent=de(HU,1)+' MJ/kg';
+try{if(localStorage.getItem('mva1')===null)for(const k of ORDER){built.push(k);if(k=='bunker')bu=.45*5*R}}catch(e){if(!built.length)for(const k of ORDER){built.push(k);if(k=='bunker')bu=.45*5*R}}
 drawFS();pal();pcs();lagetext();
-for(let i=0;i<120;i++)tick(.25);
+for(let i=0;i<720;i++)tick(.25);
 upd();
 setInterval(()=>tick(.25),250);
 setInterval(upd,500);
