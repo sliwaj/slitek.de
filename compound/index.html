@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compoundieranlage in PCS 7</title>
+<style>
+/* VOICE  sachlich wie eine Anlagendokumentation, der Besucher baut selbst
+   IDEA   Schwesterseite von Zuckerfabrik, Muellverbrennung, Gasverdichter, Biogas und Pharma: eine Compoundierlinie fuer Kabelmischungen mit Innenmischer, von den Silos bis zum Big Bag, mit Mischzyklus und Qualitaetsgrenzen
+   PICTURE das Fliessbild im dunklen Leitwarten-Band, Rohstoffe oben, Saugwaage, Innenmischer und Extruder in der Mitte, das Granulat nach rechts und unten zur Abfuellung, Hilfssysteme unten
+   COLOUR Nachtblau und Weiss, Petrol aus dem Logo, Fuellstoff hellgrau, Polymer bernstein, Oel gelb, heisse Mischung orange, Granulat tuerkis, Gruen nur "laeuft", Rot nur Stoerung und Abweichung
+   TYPE   wie die Schwesterseiten
+   LAYOUT wie die Schwesterseiten: Baukasten links schmal, Fliessbild rechts gross; unter 900 px Fliessbild zuerst */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1418);--ink:light-dark(#15202b,#e4ecef);--mut:light-dark(#4a5a66,#9fb0ba);
+--line:light-dark(#d3dce1,#26363e);--alt:light-dark(#f1f5f6,#111d23);--pet:light-dark(#0b7c84,#3cc4c4);
+--run:#35d06a;--bad:#e5484d;--hero:light-dark(#0f1d24,#071014)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,3.6vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,48px);max-width:26ch}
+h2{font-size:clamp(28px,3.2vw,40px);margin-bottom:14px;max-width:30ch}
+h3{font-size:20px;letter-spacing:0;margin-bottom:10px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--pet)}
+button{font:500 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1.5px solid var(--pet);background:transparent;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,.st:focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:14px}
+.top .logo{height:38px;width:auto;display:block}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);text-decoration:none;font-weight:500;border-radius:4px}
+nav a:hover{background:var(--alt)}
+.hero{background:var(--hero);color:#eef3f5}
+.lead{color:#b9c8d0;font-size:18px;margin:12px 0 24px}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"plan view" "tray tray";gap:20px 26px;align-items:start}
+.plan{grid-area:plan}.view{grid-area:view}.tray{grid-area:tray}
+.trh{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-bottom:10px}
+.trh h3{margin:0}
+.plan label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:500;color:#cfdbe1}
+.plan output{font:600 26px/1 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;margin:2px 0 14px;accent-color:#3cc4c4}
+.tray h3{color:#dfe8ec}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pal button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid #2f4a54;background:#12232b;color:#e4ecef;padding:6px 12px;line-height:1.25}
+.pal button small{color:#86a3ad;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pal button:hover{border-color:#3cc4c4}
+.pal button.done{background:#0b3a3f;border-color:#1f6f74}
+.pal button.done small{color:#9fe3e3}
+.pal button.hint{box-shadow:0 0 0 2px #e9c46a}
+.pal button.no{animation:no .35s}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.hero .ctl button{border-color:#3a5560;color:#dfe8ec}
+.hero .ctl .go{background:#3cc4c4;border-color:#3cc4c4;color:#06141a}
+.fs{background:#0b161c;border:1px solid #24363f;border-radius:6px;overflow-x:auto}
+.fs svg{display:block;width:100%;min-width:760px;height:auto}
+.st{cursor:pointer;outline:none}
+.ic *{fill:#14262e;stroke:#5f7f8a;stroke-width:2;stroke-linejoin:round}
+.ic .ln{fill:none}.ic .wat{fill:none;stroke:#3b82c4}.ic .hot{fill:none;stroke:#b07a2a}.ic .fl{fill:#e8a33c;stroke:none;opacity:.2}.ic .mu{fill:#6b5a40;stroke:none;opacity:.35}
+.st.on .ic *{stroke:#c3e3e8}.st.on .ic .wat{stroke:#5aa7e6}.st.on .ic .hot{stroke:#e9a23b}.st.on .ic .mu{opacity:1}
+.st.on.feuer .ic .fl{opacity:1}
+.st.bad .ic *{stroke:#e5484d}
+.st:hover .ic *,.st:focus-visible .ic *{stroke:#fff}
+.lamp{fill:#4b5a62}.st.on .lamp{fill:var(--run)}.st.bad .lamp{fill:var(--bad)}
+.lk{display:none;fill:none;stroke:#e9c46a;stroke-width:2}.st.lock .lk{display:inline}
+.st text,.fst{paint-order:stroke;stroke:#0b161c;stroke-width:5px;stroke-linejoin:round}
+.lbl{font:600 18px Barlow,sans-serif;fill:#e4ecef}
+.val{font:16px Barlow,sans-serif;fill:#9fc0c9;font-variant-numeric:tabular-nums}
+.st.bad .v2{fill:#ff8a8d}.st.lock .v2{fill:#e9c46a}.st.zu .v2{fill:#86a3ad}
+.ghost{fill:none;stroke:#2c4049;stroke-width:1.5;stroke-dasharray:5 6}
+.gn{font:600 15px Barlow,sans-serif;fill:#3a535d}
+.pb{fill:none;stroke:#22343c;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.pf{fill:none;stroke-width:3.5;stroke-dasharray:7 9;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.pf.on{opacity:1;animation:fl 1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-16}}
+.neu{animation:neu .6s ease-out}
+@keyframes neu{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pf.on,.neu,.pal button.no{animation:none}}
+#msg{min-height:3.1em;margin:12px 0 0;color:#dfe8ec;font-weight:500}
+.wisch{display:none;font-size:14px;color:#8fa6b0;margin:6px 0 0}
+#msg.err{color:#ffb3b5}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin:8px 0 0;padding-top:16px;border-top:1px solid #24363f}
+.kpi dt{font:600 clamp(24px,2.6vw,30px)/1 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi dd{margin:4px 0 0;color:#b9c8d0;font-size:14px;line-height:1.3}
+.emw{margin-top:18px;padding-top:14px;border-top:1px solid #24363f}
+.emw h3{font-size:17px;color:#dfe8ec;margin-bottom:8px}
+.em{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.em div{background:#12232b;border:1px solid #2f4a54;border-radius:4px;padding:5px 2px 4px;text-align:center;line-height:1.15}
+.em span{display:block;font-size:13px;color:#b9c8d0}
+.em b{display:block;font:600 19px/1.15 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums}
+.em small{display:block;font-size:12px;color:#86a3ad;font-variant-numeric:tabular-nums}
+.em .ueb{border-color:var(--bad)}.em .ueb b{color:#ff8a8d}
+#emh{min-height:2.6em;color:#b9c8d0}
+#emh.err{color:#ffb3b5}
+.small{font-size:14px;color:#8fa6b0;margin-top:10px}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:16px 18px;margin:22px 0 30px}
+.cnt div{border-top:3px solid var(--pet);padding-top:10px}
+.cnt dt{font:600 clamp(30px,3.4vw,40px)/1 "Barlow Semi Condensed",sans-serif;color:var(--pet);font-variant-numeric:tabular-nums}
+.cnt dd{margin:6px 0 0;color:var(--mut);font-size:15px;line-height:1.35}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 48px;align-items:start}
+.th,.th ul{list-style:none;margin:0;padding-left:20px}
+.th{padding-left:0;font-size:16px}
+.th li{margin:3px 0}
+.fo::before{content:"";display:inline-block;width:15px;height:11px;margin-right:7px;border:1.5px solid var(--pet);border-radius:1px 4px 1px 1px;vertical-align:-1px}
+.pl{color:var(--mut);font-size:15px}.pl::before{content:"";display:inline-block;width:10px;height:12px;margin-right:8px;border:1.5px solid var(--mut);vertical-align:-1px}
+.mehr{color:var(--mut);font-size:14px;font-style:italic}
+.log{margin:0;padding-left:26px}
+.log li{margin-bottom:12px}
+.log span{color:var(--mut);font-size:15px}
+.empty{color:var(--mut);font-style:italic}
+.alt{background:var(--alt)}
+.foot{font-size:15px;color:var(--mut)}
+.foot .row{display:flex;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
+.foot .logo{height:30px;width:auto}
+.foot p{margin:0 0 6px}
+dialog{padding:0;border:0;border-radius:6px;width:min(1260px,97vw);max-width:none;max-height:95vh;background:#eef1f3;color:#15202b;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(4,10,14,.72)}
+.tb{display:flex;align-items:center;gap:12px;background:#1f3d4c;color:#fff;padding:0 6px 0 14px;min-height:46px;font-size:15px}
+.tb b{font-weight:600}
+.tb .path{color:#b9d0da;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tm{background:#ffe866;color:#222;padding:2px 9px;border-radius:3px;font-size:13px;font-weight:600;white-space:nowrap}
+.tb button{border:0;color:#fff;font-size:26px;line-height:1;padding:0 12px}
+.dw{max-height:calc(95vh - 46px);overflow:auto}
+.dtabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#dfe5e8;border-bottom:1px solid #c5cfd4}
+.dtabs button{border:1px solid #9fb1b9;background:#f7f9fa;color:#15202b;font-size:15px;padding:0 12px}
+.dtabs button[aria-selected=true]{background:#0b7c84;border-color:#0b7c84;color:#fff}
+.sheet{overflow:auto;background:#fff}
+.sheet svg{display:block;width:100%;min-width:780px;height:auto}
+.da{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px 30px;padding:16px 20px 20px;border-top:1px solid #c5cfd4;background:#f8fafa;font-size:16px}
+.da h3{font-size:22px;margin-bottom:6px}
+.da h4{font:600 16px Barlow,sans-serif;margin:16px 0 4px}
+.da h4:first-child{margin-top:0}
+.da p{margin:0 0 8px}
+.sta{font-weight:600}.sta.on{color:#13853a}.sta.bad{color:#c62f34}.sta.lock{color:#9a6a00}
+.da label{display:flex;justify-content:space-between;gap:10px;font-weight:500;margin-top:12px}
+.da output{font-weight:600;color:#0b7c84;font-variant-numeric:tabular-nums}
+.da input[type=range]{accent-color:#0b7c84}
+#dF{border-color:#c62f34;color:#c62f34;margin-top:10px;width:100%}
+#dF[aria-pressed=true]{background:#c62f34;color:#fff}
+.cs{fill:#fff}.cb{fill:#eef1f4}
+.cb2{fill:#fff;stroke:#222;stroke-width:1}.chd{fill:#d6dfe4;stroke:#222;stroke-width:1}
+.ct{font:12px Arial,sans-serif;fill:#15202b}.ctb{font:bold 13px Arial,sans-serif;fill:#15202b}
+.cl{fill:none;stroke:#222;stroke-width:1}
+.cv{fill:#fff59a;stroke:#9d8f2a;stroke-width:.8}.cvt{font:12px Arial,sans-serif;fill:#000}
+.cr{fill:#fff;stroke:#7d8c94;stroke-width:.8}.crt{font:10.5px Arial,sans-serif;fill:#1b3c8f}
+.sf{fill:#fff;stroke:#222;stroke-width:1.2}.sf.act{fill:#35d06a}
+.sft{font:13px Arial,sans-serif;fill:#15202b}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"view" "tray" "plan"}.kpi{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}.two{grid-template-columns:minmax(0,1fr)}.da{grid-template-columns:minmax(0,1fr)}.em{max-width:420px}}
+@media(max-width:600px){.wisch{display:block}.fs svg{min-width:900px}.sheet svg{min-width:980px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-inline:-12px;scrollbar-width:none}nav a{flex:none}.lead{font-size:17px}.tb .path{display:none}}
+.ic .pu{fill:#8a949a;stroke:none;opacity:.3}.ic .gr{fill:#a8703a;stroke:none;opacity:.35}.ic .oe{fill:none;stroke:#9a8a3a}.ic .mi{fill:#b0603a;stroke:none;opacity:.35}.ic .pe{fill:none;stroke:#3f8f86}.ic .hy{fill:none;stroke:#7a5a9e}
+.st.on .ic .pu{fill:#d6dde1;opacity:1;stroke:none}.st.on .ic .gr{fill:#e0a060;opacity:1;stroke:none}.st.on .ic .oe{stroke:#e6c84f}.st.on .ic .mi{fill:#e07a50;opacity:1;stroke:none}.st.on .ic .pe{stroke:#5fd0c0}.st.on .ic .hy{stroke:#b48ad8}
+.pal button small{flex:none}
+.leg{font-size:13px;color:#86a3ad;margin:6px 0 4px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs><clipPath id="karm"><rect x="300" y="28" width="90" height="72"/></clipPath>
+ <symbol id="lg" viewBox="0 0 520 100">
+  <rect width="100" height="100" rx="22" fill="#0b7c84"/>
+  <g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g>
+  <g transform="translate(128 0)" fill="none" stroke-width="14">
+   <g style="stroke:var(--l1)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g>
+   <g style="stroke:var(--l2)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#karm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g>
+  </g>
+ </symbol></defs>
+</svg>
+
+<header class="band top">
+ <a href="#anlage" aria-label="SLITek, zum Anfang"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
+ <nav aria-label="Seiten"><a href="#anlage">Anlage</a><a href="#projekt">PCS 7-Projekt</a><a href="../zuckerfabrik/">Zuckerfabrik</a><a href="../muellverbrennung/">Müllverbrennung</a><a href="../gasverdichter/">Gasverdichter</a><a href="../biogas/">Biogasanlage</a><a href="../pharma/">Pharmaanlage</a><a href="../">Engineering-Seite</a></nav>
+</header>
+
+<main>
+<section id="anlage" class="band hero"><div class="in">
+ <h1>Eine Compoundieranlage für Kabelmischungen entsteht, Station für Station in PCS 7</h1>
+ <p class="lead">Größe des Innenmischers und Füllstoffanteil wählen, die Linie von den Silos bis zum Big Bag bauen und Mischzyklen durchlaufen sehen: verwiegen, füllen, kneten, auswerfen, granulieren, kühlen, sieben. Ein Klick auf eine gebaute Station öffnet ihre CFC-Pläne im Testbetrieb.</p>
+ <div class="grid">
+  <div class="plan">
+   <label for="rR">Kammervolumen Innenmischer <output id="oR">110 L</output></label>
+   <input type="range" id="rR" min="50" max="320" step="10" value="110">
+   <label for="rF">Füllstoff (ATH und Kreide) <output id="oF">55 %</output></label>
+   <input type="range" id="rF" min="0" max="65" step="5" value="55">
+   <dl class="kpi" id="kpi"></dl>
+   <div class="emw"><h3>Mischung und Granulat</h3><div class="em" id="em"></div><p class="leg">Temperatur der Mischung in °C, Knetenergie der letzten Charge in kWh/kg, Kopfdruck des Extruders in bar, Granulatlänge in mm, Granulattemperatur nach der Kühlrinne in °C.</p><p class="small" id="emh" aria-live="polite"></p></div>
+   <p class="small">Vereinfachte Simulation mit typischen Größenordnungen einer Compoundierlinie mit Innenmischer. Eine Sekunde hier sind sieben Sekunden in der Anlage: Ein Mischzyklus dauert gut eine halbe Minute statt knapp vier.</p>
+  </div>
+  <div class="view">
+   <div class="fs"><svg id="fs" viewBox="0 18 1200 648" role="group" aria-label="Fließbild der Compoundieranlage"></svg></div>
+   <p class="wisch">Das Fließbild lässt sich seitlich verschieben.</p>
+   <p id="msg" aria-live="polite"></p>
+  </div>
+  <div class="tray">
+   <div class="trh"><h3>Stationen bauen</h3><div class="ctl"><button id="bTip">Tipp</button><button id="bAll" class="go">Alles bauen</button><button id="bNeu">Neu</button></div></div>
+   <div class="pal" id="pal"></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="projekt" class="band"><div class="in">
+ <h2>Was dabei im PCS 7-Projekt entsteht</h2>
+ <p>Jede Station bringt eine Teilanlage in die technologische Hierarchie, ihre Messstellen aus der Liste des Import-Export-Assistenten, je Messstelle einen CFC-Plan aus dem Musterplan, dazu Ablaufketten und OS-Bilder. Die Zahlen sind eine Schätzung für dieses Modell und wachsen mit der Größe des Innenmischers.</p>
+ <dl class="cnt" id="cnt"></dl>
+ <div class="two">
+  <div><h3>Technologische Hierarchie</h3><ul class="th" id="th"></ul></div>
+  <div><h3>Bauprotokoll</h3><ol class="log" id="log"></ol></div>
+ </div>
+</div></section>
+</main>
+
+<footer class="band foot alt"><div class="in">
+ <div class="row">
+  <div>
+   <svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)" role="img" aria-label="SLITek"><use href="#lg"/></svg>
+   <div style="margin-top:10px"><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="../datenschutz/">Datenschutzerklärung</a></p></div>
+   <p><a href="../zuckerfabrik/">Zur Zuckerfabrik</a> · <a href="../muellverbrennung/">Zur Müllverbrennung</a> · <a href="../gasverdichter/">Zur Gasverdichterstation</a> · <a href="../biogas/">Zur Biogasanlage</a> · <a href="../pharma/">Zur Pharmaanlage</a> · <a href="../">Zur Engineering-Seite mit Videos aus einem echten PCS 7-Projekt</a></p>
+  </div>
+  <div style="max-width:60ch">
+   <p>Fließbild, Werte und Mischzyklus rechnet der Browser, die CFC-Pläne sind vereinfacht nachgebildet. Die Bausteintypen stammen aus der PCS 7 Advanced Process Library. Der Aufbau folgt dem Vorbild einer realen Compoundierlinie, Namen und Rezepturen sind weggelassen, die Werte sind typische Größenordnungen und keine Daten einer realen Anlage.</p>
+   <p>SIMATIC und PCS 7 sind Marken der Siemens AG.</p>
+  </div>
+ </div>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dT">
+ <div class="tb"><b id="dT">CFC</b><span class="path" id="dPath"></span><span class="tm">Testbetrieb</span><button id="dX" aria-label="Schließen">×</button></div>
+ <div class="dw">
+  <div class="dtabs" id="dTabs" role="tablist" aria-label="Pläne der Station"></div><div class="sheet"><svg id="cfc"></svg></div>
+  <aside class="da">
+   <div><h3 id="dN"></h3><p class="sta" id="dSt"></p><p id="dProz"></p></div>
+   <div><h4>Dieser Plan</h4><p id="dTx"></p></div>
+   <div><div id="dCtl"></div><button id="dF" aria-pressed="false">Störung auslösen</button>
+   <p class="small" style="color:#5b6b75">Gelb hinterlegt sind die Werte im Testbetrieb, sie kommen live aus der Simulation im Browser. Die Pläne sind vereinfacht nachgebildet.</p></div>
+  </aside>
+ </div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const de=(v,d=0)=>(+v||0).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const C1=222,C2=504,C3=786,BW=150;
+
+let R=110,F=55,built=[];
+const fault={},run={},N={},grund={},wer={};
+const INIT={kn_T:40,tc_T:20,fl_T:20,hy_T:20,ku_T:20};
+let V={...INIT};
+const S={kn_sp:40,kn_psp:6,kn_Te:155,tc_sp:50,fl_sp:70,fl_f:4,ex_sp:25,gr_sp:1500,tk:.3};
+const SC=7;
+let fe={s:0,t:0},vw=0,wj=false,nachG=false,inK=0,mK=0,E=0,eL=0,flKg=0,exk=0,fl0=false,halt=false,tph=0,nCh=0,nBB=0,tS=0,abw=0,
+ siK=34,siA=31,siLk=0,siLa=0,bbKg=820,bbwc=0,grW=100,enP=8,abrT=0,warte='',lf=99;
+const KS=['Grundstellung','Verwiegen','Füllen','Kneten','Flüssig dosieren','Fertigkneten','Auswerfen','Chargenprotokoll'];
+const KK=['bereit','Verwiegen','Füllen','Kneten','Öl dosieren','Fertigkneten','Auswerfen','Protokoll'];
+const FD=[1,0,3,6,3,0,3,1];
+const KA=['Kammer leer, Sattel zu und verriegelt, Stempel oben','Füllstoffe, Polymer und Stearinsäure verwiegen','Futterklappe auf, alles fällt in die Kammer','Stempel drückt, Rotoren arbeiten den Füllstoff ein','Öl und Weichmacher über Düsen einspritzen','Kneten, bis die Mischung die Auswurftemperatur hat','Stempel und Sattel auf, Charge in den Extruder','Gewichte, Energie und Zeiten ins Protokoll'];
+const KT=['Hydraulik und Schmierung laufen, Rezept freigegeben','alle Komponenten in der Toleranz','Futterklappe zu, Stempel unten','Knetzeit erreicht','Sollmenge laut Durchflussmessung','Auswurftemperatur oder Höchstzeit erreicht','Kammer leer, Sattel zu','Protokoll geschrieben, nächste Charge'];
+const rho=()=>1/(F/100/2.5+(1-F/100)/.93);
+const chKg=()=>R*.75*rho();
+const Pmax=()=>R*4;
+const grCap=()=>60+R*.8;
+const tJahr=()=>Math.round(chKg()*3600/210*6000/1000/100)*100;
+const len=()=>3.5*(S.ex_sp/25)*(1500/S.gr_sp);
+const on=k=>!!run[k];
+const fliesst=()=>lf<16;
+const steht=k=>built.includes(k)&&!fault[k]&&!run[k];
+const zul=k=>steht(k)&&grund[k]=='zul';
+const lockd=k=>steht(k)&&grund[k]=='lock';
+const val=k=>()=>V[k]||0;
+
+function motor(tag,ti,el,folge,raus,I,lim,tx){
+ const m=tag.split('_')[1],r=()=>on(el),ok=()=>!fault[el],fo=()=>!lockd(el);
+ return {tag,ti,el,
+  b:{fb:{t:'Pcs7DiIn',n:'FbkRun',x:C1,y:24,i:[['PV_In',r]],o:[['PV_Out',r]]},
+     pr:{t:'Pcs7DiIn',n:'Schutz',x:C1,y:128,i:[['PV_In',ok]],o:[['PV_Out',ok]]},
+     il:{t:'Intlk02',n:'Verr',x:C1,y:232,i:[['In1',fo],['In2',()=>true]],o:[['Out',fo]]},
+     ai:{t:'Pcs7AnIn',n:'Strom',x:C1,y:350,i:[['PV_In',val(I)]],o:[['PV_Out',val(I)]]},
+     mo:{t:'MotL',n:'Motor',x:C2,y:40,i:[['StartAut',()=>true],['StopAut',()=>false],['FbkRun',r],['Permit',()=>true],['Intlock',fo],['Protect',ok]],o:[['Start',r],['FbkRunOut',r]]},
+     mn:{t:'MonAnL',n:'I_Mon',x:C2,y:262,i:[['PV',val(I)],['PV_AH_Lim',()=>lim]],o:[['PV_Out',val(I)],['PV_AH_Act',()=>(V[I]||0)>lim]]},
+     do:{t:'Pcs7DiOu',n:'Start',x:C3,y:24,i:[['PV',r]],o:[['PV_Out',r]]}},
+  l:[['fb.PV_Out','mo.FbkRun'],['pr.PV_Out','mo.Protect'],['il.Out','mo.Intlock'],['mo.Start','do.PV'],['ai.PV_Out','mn.PV']],
+  rl:[[m+'_RM Rückmeldung','fb.PV_In'],[m+'_MS Motorschutz','pr.PV_In'],[folge,'il.In1'],[m+'_I Strom','ai.PV_In']],
+  rr:[['do.PV_Out',m+'_EIN Schütz'],['mo.FbkRunOut',raus]],tx};
+}
+function pid(tag,ti,el,o){
+ const pv=val(o.pv),sp=typeof o.sp=='string'?()=>S[o.sp]:o.sp,mv=val(o.mv);
+ return {tag,ti,el,ctl:o.ctl,
+  b:{ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:60,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     pc:{t:'PIDConL',n:'Regler',x:C2,y:30,i:[['PV',pv],['SP_Int',sp],['Gain',()=>o.g],['TI',()=>o.tn]],o:[['MV',mv],['ER',()=>sp()-pv()]]},
+     ao:{t:'Pcs7AnOu',n:'MV',x:C3,y:30,i:[['PV',mv]],o:[['PV_Out',mv]]}},
+  l:[['ai.PV_Out','pc.PV'],['pc.MV','ao.PV']],
+  rl:[[o.ein,'ai.PV_In']],rr:[['ao.PV_Out',o.aus]],
+  tx:o.tx||`PIDConL regelt die ${ti} auf den Sollwert SP_Int. Der Istwert kommt über den Kanalbaustein Pcs7AnIn, der Stellwert MV geht über Pcs7AnOu an ${o.wo}.`};
+}
+function ratio(tag,ti,el,o){
+ const ref=val(o.ref),f=o.f,spx=()=>ref()*f(),pv=val(o.pv),mv=val(o.mv);
+ return {tag,ti,el,ctl:o.ctl,
+  b:{mu:{t:'MUL_R',n:'Faktor',x:C1,y:30,i:[['IN1',ref],['IN2',f]],o:[['OUT',spx]]},
+     ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:150,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     pc:{t:'PIDConL',n:'Regler',x:C2,y:40,i:[['SP_Ext',spx],['SP_ExtLi',()=>true],['PV',pv],['Gain',()=>o.g],['TI',()=>o.tn]],o:[['MV',mv],['ER',()=>spx()-pv()]]},
+     ao:{t:'Pcs7AnOu',n:'MV',x:C3,y:40,i:[['PV',mv]],o:[['PV_Out',mv]]}},
+  l:[['mu.OUT','pc.SP_Ext'],['ai.PV_Out','pc.PV'],['pc.MV','ao.PV']],
+  rl:[[o.refT,'mu.IN1'],[o.ein,'ai.PV_In']],rr:[['ao.PV_Out',o.aus]],tx:o.tx};
+}
+function mon(tag,ti,el,o){
+ const pv=val(o.pv),L=()=>typeof o.lim=='function'?o.lim():o.lim;
+ return {tag,ti,el,
+  b:{ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:40,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     mn:{t:'MonAnL',n:'Mess',x:C2,y:30,i:[['PV',pv],['PV_AH_Lim',()=>L()[0]],['PV_WH_Lim',()=>L()[1]],['PV_WL_Lim',()=>L()[2]],['PV_AL_Lim',()=>L()[3]]],o:[['PV_Out',pv],['PV_AH_Act',()=>pv()>L()[0]],['PV_AL_Act',()=>pv()<L()[3]]]}},
+  l:[['ai.PV_Out','mn.PV']],rl:[[o.ein,'ai.PV_In']],rr:o.raus?[['mn.PV_Out',o.raus]]:[],tx:o.tx};
+}
+function vlv(tag,ti,el,folge,raus,offen,tx){
+ const v=tag.split('_')[1],fo=()=>!lockd(el),op=()=>!!offen(),cl=()=>!offen();
+ return {tag,ti,el,
+  b:{fo:{t:'Pcs7DiIn',n:'FbkOpen',x:C1,y:24,i:[['PV_In',op]],o:[['PV_Out',op]]},
+     fc:{t:'Pcs7DiIn',n:'FbkClose',x:C1,y:128,i:[['PV_In',cl]],o:[['PV_Out',cl]]},
+     il:{t:'Intlk02',n:'Verr',x:C1,y:232,i:[['In1',fo],['In2',()=>true]],o:[['Out',fo]]},
+     vl:{t:'VlvL',n:'Ventil',x:C2,y:40,i:[['OpenAut',op],['CloseAut',cl],['FbkOpen',op],['FbkClose',cl],['Permit',()=>true],['Intlock',fo]],o:[['Ctrl',op],['FbkOpenOut',op],['FbkCloseOut',cl]]},
+     do:{t:'Pcs7DiOu',n:'Ctrl',x:C3,y:24,i:[['PV',op]],o:[['PV_Out',op]]}},
+  l:[['fo.PV_Out','vl.FbkOpen'],['fc.PV_Out','vl.FbkClose'],['il.Out','vl.Intlock'],['vl.Ctrl','do.PV']],
+  rl:[[v+'_ZSO offen','fo.PV_In'],[v+'_ZSC zu','fc.PV_In'],[folge,'il.In1']],
+  rr:[['do.PV_Out',v+'_Y Magnetventil'],['vl.FbkOpenOut',raus]],tx};
+}
+/* Stationen. braucht: Reihenfolge beim Bauen. zu: ohne diese Stationen kein Zulauf oder kein Abtransport. frei: Verriegelung, ? nur wenn gebaut. */
+const ST=[
+ {k:'silo',a:'A10',n:'Füllstoffsilos',kn:'Silos',p:[80,85],braucht:[],e:()=>R>160?3:2,eT:'Silos mit Austragung',mst:n=>[2*n,4*n,0,3*n],os:1,
+  proz:'Kreide und ATH (Aluminiumhydroxid, das Flammschutzmittel der Kabelmischung) kommen im Silofahrzeug und werden in die Silos geblasen. Unten lockert Druckluft das Pulver auf, Zellenradschleusen geben es in die Saugförderung.',
+  pcs:'Füllstände per Radar, Auflockerung im Takt, Zellenradschleusen mit Lagerspülung.',
+  ch:[mon('A10_LI101','Füllstand Silo Kreide','silo',{pv:'si_k',lim:[38,36,6,3],ein:'LT101 Radar',tx:'Das Radar misst von oben die Höhe des Schüttguts, PCS 7 rechnet daraus Tonnen. Unter 6 t muss ein Silofahrzeug bestellt werden, unter 5 t bläst es hier von selbst nach.'}),
+      mon('A10_LI102','Füllstand Silo ATH','silo',{pv:'si_a',lim:[38,36,6,3],ein:'LT102 Radar',tx:'ATH ist der größte Anteil der Mischung, sein Silo leert sich am schnellsten. Ist es leer, kann die Saugwaage die Charge nicht fertig verwiegen, und der Mischzyklus wartet.'}),
+      motor('A10_M103','Zellenradschleuse ATH','silo','A10_LSL102 Silo leer','A30_SFC301\\Verwiegen ATH','si_I',6,'Die Zellenradschleuse dosiert das Pulver aus dem Silokonus in die Förderleitung und hält die Förderluft vom Silo fern. MotL fährt sie, solange die Saugwaage ATH anfordert. Intlk02 sperrt bei leerem Silo.'),
+      vlv('A10_XV104','Auflockerung Silokonus','silo','A10_M103\\läuft','A10_M103\\Austrag frei',()=>on('silo')&&wj,'Feines Pulver verdichtet sich und bildet Brücken über dem Auslauf. Druckluftstöße durch Düsen im Konus lockern es auf. VlvL öffnet das Ventil im Takt, solange ausgetragen wird.')]},
+ {k:'bigbag',a:'A12',n:'Big-Bag-Station',kn:'Big Bag',p:[245,85],braucht:[],e:()=>1,eT:'Entleerstation mit Kran',mst:()=>[2,4,0,2],os:1,
+  proz:'Füllstoffe, die nur in kleinen Mengen oder für Sondermischungen gebraucht werden, kommen in Big Bags zu einer Tonne. Ein Kran hängt den Sack ein, Wippe und Auflockerung helfen beim Entleeren.',
+  pcs:'Gewicht des eingehängten Big Bags, Kran, Wippe, Auflockerung, Zellenradschleuse zur Saugwaage.',
+  ch:[mon('A12_WI121','Gewicht Big Bag','bigbag',{pv:'bb_w',lim:[1100,1050,60,20],ein:'WT121 Wägezellen im Gestell',tx:'Das Gestell steht auf Wägezellen, die Abnahme zeigt, wie viel in die Saugwaage gefördert wurde. Unter 60 kg ist ein neuer Big Bag fällig: Der Kran hängt ihn ein, solange ruht die Station.'}),
+      motor('A12_M122','Zellenradschleuse Big Bag','bigbag','A12_WI121\\nicht leer','A30_SFC302\\Verwiegen Big Bag','bb_I',5,'MotL fährt die Schleuse, solange die Saugwaage den Big-Bag-Anteil anfordert. Ist die Station gebaut, gehört ihr Anteil zum Rezept: Steht sie, wartet die Verwiegung.')]},
+ {k:'granulat',a:'A15',n:'Polymer und Stearinsäure',kn:'Dosierung',p:[430,85],braucht:[],e:()=>R>200?3:2,eT:'Dosierwaagen mit Saugförderern',mst:n=>[3*n,2*n,0,2*n],sfc:()=>1,os:1,
+  proz:'Das Polymer kommt als Granulat, Stearinsäure als Schuppen. Saugförderer holen beides in die Behälter von Dosierwaagen, die mit Schnecke und Paddel abgeben, bis das Rezeptgewicht erreicht ist.',
+  pcs:'Wägeelektronik am Feldbus mit Grob- und Feinstrom, Nachfüllen im Takt, Abreinigung der Saugfilter.',
+  ch:[mon('A15_WI151','Dosierwaage Polymer','granulat',{pv:'gr_w',lim:()=>[grCap()*1.08,grCap()*1.02,10,4],ein:'WT151 Wägezellen',tx:'Die Waage gibt erst im Grobstrom ab, kurz vor dem Ziel im Feinstrom, und schaltet beim Sollgewicht ab. Die Wägeelektronik hängt am Feldbus: PCS 7 gibt Sollwert und Start vor und liest Gewicht und Status zurück.'}),
+      motor('A15_M152','Dosierschnecke Polymer','granulat','A15_WI151\\Behälter nicht leer','A30_SFC303\\Verwiegen Polymer','gd_I',7,'MotL mit Umrichter: schnell im Grobstrom, langsam im Feinstrom. Intlk02 sperrt, wenn der Waagenbehälter leer ist.'),
+      motor('A15_M153','Saugförderer Polymer','granulat','A15_LSH154 Behälter voll','A15_WI151\\nachfüllen','gs_I',9,'Fällt das Gewicht unter die Nachfüllgrenze, saugt der Förderer Granulat aus Silo oder Oktabin nach, danach reinigt ein Druckluftstoß seinen Filter. Während der Verwiegung wird nicht nachgefüllt, sonst stimmt das Gewicht nicht.')]},
+ {k:'fluessig',a:'A20',n:'Flüssigdosierung',kn:'Flüssig',p:[600,85],braucht:[],e:()=>3,eT:'Flüssigkomponenten (Paraffin, Öl, Weichmacher)',mst:n=>[2*n,2*n,1,2*n],os:1,
+  proz:'Paraffin, Öl und Weichmacher stehen in Vorbehältern neben dem Innenmischer. Dosierpumpen spritzen sie über Düsen in die Mischkammer, Durchflussmesser zählen die Menge. Paraffin ist bei Raumtemperatur fest und wird beheizt.',
+  pcs:'Mengendosierung mit Totalisator, Dreiwegeventile zurück zum Tank, Nachfüllpumpen, Temperaturregelung des Paraffins.',
+  ch:[ratio('A20_FQC201','Dosiermenge Öl und Weichmacher','fluessig',{ref:'ch_kg',f:()=>S.fl_f/100,pv:'fl_kg',mv:'fl_mv',refT:'A40 Chargengewicht',ein:'FT201 Durchfluss, Totalisator',aus:'A20_M203 Dosierpumpe',g:.8,tn:5,ctl:{k:'fl_f',min:0,max:12,st:.5,u:' %',l:'Öl und Weichmacher vom Chargengewicht'},tx:'MUL_R rechnet aus Chargengewicht und Rezeptanteil die Sollmenge in kg, die Pumpe fördert, der Durchflussmesser zählt mit. Öl macht die Mischung weicher, sie wird langsamer heiß. Viel Öl lässt die Rotoren rutschen: Der Füllstoff bekommt weniger Knetenergie.'}),
+      pid('A20_TIC202','Temperatur Paraffin','fluessig',{pv:'fl_T',sp:'fl_sp',mv:'fl_hz',ein:'TT202 Vorbehälter',aus:'Heizung Vorbehälter',g:1.5,tn:120,ctl:{k:'fl_sp',min:40,max:90,st:5,u:' °C',l:'Sollwert Paraffin'},tx:'Paraffin schmilzt je nach Sorte um 55 bis 60 °C. PIDConL hält den Vorbehälter darüber, sonst wird es zäh, und die Pumpe schafft die Menge nicht. Probieren Sie 50 °C: Das Dosieren dauert dann länger.'}),
+      motor('A20_M203','Dosierpumpe Weichmacher','fluessig','A20_LSL204 Vorbehälter min','A40_SFC400\\Flüssig dosieren','fl_I',4,'MotL mit Umrichter fährt die Pumpe. Außerhalb des Dosierschritts steht das Dreiwegeventil auf Rücklauf zum Tank. Intlk02 sperrt bei leerem Vorbehälter.')]},
+ {k:'handwaage',a:'A35',n:'Handverwiegung',kn:'Handwaage',p:[770,85],braucht:[],e:()=>1,eT:'Kontrollwaage mit Förderband',mst:()=>[1,1,0,2],os:1,
+  proz:'Kleinkomponenten wie Stabilisatoren, Antioxidantien und Farbmittel werden von Hand nach Rezept eingewogen und in Beutel gepackt. Das Förderband bringt sie beim Füllen mit in die Kammer.',
+  pcs:'Kontrollwaage mit Soll und Toleranz aus dem Rezept, Quittierung durch den Bediener, Förderband zum Innenmischer.',
+  ch:[mon('A35_WI351','Kontrollwaage','handwaage',{pv:'hw_w',lim:()=>[chKg()*.02,chKg()*.017,chKg()*.013,chKg()*.01],ein:'WT351 Tischwaage',tx:'Die Waage zeigt das Gewicht der Kleinkomponenten. Liegt es außerhalb der Toleranz, gibt PCS 7 die Charge erst frei, wenn der Bediener korrigiert und quittiert hat. Rund 1,5 % der Charge, aber entscheidend für Alterung und Farbe.'}),
+      motor('A35_M352','Förderband zum Innenmischer','handwaage','A35_WI351\\in Toleranz','A40_SFC400\\Füllen','hb_I',3,'MotL fährt das Band im Schritt Füllen, wenn die Futterklappe offen ist. Mit einem Taster am Band kann der Bediener es auch selbst starten.')]},
+ {k:'hydraulik',a:'A25',n:'Hydraulik und Schmierung',kn:'Hydraulik',p:[430,540],braucht:[],e:()=>1,eT:'Hydraulikaggregat mit Schmierstellen',mst:()=>[6,8,1,5],os:1,
+  proz:'Das Hydraulikaggregat bewegt Stempel, Sattel und Futterklappe des Innenmischers, am Extruder den Stopfer und den Bajonettverschluss der Lochplatte. Pumpen schmieren die Getriebe und sperren die Rotorlager gegen Staub ab.',
+  pcs:'Systemdruck, Öltemperatur mit Kühlwasserventil, Schmierpumpen mit Laufüberwachung. Ohne Hydraulik sind Innenmischer und Extruder verriegelt.',
+  ch:[mon('A25_PI251','Systemdruck','hydraulik',{pv:'hy_p',lim:[190,180,130,110],ein:'PT251 Druckleitung',tx:'Das Aggregat hält rund 160 bar, wenn der Stempel drückt, etwas weniger. Unter 110 bar kann der Stempel nicht mehr sicher drücken und der Sattel nicht sicher schließen.'}),
+      pid('A25_TIC252','Öltemperatur','hydraulik',{pv:'hy_T',sp:()=>45,mv:'hy_mv',ein:'TT252 Tank',aus:'Kühlwasserventil Ölkühler',g:1,tn:120,tx:'PIDConL öffnet das Kühlwasserventil am Ölkühler im Filterkreis, damit das Öl um 45 °C bleibt. Zu heißes Öl wird dünn, die Pumpen verschleißen.'}),
+      motor('A25_M253','Hydraulikpumpe','hydraulik','A25_LSL254 Ölstand min','A40_SFC400\\Freigabe','hy_I',60,'MotL fährt die Pumpe, Intlk02 sperrt bei zu wenig Öl im Tank. Probieren Sie „Störung auslösen“: Innenmischer und Extruder werden verriegelt, der Mischzyklus bleibt stehen.'),
+      motor('A25_M255','Schmierung Rotorlager','hydraulik','A25_PSL256 Schmierdruck','A40_SIC401\\Freigabe','hs_I',3,'Öl und Fett schmieren die Lager der Rotoren und sperren den Spalt gegen Staub ab. Ohne Schmierung gibt die Ablaufkette den Rotorantrieb nicht frei.')]},
+ {k:'tcu',a:'A28',n:'Temperierung',kn:'Temperierung',p:[245,540],braucht:[],e:()=>R>160?8:6,eT:'Temperiergeräte',mst:n=>[0,0,n,n],os:1,
+  proz:'Temperiergeräte pumpen Wasser durch Kammerwand, Rotoren und Sattel des Innenmischers und durch Zylinder und Schnecken des Extruders. Sie heizen beim Anfahren und kühlen im Betrieb, denn das Kneten erzeugt viel Wärme.',
+  pcs:'Sollwerte und Istwerte je Gerät über den Feldbus, Störmeldungen, Vorlauf und Rücklauf.',
+  ch:[pid('A28_TIC281','Vorlauf Mischkammer','tcu',{pv:'tc_T',sp:'tc_sp',mv:'tc_mv',ein:'TT281 Vorlauf',aus:'Heizung und Kühlventil Temperiergerät 1',g:1,tn:60,ctl:{k:'tc_sp',min:30,max:90,st:5,u:' °C',l:'Sollwert Kammerwand'},tx:'Jedes Temperiergerät regelt seinen Vorlauf selbst, PCS 7 gibt den Sollwert über den Feldbus vor und liest den Istwert zurück. Kühlere Wände nehmen mehr Wärme aus der Mischung: Sie wird langsamer heiß und bekommt mehr Knetenergie. Probieren Sie „Störung auslösen“: Ohne Kühlung wird die Mischung schneller heiß.'}),
+      mon('A28_TI282','Rücklauf Rotoren','tcu',{pv:'tc_R',lim:[95,90,0,0],ein:'TT282 Rücklauf',tx:'Der Rücklauf ist wärmer als der Vorlauf. Die Differenz zeigt, wie viel Wärme das Wasser gerade aus den Rotoren holt: viel beim Kneten, wenig bei leerer Kammer.'})]},
+ {k:'saugwaage',a:'A30',n:'Feststoffverwiegung',kn:'Saugwaage',p:[160,300],braucht:['silo'],zu:['silo'],zuT:'kein Füllstoff',warum:'Die Saugwaage holt Kreide und ATH aus den Silos: zuerst die Füllstoffsilos.',e:()=>1,eT:'Saugwaage mit Vorlagebehälter',mst:()=>[2,16,0,4],sfc:()=>3,os:1,
+  proz:'Ein Sauggebläse zieht die Füllstoffe nacheinander aus den Silos und dem Big Bag in einen Behälter auf Wägezellen. Stimmt alles, fällt es in einen Vorlagebehälter über dem Innenmischer und wartet dort auf den nächsten Zyklus.',
+  pcs:'Je Komponente eine Ablaufkette mit Grob- und Feinstrom, Toleranzprüfung, Weiche zum Innenmischer oder zur Fehlcharge, Filterabreinigung.',
+  ch:[mon('A30_WI301','Saugwaage','saugwaage',{pv:'sw_w',lim:()=>[chKg()*.75,chKg()*.7,0,0],ein:'WT301 Wägezellen',tx:'Die Füllstoffe werden nacheinander auf derselben Waage verwogen: erst ATH, dann Kreide, dann der Big-Bag-Anteil, jeweils bis zum Rezeptgewicht. Die Wägeelektronik hängt am Feldbus und meldet, wann eine Komponente in der Toleranz ist.'}),
+      motor('A30_M302','Sauggebläse','saugwaage','A30_PDSH303 Polizeifilter','A30_SFC301\\Fördern','sw_I',30,'Das Gebläse erzeugt den Unterdruck für die Förderung. Vor ihm sitzt ein Polizeifilter: Reißt ein Filterschlauch in der Waage, hält er den Staub vom Gebläse fern, und sein Differenzdruck löst eine Störung aus.'),
+      vlv('A30_XV304','Weiche Innenmischer / Fehlcharge','saugwaage','A30_WI301\\in Toleranz','A40_SFC400\\Füllen',()=>on('saugwaage')&&fe.s==2&&fe.t>0,'Liegt eine Komponente außerhalb der Toleranz, stellt die Weiche auf Fehlcharge: Das Material fällt in einen Behälter neben dem Innenmischer statt in die Mischung. VlvL öffnet zum Innenmischer nur, wenn alle Gewichte stimmen.')]},
+ {k:'mischer',a:'A40',n:'Innenmischer',kn:'Innenmischer',p:[430,300],braucht:['saugwaage','granulat','hydraulik'],frei:['hydraulik'],warum:'Der Innenmischer bekommt Füllstoffe aus der Saugwaage und Polymer aus der Dosierung, Stempel und Sattel bewegt die Hydraulik: zuerst diese drei.',e:()=>1,eT:'Innenmischer mit Stempel und Sattel',mst:()=>[4,10,2,8],sfc:()=>2,os:2,
+  proz:'Zwei gegenläufige Rotoren kneten die Mischung in einer geschlossenen Kammer, ein Stempel drückt sie von oben hinein. Die Scherung schmilzt das Polymer und arbeitet den Füllstoff ein. Bei der Auswurftemperatur öffnet unten der Sattel, und die Charge fällt in den Extruder.',
+  pcs:'Mischzyklus als Ablaufkette, Rotorantrieb mit Umrichter, Stempeldruck, Temperatur im Sattel, Knetenergie je Charge im Protokoll.',
+  ch:[{tag:'A40_SFC400',ti:'Mischzyklus',el:'mischer',sfc:1,ctl:{k:'kn_Te',min:130,max:190,st:5,u:' °C',l:'Auswurftemperatur'},tx:'Die Ablaufkette führt den Innenmischer durch einen Zyklus: verwiegen, füllen, kneten, Öl dosieren, fertigkneten, auswerfen. Ausgeworfen wird bei der Auswurftemperatur oder nach der Höchstzeit. Die nächste Charge wird schon verwogen, während diese knetet. Probieren Sie 130 °C: Der Zyklus wird kürzer, aber die Knetenergie reicht nicht mehr, der Füllstoff bleibt schlecht verteilt.'},
+      pid('A40_SIC401','Rotordrehzahl','mischer',{pv:'kn_n',sp:()=>halt?15:S.kn_sp,mv:'kn_mv',ein:'Drehgeber Rotor',aus:'Umrichter Rotorantrieb',g:.5,tn:2,ctl:{k:'kn_sp',min:20,max:60,st:5,u:' 1/min',l:'Rotordrehzahl'},tx:'Der Umrichter regelt die Drehzahl der Rotoren. Schneller heißt mehr Scherung und mehr Leistung, die Mischung wird schneller heiß. Muss die Charge warten, weil der Extruder nicht frei ist, fährt die Kette auf Haltedrehzahl. Probieren Sie 60 1/min.'}),
+      pid('A40_PIC402','Stempeldruck','mischer',{pv:'kn_p',sp:'kn_psp',mv:'kn_pmv',ein:'PT402 Stempelzylinder',aus:'Druckregelventil Stempel',g:1,tn:3,ctl:{k:'kn_psp',min:2,max:8,st:.5,u:' bar',l:'Stempeldruck'},tx:'Der Stempel drückt die Mischung in den Spalt zwischen den Rotoren. Mehr Druck bringt mehr Material in die Scherzone: Die Mischung wird schneller heiß, der Füllstoff schneller eingearbeitet.'}),
+      mon('A40_TI403','Temperatur Mischung','mischer',{pv:'kn_T',lim:[190,180,0,0],ein:'TT403 Thermoelement im Sattel',tx:'Das Thermoelement sitzt im Sattel und misst die Mischung. Mit ATH darf sie nicht über 180 °C kommen: ATH beginnt Wasser abzuspalten, im Granulat entstehen Blasen.'}),
+      mon('A40_JI404','Leistung Rotorantrieb','mischer',{pv:'kn_P',lim:()=>[Pmax(),Pmax()*.9,0,0],ein:'Umrichter Rotorantrieb',tx:'Die Leistung in kW zeigt, wie zäh die Mischung gerade ist: hoch nach dem Füllen, sinkend, wenn das Polymer schmilzt und warm wird. Über den Zyklus aufsummiert und durch das Chargengewicht geteilt ergibt sie die Knetenergie in kWh/kg, ein Maß für die Verteilung des Füllstoffs.'})]},
+ {k:'extruder',a:'A50',n:'Austragsextruder',kn:'Extruder',p:[600,300],braucht:['mischer'],frei:['hydraulik','granulator'],warum:'Der Extruder nimmt die Charge aus dem Innenmischer auf: zuerst der Innenmischer.',e:()=>1,eT:'Doppelschneckenextruder mit Stopfer',mst:()=>[4,6,1,5],os:1,
+  proz:'Die heiße Charge fällt in den Trichter eines Extruders mit kurzen, konischen Doppelschnecken. Ein hydraulischer Stopfer drückt sie hinein, die Schnecken bauen Druck auf und pressen die Masse durch eine Lochplatte.',
+  pcs:'Schneckendrehzahl, Kopfdruck mit Berstscheibe, Stopfer, Bajonettverschluss der Lochplatte mit Schutzgitter, Kühlwasser des Antriebs.',
+  ch:[pid('A50_SIC501','Schneckendrehzahl','extruder',{pv:'ex_n',sp:'ex_sp',mv:'ex_mv',ein:'Drehgeber Schnecke',aus:'Umrichter Extruderantrieb',g:.5,tn:2,ctl:{k:'ex_sp',min:10,max:45,st:1,u:' 1/min',l:'Schneckendrehzahl'},tx:'Der Extruder soll eine Charge abgearbeitet haben, bevor die nächste kommt. Zu langsam, und der Innenmischer muss mit der fertigen Charge warten: Der Zyklus wird länger, der Durchsatz sinkt. Zu schnell, und Kopfdruck, Granulatlänge und Granulattemperatur steigen. Probieren Sie 14 und 38 1/min.'}),
+      mon('A50_PI502','Kopfdruck','extruder',{pv:'ex_p',lim:[300,250,0,0],ein:'PT502 vor der Lochplatte',tx:'Der Druck vor der Lochplatte steigt mit Drehzahl und Füllstoffanteil. Ab 250 bar warnt PCS 7, bei 300 bar spricht eine Berstscheibe an und schützt den Zylinder.'}),
+      mon('A50_LI503','Füllstand Trichter','extruder',{pv:'ex_lvl',lim:[95,85,0,0],ein:'aus Chargengewicht und Durchsatz',tx:'Wie viel der letzten Charge noch im Trichter liegt, in Prozent einer Charge. Ist mehr als ein Drittel übrig, wartet der Innenmischer mit dem Auswerfen.'}),
+      motor('A50_M504','Extruderantrieb','extruder','A55_SIC551\\Messer läuft','A60_M603\\Abtransport','ex_I',120,'MotL fährt den Antrieb nur, wenn Messer, Hydraulik und Bajonettverschluss bereit sind. Liefe das Messer nicht, würde die Masse vor der Lochplatte zu einem Klumpen: Intlk02 verriegelt den Extruder.')]},
+ {k:'granulator',a:'A55',n:'Heißabschlag',kn:'Granulator',p:[770,300],braucht:['extruder'],zu:['kuehler'],zuT:'kein Abtransport',warum:'Granuliert wird, was aus dem Extruder kommt: zuerst der Austragsextruder.',e:()=>1,eT:'Heißabschlag mit Talkumierung',mst:()=>[2,2,1,2],os:1,
+  proz:'Ein rotierendes Messer schneidet die Stränge direkt an der Lochplatte ab. Luft trägt das Granulat weg, Talkum pudert es ein, damit die noch weichen Körner nicht zusammenkleben.',
+  pcs:'Messerdrehzahl, Talkumdosierung im Verhältnis zum Durchsatz, Verriegelung der Messerhaube, Förderluft.',
+  ch:[pid('A55_SIC551','Messerdrehzahl','granulator',{pv:'gr_n',sp:'gr_sp',mv:'gr_mv',ein:'Drehgeber Messerwelle',aus:'Umrichter Messer',g:.5,tn:1,ctl:{k:'gr_sp',min:600,max:3000,st:100,u:' 1/min',l:'Messerdrehzahl'},tx:'Die Granulatlänge ergibt sich aus Durchsatz und Messerdrehzahl. Rund 3 bis 4 mm sind gut, längere Körner bleiben im Sieb als Überkorn hängen, zu kurze geben Staub. Probieren Sie 900 1/min.'}),
+      ratio('A55_FFC552','Talkumdosierung','granulator',{ref:'ex_q',f:()=>S.tk/100,pv:'tk_q',mv:'tk_mv',refT:'A50 Durchsatz kg/h',ein:'Dosierschnecke Talkum',aus:'A55_M553 Talkumgebläse',g:.6,tn:5,ctl:{k:'tk',min:0,max:.6,st:.1,u:' %',l:'Talkum vom Durchsatz'},tx:'MUL_R rechnet aus dem Durchsatz die Talkummenge in kg/h, die Dosierschnecke gibt sie ins Fördergebläse. Unter etwa 0,1 % kleben die warmen Körner in der Kühlrinne zu Klumpen zusammen. Probieren Sie 0 %.'})]},
+ {k:'kuehler',a:'A60',n:'Granulatkühlung',kn:'Kühlrinne',p:[1000,300],braucht:['granulator'],zu:['sieb'],zuT:'Sieb steht',frei:['?entstaubung'],warum:'Gekühlt wird das Granulat aus dem Heißabschlag: zuerst der Granulator.',e:()=>1,eT:'Zyklon mit Schwingrinne',mst:()=>[5,2,0,3],os:1,
+  proz:'Ein Gebläse fördert das Granulat in einen Zyklon, eine Zellenradschleuse gibt es auf eine Schwingrinne. Unwuchtmotoren rütteln es weiter, Kühlluft strömt von unten hindurch, eine zweite Talkumierung pudert nach.',
+  pcs:'Fördergebläse, Schleuse, Unwuchtmotoren, Kühlluftgebläse, Austrittstemperatur. Ohne laufende Entstaubung darf die Kühlluft nicht laufen.',
+  ch:[mon('A60_TI601','Granulattemperatur Austritt','kuehler',{pv:'ku_T',lim:[50,45,0,0],ein:'TT601 am Rinnenende',tx:'Am Ende der Rinne soll das Granulat unter 45 °C sein, sonst verbackt es im Big Bag zu einem Block. Mehr Durchsatz heißt wärmeres Granulat.'}),
+      motor('A60_M602','Kühlluftgebläse','kuehler','A70_M701\\Entstaubung läuft','A60_TI601\\Kühlen','ku_I',22,'MotL fährt das Gebläse. Die Luft nimmt Wärme und Talkumstaub mit, deshalb verriegelt Intlk02 das Gebläse, wenn die Entstaubung gebaut ist und steht.'),
+      motor('A60_M603','Unwuchtmotoren Schwingrinne','kuehler','A65_M651\\Sieb läuft','A50_M504\\Abtransport frei','kr_I',4,'Zwei gegenläufige Unwuchtmotoren lassen die Rinne schwingen, das Granulat hüpft vorwärts. Steht das Sieb, darf nichts nachkommen: Die Rinne bleibt stehen, mit ihr Granulator und Extruder.')]},
+ {k:'sieb',a:'A65',n:'Klassieren',kn:'Sieb',p:[1000,540],braucht:['kuehler'],zu:['abfuellung'],zuT:'Abfüllung steht',warum:'Gesiebt wird das gekühlte Granulat: zuerst die Kühlrinne.',e:()=>1,eT:'Siebmaschine',mst:()=>[2,1,0,2],os:1,
+  proz:'Eine Siebmaschine mit zwei Vibrationsmotoren trennt Überkorn und Klumpen ab, durch das untere Sieb fällt Staub. Das Gutkorn geht zur Abfüllung, das Überkorn wird gemahlen und später wieder zugegeben.',
+  pcs:'Laufüberwachung der Vibrationsmotoren, Überkornanteil über eine Waage, Füllstand des Überkornbehälters.',
+  ch:[motor('A65_M651','Vibrationsmotoren','sieb','A80_M802\\Abfüllung läuft','A60_M603\\Freigabe','sb_I',4,'MotL fährt beide Vibrationsmotoren gemeinsam. Steht die Abfüllung, stoppt auch das Sieb, und der Stau läuft zurück bis zum Extruder.'),
+      mon('A65_QI652','Überkorn','sieb',{pv:'sb_ue',lim:[8,5,0,0],ein:'Waage Überkornbehälter',tx:'Der Anteil des Überkorns in Prozent zeigt, ob Messer und Talkum stimmen. Lange Körner kommen von zu wenig Messerdrehzahl oder zu viel Durchsatz, Klumpen von zu wenig Talkum.'})]},
+ {k:'entstaubung',a:'A70',n:'Entstaubung',kn:'Entstaubung',p:[600,540],braucht:[],e:()=>1,eT:'Schlauchfilter für Kühl- und Förderluft',mst:()=>[4,3,0,2],os:1,
+  proz:'Kühl- und Förderluft tragen Talkum und Abrieb mit. Ein Schlauchfilter hält den Staub zurück, Druckluftstöße reinigen die Schläuche, Austragsschnecken und eine Schleuse füllen den Staub in einen Big Bag.',
+  pcs:'Filterventilator, Differenzdruck, Abreinigung nach Differenzdruck, Austragsschnecken mit Laufüberwachung.',
+  ch:[motor('A70_M701','Filterventilator','entstaubung','A70_PDSH702 Filter dicht','A60_M602\\Freigabe Kühlluft','en_I',30,'MotL fährt den Ventilator, der die Luft durch den Filter saugt. Steht er, gibt Intlk02 das Kühlluftgebläse nicht frei: Der Staub ginge sonst in die Halle.'),
+      mon('A70_PDI702','Differenzdruck Filter','entstaubung',{pv:'en_dp',lim:[25,20,0,0],ein:'PDT702 über den Schläuchen',tx:'Der Staubkuchen auf den Schläuchen lässt den Differenzdruck in mbar steigen. Bei 14 mbar startet die Abreinigung: Druckluftstöße werfen den Kuchen ab, der Druck fällt wieder.'})]},
+ {k:'abfuellung',a:'A80',n:'Big-Bag-Abfüllung',kn:'Abfüllung',p:[770,540],braucht:['sieb'],warum:'Abgefüllt wird das gesiebte Granulat: zuerst das Sieb.',e:()=>1,eT:'Abfüllstation mit Waage',mst:()=>[2,3,0,2],os:1,
+  proz:'Ein Gebläse fördert das Gutkorn in einen Zyklon über der Abfüllstation. Der Big Bag hängt an einem Wiegegestell, bei 1.000 kg schließt die Klappe, und der volle Sack wird gegen einen leeren getauscht.',
+  pcs:'Fördergebläse, Schleuse, Abfüllwaage, Klappe, Etikett mit Mischungsnummer und Gewicht.',
+  ch:[mon('A80_WI801','Waage Big Bag','abfuellung',{pv:'ab_w',lim:[1050,1010,0,0],ein:'WT801 Wiegegestell',tx:'Die Waage zeigt, wie voll der Big Bag ist. Bei 1.000 kg schließt die Klappe, das Etikett nennt Mischung, Chargen und Gewicht.'}),
+      motor('A80_M802','Fördergebläse Fertigprodukt','abfuellung','A80_ZS803 Big Bag eingehängt','A65_M651\\Freigabe','ab_I',18,'MotL fährt das Gebläse, das das Granulat vom Sieb zur Abfüllung bläst. Ohne eingehängten Big Bag sperrt Intlk02.'),
+      vlv('A80_XV803','Klappe Big Bag','abfuellung','A80_WI801\\unter 1.000 kg','A80_WI801\\füllt',()=>on('abfuellung')&&fl0,'VlvL öffnet die Klappe über dem Big Bag und schließt sie beim Zielgewicht. Während des Wechsels sammelt der Zyklon kurz im Zwischenbehälter.')]}
+];
+const byK=Object.fromEntries(ST.map(s=>[s.k,s]));
+const ORDER=['silo','bigbag','saugwaage','granulat','fluessig','handwaage','hydraulik','tcu','mischer','extruder','granulator','entstaubung','kuehler','sieb','abfuellung'];
+const PAL=['mischer','silo','granulator','fluessig','sieb','hydraulik','saugwaage','abfuellung','tcu','extruder','bigbag','kuehler','handwaage','entstaubung','granulat'];
+
+const ICON={
+ silo:'<path d="M-50 -46H-16V10L-33 28L-50 10Z"/><path d="M-6 -46H28V10L11 28L-6 10Z"/><path class="pu" d="M-46 -14H-20V8L-33 21L-46 8Z"/><path class="pu" d="M-2 -24H24V8L11 21L-2 8Z"/><path class="ln" d="M-33 28V36M11 28V36M-44 36H52"/><circle cx="46" cy="22" r="8"/><path class="ln" d="M46 30V36"/>',
+ bigbag:'<path class="ln" d="M-48 -46H48M-40 -46V42M40 -46V42M-48 42H-32M32 42H48"/><path d="M-24 -32H24L20 12L0 26L-20 12Z"/><path class="pu" d="M-20 -10H20L17 10L0 22L-17 10Z"/><path class="ln" d="M-18 -32L0 -44L18 -32M0 26V40"/>',
+ granulat:'<path d="M-50 -42H-12L-20 -14H-42Z"/><path class="gr" d="M-46 -34H-16L-21 -18H-41Z"/><rect x="-50" y="-14" width="44" height="14" rx="3"/><path d="M6 -42H44L36 -14H14Z"/><path class="ln" d="M10 -34H40"/><rect x="6" y="-14" width="44" height="14" rx="3"/><path class="ln" d="M-28 0V18M28 0V18M-40 18H-16M16 18H40M-36 18L-28 30L-20 18M20 18L28 30L36 18"/>',
+ fluessig:'<rect x="-52" y="-38" width="26" height="52" rx="7"/><rect x="-14" y="-38" width="26" height="52" rx="7"/><rect x="24" y="-38" width="26" height="52" rx="7"/><path class="oe" d="M-48 -6H-30M-10 -14H8M28 0H46"/><path class="hot" d="M-50 8H-28"/><path class="ln" d="M-39 14V32H44M-1 14V32M37 14V32"/><circle cx="50" cy="32" r="6"/>',
+ handwaage:'<path d="M-44 -6V-30Q-28 -42 -12 -30V-6Z"/><rect x="-50" y="-6" width="44" height="8" rx="2"/><path class="ln" d="M-28 2V18M-40 18H-16"/><rect x="0" y="14" width="54" height="10" rx="5"/><circle cx="6" cy="19" r="3"/><circle cx="48" cy="19" r="3"/><path class="gr" d="M14 14V0H32V14Z"/>',
+ hydraulik:'<rect x="-52" y="2" width="72" height="36" rx="4"/><path class="hy" d="M-46 20H14"/><rect x="-46" y="-26" width="26" height="26" rx="3"/><circle cx="0" cy="-13" r="11"/><path class="ln" d="M-20 -13H-11"/><rect x="30" y="-42" width="18" height="46" rx="9"/><path class="hy" d="M39 4V20H20M11 -13H30"/>',
+ tcu:'<rect x="-46" y="-42" width="58" height="80" rx="4"/><rect x="-38" y="-34" width="42" height="16" rx="2"/><path class="ln" d="M-32 -26H-4"/><circle cx="-17" cy="10" r="12"/><path class="ln" d="M-17 -2V22M-29 10H-5"/><path class="wat" d="M12 -14H52M12 -2H44V30H12"/><path class="hot" d="M12 16H52"/>',
+ saugwaage:'<rect x="-28" y="-48" width="56" height="16" rx="3"/><path class="ln" d="M-18 -48V-32M-6 -48V-32M6 -48V-32M18 -48V-32"/><path d="M-36 -28H36V6L10 28H-10L-36 6Z"/><path class="pu" d="M-32 -8H32V5L8 24H-8L-32 5Z"/><path class="ln" d="M-46 -14H-36M36 -14H46M-46 -22V-6M46 -22V-6M0 28V44M-12 44H12"/>',
+ mischer:'<rect x="-12" y="-52" width="24" height="16"/><path class="ln" d="M0 -36V-24"/><rect x="-26" y="-24" width="52" height="10" rx="2"/><path d="M-52 -14H52V20Q52 36 36 36H-36Q-52 36 -52 20Z"/><circle class="mi" cx="-23" cy="11" r="17"/><circle class="mi" cx="23" cy="11" r="17"/><path class="ln" d="M-35 -1L-11 23M-11 -1L-35 23M11 -1L35 23M35 -1L11 23"/><path d="M-16 36H16L12 46H-12Z"/>',
+ extruder:'<rect x="-48" y="-50" width="16" height="20"/><path class="hy" d="M-40 -30V-20"/><path d="M-52 -20H-22L-28 -2H-46Z"/><path d="M-54 -2H36L48 4V18L36 24H-54Z"/><rect class="mi" x="-50" y="2" width="84" height="18"/><path class="ln" d="M-44 2L-38 20M-32 2L-26 20M-20 2L-14 20M-8 2L-2 20M4 2L10 20M16 2L22 20M28 2L34 20"/><rect x="48" y="0" width="6" height="22"/><path class="ln" d="M-42 24V40M28 24V40M-52 40H40"/>',
+ granulator:'<rect x="-52" y="-10" width="14" height="22"/><circle cx="-12" cy="1" r="22"/><path class="ln" d="M-12 -15V17M-26 -9L2 11M-26 11L2 -9"/><rect x="16" y="-7" width="28" height="16" rx="3"/><path class="ln" d="M10 1H16"/><path class="pe" d="M-12 23V40H52"/><path d="M28 -40H46L42 -24H32Z"/><path class="ln" d="M37 -24V-7"/>',
+ kuehler:'<path d="M-52 -46H-24V-26L-33 -10H-43L-52 -26Z"/><path class="ln" d="M-38 -10V2"/><path d="M-52 2H54L46 22H-44Z"/><path class="pe" d="M-44 10H46"/><path class="ln" d="M-30 22L-36 38M30 22L36 38M-46 38H46"/><circle cx="30" cy="-28" r="13"/><path class="ln" d="M30 -41V-15M17 -28H43M30 -15V2"/>',
+ sieb:'<path d="M-52 -34L44 -4V10L-52 -20Z"/><path class="pe" d="M-44 -24L36 2"/><path class="ln" d="M-30 -10V30M20 6V30M-40 30H50M44 10V36"/><circle cx="-16" cy="-34" r="8"/><circle cx="14" cy="-24" r="8"/>',
+ entstaubung:'<rect x="-38" y="-46" width="58" height="62" rx="4"/><path class="ln" d="M-28 -40V8M-16 -40V8M-4 -40V8M8 -40V8"/><path d="M-38 16H20L2 32H-20Z"/><rect x="-26" y="32" width="38" height="10" rx="3"/><circle cx="40" cy="-20" r="12"/><path class="ln" d="M20 -20H28M40 -32V-8M28 -20H52"/>',
+ abfuellung:'<path class="ln" d="M-48 -48H48M-40 -48V40M40 -48V40"/><path d="M-7 -48V-34H7V-48"/><path d="M-28 -30H28V22Q28 34 16 34H-16Q-28 34 -28 22Z"/><path class="pe" d="M-24 4H24"/><rect x="-38" y="36" width="76" height="8" rx="2"/>'
+};
+const MED={pul:'#d6dde1',gra:'#e0a060',oel:'#e6c84f',mis:'#e07a50',pel:'#5fd0c0',hyd:'#b48ad8',tw:'#6fb7e8',luft:'#9cc98a'};
+const DUENN=['hyd','tw','luft'];
+const PIPES=[['silo','saugwaage','pul','M138 100H160V250'],['bigbag','saugwaage','pul','M187 115H175V250'],['saugwaage','mischer','pul','M218 300H372'],
+ ['granulat','mischer','gra','M488 100H510V232H448V250'],['fluessig','mischer','oel','M658 100H680V218H466V250'],['handwaage','mischer','gra','M712 125H698V204H484V250'],
+ ['mischer','extruder','mis','M488 320H542'],['extruder','granulator','mis','M658 300H712'],['granulator','kuehler','pel','M828 300H942'],
+ ['kuehler','sieb','pel','M1058 320H1082V520H1058'],['sieb','abfuellung','pel','M942 540H828'],['kuehler','entstaubung','luft','M942 335H900V470H624V490'],
+ ['hydraulik','mischer','hyd','M372 525H352V335H372'],['hydraulik','extruder','hyd','M488 525H520V335H542'],['tcu','mischer','tw','M303 515H330V320H372'],['tcu','extruder','tw','M245 490V462H548V350']];
+
+function zustand(){
+ for(const s of ST){run[s.k]=built.includes(s.k)&&!fault[s.k];delete grund[s.k];delete wer[s.k]}
+ let ch=true;
+ while(ch){ch=false;
+  for(const s of ST){if(!run[s.k])continue;
+   const fr=(s.frei||[]).filter(b=>b[0]!='?'||built.includes(b.slice(1))).map(b=>b.replace('?','')).filter(b=>!run[b]);
+   const zu=(s.zu||[]).filter(b=>!run[b]);
+   if(fr.length||zu.length){run[s.k]=false;grund[s.k]=fr.length?'lock':'zul';wer[s.k]=(fr.length?fr:zu).map(b=>byK[b].n);ch=true}}}
+}
+function weiter(){
+ const s=fe.s;
+ if(s==1){inK=0;E=0;mK=chKg();V.kn_T=Math.min(V.kn_T||40,45)}
+ if(s==2){vw=0;inK=mK}
+ if(s==3)flKg=0;
+ if(s==4)V.kn_T-=6*Math.min(1.5,S.fl_f/4);
+ if(s==6){exk+=inK;inK=0;eL=mK>0?E/mK:0;nCh++}
+ fe={s:(s+1)%8,t:0};
+}
+function tick(dt){
+ zustand();
+ const f=(k,t,tau=2)=>{const v=V[k]??0;V[k]=v+(t-v)*Math.min(1,dt/tau)};
+ const n=(k,a)=>(N[k]=(N[k]||0)*.92+(Math.random()-.5)*a*.35);
+ const mn=x=>Math.min(100,Math.max(0,x));
+ const B=k=>built.includes(k),kn=on('mischer'),ch=chKg();
+ V.ch_kg=ch;
+ /* Silos in t, unter 5 t blaest ein Silofahrzeug nach */
+ if(B('silo')){if(siA<5)siLa=1;if(siK<5)siLk=1;if(siLa){siA+=dt*1.5;if(siA>=36)siLa=0}if(siLk){siK+=dt*1.5;if(siK>=36)siLk=0}}
+ /* Big Bag: unter 60 kg haengt der Kran einen neuen ein, solange ruht die Station */
+ if(on('bigbag')&&bbKg<60&&bbwc<=0)bbwc=6;
+ if(bbwc>0){bbwc-=dt;if(bbwc<=0)bbKg=1000}
+ const bbOk=!B('bigbag')||(on('bigbag')&&bbwc<=0);
+ /* Verwiegung der naechsten Charge, sobald die vorige in der Kammer ist; fuenf Sekunden fuer alles */
+ wj=vw<1&&fe.s!=2&&on('saugwaage')&&on('granulat')&&bbOk&&siA>.1&&siK>.1&&grW>5;
+ if(wj){const d=Math.min(1-vw,dt/5),m=ch*d,fu=m*F/100;vw+=d;
+  siA-=fu*(B('bigbag')?.76:.8)/1000;siK-=fu*.2/1000;if(B('bigbag'))bbKg-=fu*.04;grW-=m*Math.max(.15,1-F/100-S.fl_f/100-.025)}
+ nachG=on('granulat')&&!wj&&grW<grCap();
+ if(nachG)grW=Math.min(grCap(),grW+dt*grCap()/5);
+ f('si_a',B('silo')?siA:0,1);f('si_k',B('silo')?siK:0,1);f('si_I',on('silo')&&wj?5+n('sI',.2):0,1);
+ f('bb_w',B('bigbag')?bbKg:0,.8);f('bb_I',on('bigbag')&&wj?3.5+n('bI',.1):0,1);
+ f('gr_w',B('granulat')?grW:0,.6);f('gd_I',wj?5+n('gd',.2):0,1);f('gs_I',nachG?7+n('gs',.2):0,1);
+ f('sw_I',wj?24+n('sw',.5):0,1);
+ /* Ablaufkette Innenmischer */
+ warte='';
+ if(B('mischer')&&kn){
+  const s=fe.s,req=[['hydraulik'],vw>=1?[]:['saugwaage','granulat'].concat(B('bigbag')?['bigbag']:[]),['handwaage'],[],['fluessig'],[],['extruder'],[]][s];
+  const fehlt=req.filter(k=>!on(k));
+  if(fehlt.length)warte=fehlt.map(k=>byK[k].n).join(' und ')+(fehlt.some(k=>!B(k))?' noch nicht gebaut':fehlt.length>1?' stehen':' steht');
+  else if(s==1){if(vw>=1)weiter();else if(!wj)warte=siA<=.1||siK<=.1?'ein Silo ist leer':bbwc>0?'der Big Bag wird gewechselt':'die Dosierwaage füllt nach'}
+  else if(s==4){fe.t+=dt;const z=mK*S.fl_f/100;flKg=Math.min(z,flKg+z*dt/3*((V.fl_T||0)>=55?1:.4));if(flKg>=z-1e-6)weiter()}
+  else if(s==5){fe.t+=dt;if(V.kn_T>=S.kn_Te||fe.t>=40)weiter()}
+  else if(s==6&&fe.t==0&&exk>ch*.33)warte='im Trichter des Extruders liegt noch zu viel von der vorigen Charge';
+  else{fe.t+=dt;if(fe.t>=FD[s])weiter()}
+ }
+ const s=fe.s;
+ halt=kn&&s==6&&fe.t==0&&inK>0&&!!warte;
+ /* Saugwaage und Handwaage */
+ f('sw_w',B('saugwaage')?(s==2&&fe.t>0?ch*F/100*Math.max(0,1-fe.t/FD[2]):vw*ch*F/100):0,.6);
+ const hf=s==2&&fe.t>0&&kn;
+ f('hw_w',B('handwaage')?(hf?0:on('handwaage')?ch*.015:0):0,hf?.5:3);
+ f('hb_I',hf&&on('handwaage')?2.2+n('hb',.1):0,1);
+ /* Fluessigdosierung */
+ const fo=on('fluessig');
+ f('fl_T',fo?S.fl_sp+n('ft',.2):B('fluessig')?25:20,fo?15:60);
+ f('fl_hz',fo?mn(20+(S.fl_sp-20)*.6+n('fh',.5)):0,2);
+ V.fl_kg=flKg;
+ const fd=kn&&s==4&&fe.t>0&&fo;
+ f('fl_mv',fd?mn(60*((V.fl_T||0)>=55?1:.5)+n('fm',.5)):0,1);f('fl_I',fd?3+n('fi',.1):0,1);
+ /* Hydraulik und Temperierung */
+ const hy=on('hydraulik'),tc=on('tcu'),st2=kn&&inK>0&&(s>=3&&s<=5||halt);
+ f('hy_p',hy?160-(st2?8:0)+n('hp',1):0,1);
+ f('hy_T',hy?45+n('ht',.2):B('hydraulik')?28:20,hy?25:60);
+ f('hy_mv',hy?mn(35+n('hm',.5)):0,2);f('hy_I',hy?42+(st2?8:0)+n('hI',.5):0,1);f('hs_I',hy?2+n('hs',.05):0,1);
+ f('tc_T',tc?S.tc_sp+n('tt',.2):B('tcu')?25:20,tc?10:60);
+ f('tc_mv',tc?mn(50+(inK>0?20:0)+n('tm',.5)):0,2);
+ /* Innenmischer: spezifische Leistung aus Drehzahl, Zaehigkeit (Fuellstoff, Temperatur, Oel) und Stempel; 60 % davon heizen die Mischung (cp 1,5 kJ/kg K) */
+ const nS=kn?(halt?15:S.kn_sp):0;
+ f('kn_n',nS?nS+n('kn',.2):0,1.5);f('kn_mv',kn?mn(nS/60*95+n('km',.4)):0,1.5);
+ f('kn_p',st2?S.kn_psp+n('kp',.03):0,1);f('kn_pmv',st2?mn(S.kn_psp/8*85+n('kq',.4)):0,1);
+ if(kn&&s==2&&fe.t>0)inK=mK*Math.min(1,fe.t/FD[2]);
+ if(kn&&s==6&&fe.t>0){const d=Math.min(inK,mK*dt/FD[6]);inK-=d;exk+=d}
+ const wand=tc?V.tc_T:60;
+ let P=0;
+ if(kn&&inK>0&&!(s==6&&fe.t>0)){
+  const vi=(.55+.7*F/100)*Math.max(.5,1.5-V.kn_T/250)*(s>=5?Math.max(.6,1-S.fl_f*.025):1);
+  const ps=Pmax()/Math.max(1,mK)*((V.kn_n||0)/60)*vi*(st2?.6+.4*S.kn_psp/8:.45);
+  P=ps*inK;
+  V.kn_T+=dt*(SC*.6*ps/1.5-(tc?.02:.006)*(V.kn_T-wand));
+  E+=P*dt*SC/3600;
+ }else f('kn_T',B('mischer')?wand*.8+8:20,8);
+ f('kn_P',P>0?P+n('kP',Pmax()*.004):0,.8);
+ f('tc_R',tc?V.tc_T+1.5+P/Pmax()*10+n('tr',.1):B('tcu')?25:20,3);
+ /* Extruder: arbeitet eine Charge bei 25 1/min in 24 s ab */
+ const ex=on('extruder'),rate=ch/24*(S.ex_sp/25);
+ let xo=0;
+ if(ex&&exk>0){xo=Math.min(exk,rate*dt);exk-=xo}
+ fl0=xo>0;lf=fl0?0:lf+dt;
+ const xq=fl0?xo/dt/SC*3600:0;
+ tph+=(xq/1000-tph)*Math.min(1,dt/40);
+ f('ex_n',ex?S.ex_sp+n('xn',.1):0,1.2);f('ex_mv',ex?mn(S.ex_sp/45*90+n('xm',.4)):0,1.2);
+ f('ex_p',fl0?(40+5.5*S.ex_sp)*(.7+.8*F/100)+n('xp',2):ex?8:0,1.5);
+ f('ex_lvl',B('extruder')?exk/ch*100:0,.6);
+ f('ex_I',ex?(fl0?60+S.ex_sp*1.5:20)+n('xI',.5):0,1);
+ f('ex_q',xq,1.5);
+ /* Heissabschlag, Kuehlrinne, Sieb */
+ const gr=on('granulator');
+ f('gr_n',gr?S.gr_sp+n('gn',5):0,1);f('gr_mv',gr?mn(S.gr_sp/3000*90+n('gm',.4)):0,1);
+ f('tk_q',fl0&&gr?xq*S.tk/100+n('tq',.05):0,2);f('tk_mv',fl0&&gr?mn(S.tk/.6*80+n('tv',.4)):0,2);
+ const ku=on('kuehler');
+ f('ku_T',fliesst()?20+18*(S.ex_sp/25)+n('kt',.3):ku?24:20,6);
+ f('ku_I',ku?18+n('ku',.3):0,1);f('kr_I',ku?3+n('kr',.1):0,1);
+ const L=len();
+ f('sb_ue',fliesst()?1+Math.max(0,(L-4.5)*6)+(S.tk<.1?6:0)+n('su',.1):0,3);f('sb_I',on('sieb')?3+n('sb',.1):0,1);
+ /* Abfuellung: Gutkorn in Big Bags zu 1.000 kg */
+ if(fl0){const gut=xo*(1-Math.min(40,V.sb_ue||0)/100);abw+=gut;tS+=gut/1000;if(abw>=1000){abw-=1000;nBB++}}
+ f('ab_w',B('abfuellung')?abw:0,.5);f('ab_I',on('abfuellung')?14+n('aI',.3):0,1);
+ /* Entstaubung: Differenzdruck steigt, bei 14 mbar Abreinigung */
+ if(abrT>0)abrT-=dt;
+ if(on('entstaubung')){enP+=dt*(ku?.35:.08);if(enP>=14){enP=8;abrT=1.5}}
+ f('en_dp',B('entstaubung')?enP:0,.5);f('en_I',on('entstaubung')?24+n('eI',.4):0,1);
+}
+
+const fs=$('#fs');
+function drawFS(nk){
+ let p='',g='';
+ for(const [a,b,m,d] of PIPES){if(!built.includes(a)||!built.includes(b))continue;
+  const w=DUENN.includes(m)?6:8;
+  p+=`<path class="pb" d="${d}" style="stroke-width:${w}"/><path class="pf" id="p-${a}-${b}" d="${d}" style="stroke:${MED[m]};stroke-width:${w/2.3}"/>`}
+ for(const s of ST){const [x,y]=s.p;
+  if(!built.includes(s.k)){g+=`<g transform="translate(${x} ${y})"><rect class="ghost" x="-58" y="-50" width="116" height="100" rx="8"/><text class="gn" text-anchor="middle" y="6">?</text></g>`;continue}
+  g+=`<g class="st${s.k==nk?' neu':''}" id="g-${s.k}" data-k="${s.k}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${s.n}: CFC-Pläne öffnen">
+   <g class="ic">${ICON[s.k]}</g><circle class="lamp" cx="58" cy="-44" r="5"/>
+   <g class="lk" transform="translate(58 -26)"><rect x="-6" y="0" width="12" height="9" rx="1.5"/><path d="M-3.5 0V-3a3.5 3.5 0 0 1 7 0V0"/></g>
+   <text class="lbl" text-anchor="middle" y="70">${s.kn}</text><text class="val v1" text-anchor="middle" y="90"></text><text class="val v2" text-anchor="middle" y="108"></text></g>`}
+ const leer=built.length?'':'<text class="lbl fst" x="600" y="190" text-anchor="middle">Noch keine Station gebaut. Wählen Sie unten die erste.</text>';
+ fs.innerHTML=p+g+leer;
+}
+fs.addEventListener('click',e=>{const t=e.target.closest('.st');if(t)oeffne(t.dataset.k)});
+fs.addEventListener('keydown',e=>{const t=e.target.closest('.st');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();oeffne(t.dataset.k)}});
+
+function zeilen(k){
+ switch(k){
+  case 'silo':return[`Kreide ${de(V.si_k,1)} t`,`ATH ${de(V.si_a,1)} t`];
+  case 'bigbag':return[`${de(V.bb_w)} kg`,bbwc>0?'Wechsel':on('bigbag')&&wj?'fördert':'bereit'];
+  case 'granulat':return[`${de(V.gr_w)} kg`,wj?'dosiert':nachG?'saugt nach':'bereit'];
+  case 'fluessig':return[`Paraffin ${de(V.fl_T)} °C`,fe.s==4&&fe.t>0&&on('mischer')?`${de(flKg,1)} kg dosiert`:'bereit'];
+  case 'handwaage':return[`${de(V.hw_w,1)} kg`,fe.s==2&&fe.t>0&&on('mischer')?'aufs Band':(V.hw_w||0)>.1?'eingewogen':'bereit'];
+  case 'hydraulik':return[`${de(V.hy_p)} bar`,`Öl ${de(V.hy_T)} °C`];
+  case 'tcu':return[`Vorlauf ${de(V.tc_T)} °C`,`Rücklauf ${de(V.tc_R)} °C`];
+  case 'saugwaage':return[`${de(V.sw_w)} kg`,wj?'verwiegt':vw>=1?'verwogen':'bereit'];
+  case 'mischer':return[halt?'hält die Charge':KK[fe.s],inK>0?`${de(V.kn_T)} °C · ${de(V.kn_P)} kW`:`${de(R)} L Kammer`];
+  case 'extruder':return[`${de(V.ex_p)} bar`,`Trichter ${de(V.ex_lvl)} %`];
+  case 'granulator':return[`${de(V.gr_n)} 1/min`,fl0?`${de(len(),1)} mm`:'bereit'];
+  case 'kuehler':return[`${de(V.ku_T)} °C`,fl0?'kühlt':'bereit'];
+  case 'sieb':return[`Überkorn ${de(V.sb_ue,1)} %`,fl0?'siebt':'bereit'];
+  case 'entstaubung':return[`${de(V.en_dp,1)} mbar`,abrT>0?'Abreinigung':on('entstaubung')?'saugt ab':'bereit'];
+  case 'abfuellung':return[`${de(V.ab_w)} kg`,`${de(nBB)} Big Bag${nBB==1?'':'s'} voll`];
+ }
+}
+function upd(){
+ for(const k of built){const g=document.getElementById('g-'+k);if(!g)continue;
+  const L=zeilen(k),r=on(k),b=!!fault[k],lk=lockd(k),z=zul(k);
+  g.classList.toggle('on',r);g.classList.toggle('bad',b);g.classList.toggle('lock',lk);g.classList.toggle('zu',z);
+  g.querySelector('.v1').textContent=L[0];g.querySelector('.v2').textContent=b?'Störung':lk?'verriegelt':z?(byK[k].zuT||'kein Zulauf'):L[1]}
+ const B=k=>built.includes(k),kn=on('mischer'),s=fe.s,lauf=!warte&&fe.t>0;
+ const an={'silo-saugwaage':wj,'bigbag-saugwaage':wj&&on('bigbag'),'saugwaage-mischer':kn&&s==2&&lauf,'granulat-mischer':kn&&s==2&&lauf,'handwaage-mischer':kn&&s==2&&lauf&&on('handwaage'),
+  'fluessig-mischer':kn&&s==4&&lauf&&S.fl_f>0,'mischer-extruder':kn&&s==6&&lauf,'extruder-granulator':fl0,'granulator-kuehler':fl0,'kuehler-sieb':fl0,'sieb-abfuellung':fl0,
+  'kuehler-entstaubung':on('kuehler')&&on('entstaubung'),'hydraulik-mischer':on('hydraulik')&&kn,'hydraulik-extruder':on('hydraulik')&&on('extruder'),'tcu-mischer':on('tcu')&&B('mischer'),'tcu-extruder':on('tcu')&&B('extruder')};
+ for(const [a,b] of PIPES){const p=document.getElementById(`p-${a}-${b}`);if(p)p.classList.toggle('on',!!an[a+'-'+b])}
+ const kz=B('mischer'),T=V.kn_T||0,p=V.ex_p||0,L=len(),kT=V.ku_T||0;
+ const K=[[`S${s+1}`,`Schritt ${KS[s]} im Innenmischer`],[kz?de(T):'–','°C Temperatur der Mischung'],[de(chKg()),'kg je Charge'],
+  [eL>0?de(eL,3):'–','kWh/kg Knetenergie der letzten Charge'],[de(tph,1),'t/h Durchsatz, gemessen'],[de(nBB),`Big Bags voll, zusammen ${de(tS,1)} t Granulat`]];
+ $('#kpi').innerHTML=K.map(([v,t])=>`<div><dt>${v}</dt><dd>${t}</dd></div>`).join('');
+ const EM=[['Mischung',kz?de(T):'–','max 180',kz&&F>0&&T>180],['Energie',eL>0?de(eL,3):'–','min 0,08',eL>0&&eL<.08],['Kopfdr.',B('extruder')?de(p):'–','max 250',p>250],
+  ['Länge',B('granulator')?de(L,1):'–','2,5 bis 5',B('granulator')&&(L>5||L<2.5)],['Granulat',B('kuehler')?de(kT):'–','max 45',B('kuehler')&&kT>45]];
+ $('#em').innerHTML=EM.map(([t,v,l,ue])=>`<div class="${ue?'ueb':''}"><span>${t}</span><b>${v}</b><small>${l}</small></div>`).join('');
+ const hh=$('#emh');let tx='',err=false;
+ if(kz&&F>0&&T>180){tx=`Abweichung: Die Mischung hat ${de(T)} °C. Über 180 °C beginnt ATH Wasser abzuspalten, im Granulat entstehen Blasen. `+(halt?'Die Charge wartet auf den Extruder und wird dabei weiter heiß.':'Rotordrehzahl senken (A40_SIC401) oder Auswurftemperatur prüfen (A40_SFC400).');err=true}
+ else if(p>250){tx=`Abweichung: Kopfdruck ${de(p)} bar. Über 250 bar warnt PCS 7, bei 300 bar spricht die Berstscheibe an. Schneckendrehzahl senken (A50_SIC501).`;err=true}
+ else if(fliesst()&&B('kuehler')&&kT>45){tx=`Abweichung: Das Granulat kommt mit ${de(kT)} °C aus der Kühlrinne und verbackt im Big Bag. Schneckendrehzahl senken: weniger Durchsatz, kühleres Granulat.`;err=true}
+ else if(fliesst()&&S.tk<.1){tx='Abweichung: zu wenig Talkum. Die warmen Körner kleben in der Kühlrinne zusammen, das Sieb wirft die Klumpen als Überkorn aus.';err=true}
+ else if(fliesst()&&(L>5||L<2.5)){tx=`Das Granulat ist ${de(L,1)} mm lang, `+(L>5?'zu lang: viel Überkorn im Sieb. Messerdrehzahl erhöhen (A55_SIC551) oder Schneckendrehzahl senken.':'zu kurz: viel Staub. Messerdrehzahl senken (A55_SIC551).');err=true}
+ else if(eL>0&&eL<.08){tx=`Abweichung: Die letzte Charge bekam nur ${de(eL,3)} kWh/kg Knetenergie, der Füllstoff ist schlecht verteilt (Stippen). Auswurftemperatur erhöhen oder weniger Öl.`;err=true}
+ else if(B('silo')&&(siA<6||siK<6))tx=`Silo ${siA<6?'ATH':'Kreide'} unter 6 t, ein Silofahrzeug bläst nach.`;
+ else if(!B('mischer'))tx='Noch kein Innenmischer. Er braucht Saugwaage, Dosierung von Polymer und Stearinsäure und die Hydraulik.';
+ else if(warte)tx=`Der Mischzyklus wartet im Schritt ${KS[s]}: ${warte}.`+(halt?' Der Innenmischer hält die Charge mit Haltedrehzahl.':'');
+ else if(!kn)tx=lockd('mischer')?`Der Innenmischer ist verriegelt: ${(wer.mischer||[]).join(', ')} steht.`:'Der Innenmischer steht.';
+ else tx=['Grundstellung: Kammer leer, Sattel zu, Stempel oben.',`Die Saugwaage verwiegt ATH und Kreide, die Dosierwaagen Polymer und Stearinsäure: ${de(vw*100)} %.`,'Die Futterklappe ist offen: Füllstoffe, Polymer und Kleinkomponenten fallen in die Kammer.',`Kneten mit ${de(V.kn_n)} 1/min: ${de(V.kn_P)} kW, ${de(T)} °C.`,'Öl und Weichmacher werden über Düsen in die Kammer gespritzt.',`Fertigkneten bis ${de(S.kn_Te)} °C: jetzt ${de(T)} °C, ${de(mK>0?E/mK:0,3)} kWh/kg.`,'Der Sattel ist offen, die Charge fällt in den Extruder.','Gewichte, Temperaturen, Energie und Zeiten gehen ins Chargenprotokoll.'][s];
+ if(!err&&wj&&s>=3)tx+=' Die nächste Charge wird schon verwogen.';
+ hh.textContent=tx;hh.classList.toggle('err',err);
+ updD();
+}
+function status(t,err){const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err)}
+function lagetext(){
+ zustand();
+ const fz=ST.filter(s=>fault[s.k]);
+ if(fz.length){
+  const lk=ST.filter(s=>lockd(s.k)).map(s=>s.n),zu=ST.filter(s=>zul(s.k)).map(s=>s.n),kalt=inK>0&&!on('mischer');
+  return status(`Störung in ${fz.map(s=>s.n).join(', ')}.${lk.length?` Verriegelt: ${lk.join(', ')}.`:''}${zu.length?` Steht: ${zu.join(', ')}.`:''}${kalt?' Die Charge bleibt in der Kammer und kühlt aus, beim Wiederanlauf muss der Antrieb sie erst wieder losbrechen.':''}`,1)}
+ if(!built.length)return status('Die Anlage ist leer. Bauen Sie die erste Station.');
+ if(built.length==ST.length)return status(`Die Anlage ist komplett: Innenmischer mit ${de(R)} L Kammer, ${de(F)} % Füllstoff. Eine Charge wiegt rund ${de(chKg())} kg, bei 3,5 Minuten je Zyklus sind das gut ${de(chKg()*60/3.5/1000,1)} t/h und in 6.000 Betriebsstunden rund ${de(tJahr())} t im Jahr. Klicken Sie auf eine Station.`);
+ status(`${built.length} von ${ST.length} Stationen gebaut. Gebaute Stationen lassen sich anklicken.`);
+}
+function laufText(k){
+ if(k=='mischer')return halt?'Läuft: hält die Charge, der Extruder ist noch nicht frei':fe.s?`Läuft: ${KS[fe.s]}`:'Bereit, der Mischzyklus startet';
+ if(k=='saugwaage')return wj?'Läuft: verwiegt die nächste Charge':vw>=1?'Bereit, die nächste Charge ist verwogen':'Bereit';
+ if(k=='extruder')return exk>0?'Läuft: arbeitet die Charge ab':'Läuft leer, wartet auf die nächste Charge';
+ if(k=='bigbag')return bbwc>0?'Läuft: Big Bag wird gewechselt':'Läuft';
+ return 'Läuft';
+}
+function gebaut(k){if(k=='silo'){siK=34;siA=31}if(k=='bigbag')bbKg=820;if(k=='granulat')grW=grCap()*.7}
+function neu0(){fe={s:0,t:0};vw=0;wj=false;nachG=false;inK=0;mK=0;E=0;eL=0;flKg=0;exk=0;fl0=false;halt=false;tph=0;nCh=0;nBB=0;tS=0;abw=0;siK=34;siA=31;siLk=0;siLa=0;bbKg=820;bbwc=0;grW=100;enP=8;abrT=0;warte='';lf=99}
+
+function bauen(k,still){
+ const s=byK[k];
+ if(built.includes(k)){oeffne(k);return}
+ const fehlt=s.braucht.filter(b=>!built.includes(b));
+ if(fehlt.length){
+  status(`${s.n} geht noch nicht. ${s.warum}`,1);
+  const b=document.querySelector(`.pal [data-k=${k}]`);if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}
+  return}
+ built.push(k);
+ gebaut(k);
+ const n=s.e(R),m=s.mst(n).reduce((x,y)=>x+y,0);
+ drawFS(k);pal();pcs();speichern();zeige(s.p[0]);
+ if(!still)status(`${s.n} gebaut. Im PCS 7-Projekt: Teilanlage ${s.a} mit ${de(m)} Messstellen. ${s.pcs}`);
+ if(built.length==ST.length)setTimeout(lagetext,still?0:2600);
+}
+function zeige(x){const b=document.querySelector('.fs');if(b.scrollWidth>b.clientWidth+4)b.scrollTo({left:x/1200*b.scrollWidth-b.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function pal(){
+ $('#pal').innerHTML=PAL.map(k=>{const s=byK[k],i=built.indexOf(k);
+  return `<button data-k="${k}" class="${i>=0?'done':''}">${s.n}<small>${i>=0?(i+1)+'. gebaut':s.a}</small></button>`}).join('');
+}
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bauen(b.dataset.k)});
+$('#bTip').addEventListener('click',()=>{
+ const c=PAL.filter(k=>!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b)));
+ if(!c.length)return status('Alle Stationen sind gebaut.');
+ for(const k of c){const b=document.querySelector(`.pal [data-k=${k}]`);b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),2500)}
+ status(`Jetzt möglich: ${c.map(k=>byK[k].n).join(', ')}.`);
+});
+let auto=0;
+$('#bAll').addEventListener('click',()=>{
+ clearInterval(auto);
+ auto=setInterval(()=>{const k=ORDER.find(k=>!built.includes(k));if(!k){clearInterval(auto);return}bauen(k)},450);
+});
+$('#bNeu').addEventListener('click',()=>{
+ clearInterval(auto);built=[];for(const k in fault)delete fault[k];V={...INIT};neu0();
+ drawFS();pal();pcs();speichern();lagetext();
+});
+$('#rR').addEventListener('input',e=>{R=+e.target.value;exk=Math.min(exk,chKg());grW=Math.min(grW,grCap());$('#oR').textContent=de(R)+' L';pcs();lagetext();speichern()});
+$('#rF').addEventListener('input',e=>{F=+e.target.value;$('#oF').textContent=de(F)+' %';pcs();lagetext();speichern()});
+
+function pcs(){
+ const t={mst:0,cfc:0,sfc:0,os:built.length?1:0,di:0,do:0,ai:0,ao:0};
+ for(const k of built){const s=byK[k],n=s.e(R),[mo,vl,pi,mn]=s.mst(n),m=mo+vl+pi+mn;
+  t.mst+=m;t.cfc+=m+1;t.sfc+=s.sfc?s.sfc(n):0;t.os+=s.os;t.di+=3*mo+2*vl;t.do+=mo+vl;t.ai+=pi+mn;t.ao+=pi}
+ const sig=t.di+t.do+t.ai+t.ao;
+ const C=[[built.length,'Teilanlagen in der technologischen Hierarchie'],[t.mst,'Messstellen aus der Import-Export-Liste'],[t.cfc,'CFC-Pläne, je Messstelle einer plus Koordinierung'],
+  [t.sfc,'SFC-Ablaufketten: Mischzyklus, Schmierung und Verwiegung je Komponente'],[t.os,'OS-Bilder mit Übersicht'],[sig,`Signale: ${de(t.di)} DI, ${de(t.do)} DO, ${de(t.ai)} AI, ${de(t.ao)} AO`],
+  [Math.ceil(t.mst/400),'Automatisierungssysteme bei rund 400 Messstellen je AS']];
+ $('#cnt').innerHTML=C.map(([v,d])=>`<div><dt>${de(v)}</dt><dd>${d}</dd></div>`).join('');
+ const th=[...built].sort((a,b)=>byK[a].a.localeCompare(byK[b].a));
+ $('#th').innerHTML=built.length?`<li><span class="fo"></span>Compoundieranlage<ul>${th.map(k=>{const s=byK[k],m=s.mst(s.e(R)).reduce((x,y)=>x+y,0);
+  return `<li><span class="fo"></span>${s.a} ${s.kn}<ul>${s.ch.map(c=>`<li class="pl">${c.tag} ${c.ti}</li>`).join('')}<li class="mehr">und ${de(m-s.ch.length)} weitere Messstellen</li></ul></li>`}).join('')}</ul></li>`
+  :'<li class="empty">Noch leer, die Hierarchie wächst mit jeder Station.</li>';
+ $('#log').innerHTML=built.length?built.map(k=>{const s=byK[k],n=s.e(R),m=s.mst(n).reduce((x,y)=>x+y,0);
+  return `<li><b>${s.a} ${s.n}</b>, ${n} ${s.eT}, ${de(m)} Messstellen<br><span>${s.proz} ${s.pcs}</span></li>`}).join('')
+  :'<li class="empty">Noch keine Station gebaut.</li>';
+}
+
+/* CFC- und SFC-Plan */
+const dlg=$('#dlg'),cfc=$('#cfc');
+let dk=null,dc=0,slots=[];
+const fv=v=>typeof v=='boolean'?(v?'1':'0'):(Math.abs(v)>=100?v.toFixed(1):Math.abs(v)>=10?v.toFixed(2):v.toFixed(3));
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function cfcSVG(c){
+ const B=c.b,hb=b=>34+Math.max(b.i.length,b.o.length)*18+8;
+ const pIn=(id,p)=>{const b=B[id];return[b.x,b.y+43+b.i.findIndex(q=>q[0]==p)*18]};
+ const pOut=(id,p)=>{const b=B[id];return[b.x+BW,b.y+43+b.o.findIndex(q=>q[0]==p)*18]};
+ let H=0;for(const id in B)H=Math.max(H,B[id].y+hb(B[id]));H+=40;
+ let s=`<rect class="cs" width="1150" height="${H}"/><rect class="cb" width="150" height="${H}"/><rect class="cb" x="1000" width="150" height="${H}"/>`;
+ const off=[-10,-4,4,10,-7];
+ c.l.forEach(([a,b],j)=>{const[x1,y1]=pOut(...a.split('.')),[x2,y2]=pIn(...b.split('.')),xm=Math.round((x1+x2)/2)+off[j%5];
+  s+=`<path class="cl" d="M${x1} ${y1}H${xm}V${y2}H${x2}"/>`});
+ for(const[t,to]of c.rl){const[x,y]=pIn(...to.split('.'));s+=`<path class="cl" d="M148 ${y}H${x}"/><rect class="cr" x="3" y="${y-9}" width="145" height="18"/><text class="crt" x="7" y="${y+4}">${esc(t)}</text>`}
+ for(const[fr,t]of c.rr){const[x,y]=pOut(...fr.split('.'));s+=`<path class="cl" d="M${x} ${y}H1002"/><rect class="cr" x="1002" y="${y-9}" width="145" height="18"/><text class="crt" x="1006" y="${y+4}">${esc(t)}</text>`}
+ slots=[];let vb='';
+ for(const id in B){const b=B[id],h=hb(b);
+  s+=`<rect class="cb2" x="${b.x}" y="${b.y}" width="${BW}" height="${h}"/><rect class="chd" x="${b.x}" y="${b.y}" width="${BW}" height="32"/><text class="ctb" x="${b.x+6}" y="${b.y+14}">${b.n}</text><text class="ct" x="${b.x+6}" y="${b.y+27}">${b.t}</text>`;
+  b.i.forEach(([p,fn],i)=>{const y=b.y+43+i*18;s+=`<text class="ct" x="${b.x+5}" y="${y+4}">${p}</text>`;
+   vb+=`<rect class="cv" x="${b.x-52}" y="${y-8}" width="46" height="15"/><text class="cvt" id="cv${slots.length}" x="${b.x-9}" y="${y+4}" text-anchor="end"></text>`;slots.push(fn)});
+  b.o.forEach(([p,fn],i)=>{const y=b.y+43+i*18;s+=`<text class="ct" x="${b.x+BW-5}" y="${y+4}" text-anchor="end">${p}</text>`;
+   vb+=`<rect class="cv" x="${b.x+BW+6}" y="${y-8}" width="46" height="15"/><text class="cvt" id="cv${slots.length}" x="${b.x+BW+49}" y="${y+4}" text-anchor="end"></text>`;slots.push(fn)})}
+ s+=`<text class="ct" x="160" y="${H-12}">Plan ${c.tag}   Blatt 1</text>`;
+ cfc.setAttribute('viewBox',`0 0 1150 ${H}`);cfc.innerHTML=s+vb;
+}
+function sfcSVG(){
+ const x=250,top=40,dy=66,H=top+8*dy+40;let s=`<rect class="cs" width="1150" height="${H}"/>`;
+ KS.forEach((k,i)=>{const y=top+i*dy;
+  s+=`<rect class="sf" id="sf${i}" x="${x-80}" y="${y}" width="160" height="32"/>${i==0?`<rect fill="none" stroke="#222" x="${x-76}" y="${y+4}" width="152" height="24"/>`:''}<text class="sft" x="${x}" y="${y+21}" text-anchor="middle">S${i+1} ${k}</text>`;
+  s+=`<path class="cl" d="M${x} ${y+32}V${y+dy}M${x-14} ${y+49}H${x+14}"/><text class="sft" x="${x+22}" y="${y+53}">T${i+1}  ${KT[i]}</text>`;
+  s+=`<path class="cl" d="M${x+80} ${y+16}H${x+130}"/><rect class="cr" x="${x+130}" y="${y+5}" width="330" height="22"/><text class="sft" x="${x+138}" y="${y+21}">${KA[i]}</text>`});
+ const ye=top+8*dy;
+ s+=`<path class="cl" d="M${x} ${ye-14}V${ye+6}H${x-120}V${top-16}H${x}V${top}"/><path d="M${x-6} ${top-8}L${x} ${top-2}L${x+6} ${top-8}" class="cl"/>`;
+ const W=[['Temperatur','°C',()=>V.kn_T||0],['Leistung','kW',()=>V.kn_P||0],['Knetenergie','kWh/kg',()=>mK>0&&inK>0?E/mK:eL],['Charge','kg',()=>inK>0?mK:chKg()],['Schrittzeit','s',()=>fe.t]];
+ slots=[];
+ s+=`<text class="ctb" x="820" y="${top+20}">Innenmischer</text>`;
+ W.forEach(([t,u,fn],i)=>{const y=top+48+i*30;s+=`<text class="sft" x="820" y="${y+4}">${t}</text><rect class="cv" x="940" y="${y-9}" width="70" height="18"/><text class="cvt" id="cv${slots.length}" x="1004" y="${y+5}" text-anchor="end"></text><text class="sft" x="1018" y="${y+4}">${u}</text>`;slots.push(fn)});
+ cfc.setAttribute('viewBox',`0 0 1150 ${H}`);cfc.innerHTML=s;
+}
+function zeigeD(){
+ const s=byK[dk],c=s.ch[dc];
+ $('#dT').textContent=c.sfc?'SFC':'CFC';
+ $('#dPath').textContent=`[${c.tag} -- Compoundieranlage\\${s.a} ${s.kn}]`;
+ $('#dTabs').innerHTML=s.ch.map((q,i)=>`<button role="tab" aria-selected="${i==dc}" data-i="${i}">${q.tag}</button>`).join('');
+ c.sfc?sfcSVG():cfcSVG(c);
+ slots=slots.map((fn,i)=>[document.getElementById('cv'+i),fn]);
+ $('#dN').textContent=`${s.a} ${s.n}`;$('#dProz').textContent=s.proz;
+ $('#dTx').textContent=`${c.tag}, ${c.ti}. ${c.tx}`;
+ const k=c.ctl;
+ $('#dCtl').innerHTML=k?`<label for="dS">${k.l} <output id="dO">${de(S[k.k],k.st<1?1:0)}${k.u}</output></label><input type="range" id="dS" min="${k.min}" max="${k.max}" step="${k.st}" value="${S[k.k]}">`:'';
+ if(k)$('#dS').addEventListener('input',e=>{S[k.k]=+e.target.value;$('#dO').textContent=de(S[k.k],k.st<1?1:0)+k.u});
+ updD();
+}
+function updD(){
+ if(!dlg.open||!dk)return;
+ for(const[el,fn]of slots)if(el)el.textContent=fv(fn());
+ if(byK[dk].ch[dc].sfc)for(let i=0;i<8;i++){const r=document.getElementById('sf'+i);if(r)r.classList.toggle('act',i==fe.s)}
+ const st=$('#dSt'),b=!!fault[dk],lk=lockd(dk),r=on(dk),s=byK[dk],w=(wer[dk]||[]).join(', ');
+ st.className='sta '+(b?'bad':lk?'lock':r?'on':'');
+ st.textContent=b?'Störung ausgelöst, die Station steht':lk?`Verriegelt: ${w} steht`:r?laufText(dk):`Steht: ${s.zuT||'kein Zulauf'}, ${w} steht`;
+ $('#dF').setAttribute('aria-pressed',b);$('#dF').textContent=b?'Störung quittieren':'Störung auslösen';
+}
+function oeffne(k){dk=k;dc=0;zeigeD();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}updD()}
+$('#dTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dc=+b.dataset.i;zeigeD()}});
+$('#dX').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target==dlg)dlg.close()});
+$('#dF').addEventListener('click',()=>{fault[dk]=!fault[dk];if(!fault[dk])delete fault[dk];zustand();lagetext();updD()});
+
+function speichern(){try{localStorage.setItem('cmp1',JSON.stringify({R,F,built}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('cmp1')||'null');
+ if(d){if(+d.R>=50&&+d.R<=320)R=+d.R;if(+d.F>=0&&+d.F<=65)F=+d.F;for(const k of d.built||[])if(byK[k]&&!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b))){built.push(k);gebaut(k)}}}catch(e){}
+$('#rR').value=R;$('#oR').textContent=de(R)+' L';$('#rF').value=F;$('#oF').textContent=de(F)+' %';
+drawFS();pal();pcs();lagetext();
+for(let i=0;i<120;i++)tick(.25);
+upd();
+setInterval(()=>tick(.25),250);
+setInterval(upd,500);
+}
+</script>
+</body>
+</html>
