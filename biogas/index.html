@@ -44,12 +44,16 @@ nav a:hover{background:var(--alt)}
 .plan output{font:600 26px/1 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums;white-space:nowrap}
 input[type=range]{width:100%;height:36px;margin:2px 0 14px;accent-color:#3cc4c4}
 .tray h3{color:#dfe8ec}
-.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
-.pal button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid #2f4a54;background:#12232b;color:#e4ecef;padding:6px 12px;line-height:1.25}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px}
+.pal button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;row-gap:1px;text-align:left;border:1px solid #2f4a54;background:#12232b;color:#e4ecef;padding:6px 12px;line-height:1.25}
 .pal button small{color:#86a3ad;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pal button:hover{border-color:#3cc4c4}
 .pal button.done{background:#0b3a3f;border-color:#1f6f74}
 .pal button.done small{color:#9fe3e3}
+.pal button i{grid-row:span 2;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #3cc4c4;color:#3cc4c4;font:600 14px/1 Barlow,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
+.pal button.done i{background:#3cc4c4;color:#06141a}
+.pal button span{hyphens:auto;overflow-wrap:break-word}
+.pal button small{grid-column:2;font-size:13px;line-height:1.2}
 .pal button.hint{box-shadow:0 0 0 2px #e9c46a}
 .pal button.no{animation:no .35s}
 @keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
@@ -389,7 +393,7 @@ const ST=[
 ];
 const byK=Object.fromEntries(ST.map(s=>[s.k,s]));
 const ORDER=['annahme','guelle','eintrag','fermenter','fackel','nachgaerer','gasreinigung','netz','bhkw','waerme','gaerrest','separator'];
-const PAL=['bhkw','annahme','nachgaerer','netz','fermenter','fackel','waerme','guelle','gasreinigung','separator','eintrag','gaerrest'];
+const PAL=ORDER;
 
 const ICON={
  annahme:'<path class="ln" d="M-56 34V-4M44 34V-4M-58 34H58"/><path class="ma" d="M-50 34Q-6 -30 38 34Z"/><path d="M-50 34Q-6 -30 38 34"/><rect x="-58" y="40" width="116" height="8" rx="2"/>',
@@ -598,8 +602,8 @@ function bauen(k,still){
 }
 function zeige(x){const b=document.querySelector('.fs');if(b.scrollWidth>b.clientWidth+4)b.scrollTo({left:x/1200*b.scrollWidth-b.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 function pal(){
- $('#pal').innerHTML=PAL.map(k=>{const s=byK[k],i=built.indexOf(k);
-  return `<button data-k="${k}" class="${i>=0?'done':''}">${s.n}<small>${i>=0?(i+1)+'. gebaut':s.a}</small></button>`}).join('');
+ $('#pal').innerHTML=PAL.map((k,j)=>{const s=byK[k],i=built.indexOf(k);
+  return `<button data-k="${k}" class="${i>=0?'done':''}"><i>${j+1}</i><span>${s.n}</span><small>${i>=0?'gebaut':s.a}</small></button>`}).join('');
 }
 $('#pal').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bauen(b.dataset.k)});
 $('#bTip').addEventListener('click',()=>{
@@ -711,7 +715,7 @@ function speichern(){try{localStorage.setItem('bga1',JSON.stringify({R,G,built})
 try{const d=JSON.parse(localStorage.getItem('bga1')||'null');
  if(d){R=+d.R||R;if(Number.isFinite(+d.G))G=+d.G;for(const k of d.built||[])if(byK[k]&&!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b))){built.push(k);gebaut(k)}}}catch(e){}
 $('#rR').value=R;$('#oR').textContent=de(R)+' t';$('#rG').value=G;$('#oG').textContent=de(G)+' %';
-try{if(localStorage.getItem('bga1')===null)for(const k of ORDER){built.push(k);gebaut(k)}}catch(e){if(!built.length)for(const k of ORDER){built.push(k);gebaut(k)}}
+for(const k of ORDER)if(!built.includes(k)){built.push(k);gebaut(k)}built.sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
 drawFS();pal();pcs();lagetext();
 for(let i=0;i<720;i++)tick(.25);
 upd();
