@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmaanlage in PCS 7</title>
+<style>
+/* VOICE  sachlich wie eine Anlagendokumentation, der Besucher baut selbst
+   IDEA   Schwesterseite von Zuckerfabrik, Muellverbrennung, Gasverdichter und Biogas: ein Pharmawerk, das Antikoerper aus Zellkultur herstellt, vom WFI bis zur Abfuellung, mit Chargenablauf und GMP-Abweichungen
+   PICTURE das Fliessbild im dunklen Leitwarten-Band, Reinmedien oben, Bioreaktor mit Vorkultur und Feed in der Mitte, die Aufreinigung nach rechts zur Abfuellung
+   COLOUR Nachtblau und Weiss, Petrol aus dem Logo, WFI hellblau, Medium rosa wie Phenolrot, Kultur bernstein, Produkt tuerkis, Gruen nur "laeuft", Rot nur Stoerung und Abweichung
+   TYPE   wie die Schwesterseiten
+   LAYOUT wie die Schwesterseiten: Baukasten links schmal, Fliessbild rechts gross; unter 900 px Fliessbild zuerst */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1418);--ink:light-dark(#15202b,#e4ecef);--mut:light-dark(#4a5a66,#9fb0ba);
+--line:light-dark(#d3dce1,#26363e);--alt:light-dark(#f1f5f6,#111d23);--pet:light-dark(#0b7c84,#3cc4c4);
+--run:#35d06a;--bad:#e5484d;--hero:light-dark(#0f1d24,#071014)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,3.6vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,48px);max-width:26ch}
+h2{font-size:clamp(28px,3.2vw,40px);margin-bottom:14px;max-width:30ch}
+h3{font-size:20px;letter-spacing:0;margin-bottom:10px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--pet)}
+button{font:500 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1.5px solid var(--pet);background:transparent;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,.st:focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:14px}
+.top .logo{height:38px;width:auto;display:block}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);text-decoration:none;font-weight:500;border-radius:4px}
+nav a:hover{background:var(--alt)}
+.hero{background:var(--hero);color:#eef3f5}
+.lead{color:#b9c8d0;font-size:18px;margin:12px 0 24px}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"plan view" "tray tray";gap:20px 26px;align-items:start}
+.plan{grid-area:plan}.view{grid-area:view}.tray{grid-area:tray}
+.trh{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-bottom:10px}
+.trh h3{margin:0}
+.plan label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:500;color:#cfdbe1}
+.plan output{font:600 26px/1 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;margin:2px 0 14px;accent-color:#3cc4c4}
+.tray h3{color:#dfe8ec}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.pal button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid #2f4a54;background:#12232b;color:#e4ecef;padding:6px 12px;line-height:1.25}
+.pal button small{color:#86a3ad;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pal button:hover{border-color:#3cc4c4}
+.pal button.done{background:#0b3a3f;border-color:#1f6f74}
+.pal button.done small{color:#9fe3e3}
+.pal button.hint{box-shadow:0 0 0 2px #e9c46a}
+.pal button.no{animation:no .35s}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.hero .ctl button{border-color:#3a5560;color:#dfe8ec}
+.hero .ctl .go{background:#3cc4c4;border-color:#3cc4c4;color:#06141a}
+.fs{background:#0b161c;border:1px solid #24363f;border-radius:6px;overflow-x:auto}
+.fs svg{display:block;width:100%;min-width:760px;height:auto}
+.st{cursor:pointer;outline:none}
+.ic *{fill:#14262e;stroke:#5f7f8a;stroke-width:2;stroke-linejoin:round}
+.ic .ln{fill:none}.ic .wat{fill:none;stroke:#3b82c4}.ic .hot{fill:none;stroke:#b07a2a}.ic .fl{fill:#e8a33c;stroke:none;opacity:.2}.ic .mu{fill:#6b5a40;stroke:none;opacity:.35}
+.st.on .ic *{stroke:#c3e3e8}.st.on .ic .wat{stroke:#5aa7e6}.st.on .ic .hot{stroke:#e9a23b}.st.on .ic .mu{opacity:1}
+.st.on.feuer .ic .fl{opacity:1}
+.st.bad .ic *{stroke:#e5484d}
+.st:hover .ic *,.st:focus-visible .ic *{stroke:#fff}
+.lamp{fill:#4b5a62}.st.on .lamp{fill:var(--run)}.st.bad .lamp{fill:var(--bad)}
+.lk{display:none;fill:none;stroke:#e9c46a;stroke-width:2}.st.lock .lk{display:inline}
+.st text,.fst{paint-order:stroke;stroke:#0b161c;stroke-width:5px;stroke-linejoin:round}
+.lbl{font:600 18px Barlow,sans-serif;fill:#e4ecef}
+.val{font:16px Barlow,sans-serif;fill:#9fc0c9;font-variant-numeric:tabular-nums}
+.st.bad .v2{fill:#ff8a8d}.st.lock .v2{fill:#e9c46a}.st.zu .v2{fill:#86a3ad}
+.ghost{fill:none;stroke:#2c4049;stroke-width:1.5;stroke-dasharray:5 6}
+.gn{font:600 15px Barlow,sans-serif;fill:#3a535d}
+.pb{fill:none;stroke:#22343c;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.pf{fill:none;stroke-width:3.5;stroke-dasharray:7 9;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.pf.on{opacity:1;animation:fl 1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-16}}
+.neu{animation:neu .6s ease-out}
+@keyframes neu{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pf.on,.neu,.pal button.no{animation:none}}
+#msg{min-height:3.1em;margin:12px 0 0;color:#dfe8ec;font-weight:500}
+.wisch{display:none;font-size:14px;color:#8fa6b0;margin:6px 0 0}
+#msg.err{color:#ffb3b5}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin:8px 0 0;padding-top:16px;border-top:1px solid #24363f}
+.kpi dt{font:600 clamp(24px,2.6vw,30px)/1 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi dd{margin:4px 0 0;color:#b9c8d0;font-size:14px;line-height:1.3}
+.emw{margin-top:18px;padding-top:14px;border-top:1px solid #24363f}
+.emw h3{font-size:17px;color:#dfe8ec;margin-bottom:8px}
+.em{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.em div{background:#12232b;border:1px solid #2f4a54;border-radius:4px;padding:5px 2px 4px;text-align:center;line-height:1.15}
+.em span{display:block;font-size:13px;color:#b9c8d0}
+.em b{display:block;font:600 19px/1.15 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums}
+.em small{display:block;font-size:12px;color:#86a3ad;font-variant-numeric:tabular-nums}
+.em .ueb{border-color:var(--bad)}.em .ueb b{color:#ff8a8d}
+#emh{min-height:2.6em;color:#b9c8d0}
+#emh.err{color:#ffb3b5}
+.small{font-size:14px;color:#8fa6b0;margin-top:10px}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:16px 18px;margin:22px 0 30px}
+.cnt div{border-top:3px solid var(--pet);padding-top:10px}
+.cnt dt{font:600 clamp(30px,3.4vw,40px)/1 "Barlow Semi Condensed",sans-serif;color:var(--pet);font-variant-numeric:tabular-nums}
+.cnt dd{margin:6px 0 0;color:var(--mut);font-size:15px;line-height:1.35}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 48px;align-items:start}
+.th,.th ul{list-style:none;margin:0;padding-left:20px}
+.th{padding-left:0;font-size:16px}
+.th li{margin:3px 0}
+.fo::before{content:"";display:inline-block;width:15px;height:11px;margin-right:7px;border:1.5px solid var(--pet);border-radius:1px 4px 1px 1px;vertical-align:-1px}
+.pl{color:var(--mut);font-size:15px}.pl::before{content:"";display:inline-block;width:10px;height:12px;margin-right:8px;border:1.5px solid var(--mut);vertical-align:-1px}
+.mehr{color:var(--mut);font-size:14px;font-style:italic}
+.log{margin:0;padding-left:26px}
+.log li{margin-bottom:12px}
+.log span{color:var(--mut);font-size:15px}
+.empty{color:var(--mut);font-style:italic}
+.alt{background:var(--alt)}
+.foot{font-size:15px;color:var(--mut)}
+.foot .row{display:flex;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
+.foot .logo{height:30px;width:auto}
+.foot p{margin:0 0 6px}
+dialog{padding:0;border:0;border-radius:6px;width:min(1260px,97vw);max-width:none;max-height:95vh;background:#eef1f3;color:#15202b;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(4,10,14,.72)}
+.tb{display:flex;align-items:center;gap:12px;background:#1f3d4c;color:#fff;padding:0 6px 0 14px;min-height:46px;font-size:15px}
+.tb b{font-weight:600}
+.tb .path{color:#b9d0da;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tm{background:#ffe866;color:#222;padding:2px 9px;border-radius:3px;font-size:13px;font-weight:600;white-space:nowrap}
+.tb button{border:0;color:#fff;font-size:26px;line-height:1;padding:0 12px}
+.dw{max-height:calc(95vh - 46px);overflow:auto}
+.dtabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#dfe5e8;border-bottom:1px solid #c5cfd4}
+.dtabs button{border:1px solid #9fb1b9;background:#f7f9fa;color:#15202b;font-size:15px;padding:0 12px}
+.dtabs button[aria-selected=true]{background:#0b7c84;border-color:#0b7c84;color:#fff}
+.sheet{overflow:auto;background:#fff}
+.sheet svg{display:block;width:100%;min-width:780px;height:auto}
+.da{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px 30px;padding:16px 20px 20px;border-top:1px solid #c5cfd4;background:#f8fafa;font-size:16px}
+.da h3{font-size:22px;margin-bottom:6px}
+.da h4{font:600 16px Barlow,sans-serif;margin:16px 0 4px}
+.da h4:first-child{margin-top:0}
+.da p{margin:0 0 8px}
+.sta{font-weight:600}.sta.on{color:#13853a}.sta.bad{color:#c62f34}.sta.lock{color:#9a6a00}
+.da label{display:flex;justify-content:space-between;gap:10px;font-weight:500;margin-top:12px}
+.da output{font-weight:600;color:#0b7c84;font-variant-numeric:tabular-nums}
+.da input[type=range]{accent-color:#0b7c84}
+#dF{border-color:#c62f34;color:#c62f34;margin-top:10px;width:100%}
+#dF[aria-pressed=true]{background:#c62f34;color:#fff}
+.cs{fill:#fff}.cb{fill:#eef1f4}
+.cb2{fill:#fff;stroke:#222;stroke-width:1}.chd{fill:#d6dfe4;stroke:#222;stroke-width:1}
+.ct{font:12px Arial,sans-serif;fill:#15202b}.ctb{font:bold 13px Arial,sans-serif;fill:#15202b}
+.cl{fill:none;stroke:#222;stroke-width:1}
+.cv{fill:#fff59a;stroke:#9d8f2a;stroke-width:.8}.cvt{font:12px Arial,sans-serif;fill:#000}
+.cr{fill:#fff;stroke:#7d8c94;stroke-width:.8}.crt{font:10.5px Arial,sans-serif;fill:#1b3c8f}
+.sf{fill:#fff;stroke:#222;stroke-width:1.2}.sf.act{fill:#35d06a}
+.sft{font:13px Arial,sans-serif;fill:#15202b}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"view" "tray" "plan"}.kpi{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}.two{grid-template-columns:minmax(0,1fr)}.da{grid-template-columns:minmax(0,1fr)}.em{max-width:420px}}
+@media(max-width:600px){.wisch{display:block}.fs svg{min-width:900px}.sheet svg{min-width:980px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-inline:-12px;scrollbar-width:none}nav a{flex:none}.lead{font-size:17px}.tb .path{display:none}}
+.ic .md{fill:#b0607a;stroke:none;opacity:.35}.ic .zk{fill:#a8703a;stroke:none;opacity:.35}.ic .pr{fill:none;stroke:#3f8f86}.ic .gs{fill:none;stroke:#5f7f4a}.ic .ki{fill:none;stroke:#4f7f9e}
+.st.on .ic .md{fill:#e58fa8;opacity:1;stroke:none}.st.on .ic .zk{fill:#e0a060;opacity:1;stroke:none}.st.on .ic .pr{stroke:#5fd0c0}.st.on .ic .gs{stroke:#9cc98a}.st.on .ic .ki{stroke:#9fd4f5}
+.pal button small{flex:none}
+.leg{font-size:13px;color:#86a3ad;margin:6px 0 4px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs><clipPath id="karm"><rect x="300" y="28" width="90" height="72"/></clipPath>
+ <symbol id="lg" viewBox="0 0 520 100">
+  <rect width="100" height="100" rx="22" fill="#0b7c84"/>
+  <g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g>
+  <g transform="translate(128 0)" fill="none" stroke-width="14">
+   <g style="stroke:var(--l1)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g>
+   <g style="stroke:var(--l2)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#karm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g>
+  </g>
+ </symbol></defs>
+</svg>
+
+<header class="band top">
+ <a href="#anlage" aria-label="SLITek, zum Anfang"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
+ <nav aria-label="Seiten"><a href="#anlage">Anlage</a><a href="#projekt">PCS 7-Projekt</a><a href="../zuckerfabrik/">Zuckerfabrik</a><a href="../muellverbrennung/">Müllverbrennung</a><a href="../gasverdichter/">Gasverdichter</a><a href="../biogas/">Biogasanlage</a><a href="../">Engineering-Seite</a></nav>
+</header>
+
+<main>
+<section id="anlage" class="band hero"><div class="in">
+ <h1>Eine Pharmaanlage für Antikörper entsteht, Station für Station in PCS 7</h1>
+ <p class="lead">Bioreaktorgröße und Zahl der Linien wählen, das Werk vom Reinstwasser bis zur Abfüllung bauen und eine Charge durchlaufen sehen: reinigen, sterilisieren, animpfen, kultivieren, ernten, aufreinigen. Ein Klick auf eine gebaute Station öffnet ihre CFC-Pläne im Testbetrieb.</p>
+ <div class="grid">
+  <div class="plan">
+   <label for="rR">Arbeitsvolumen je Bioreaktor <output id="oR">2.000 L</output></label>
+   <input type="range" id="rR" min="500" max="15000" step="500" value="2000">
+   <label for="rG">Produktionsbioreaktoren <output id="oG">2</output></label>
+   <input type="range" id="rG" min="1" max="4" step="1" value="2">
+   <dl class="kpi" id="kpi"></dl>
+   <div class="emw"><h3>Kultur und Reinstwasser</h3><div class="em" id="em"></div><p class="leg">Temperatur in °C und pH-Wert im Bioreaktor, gelöster Sauerstoff in Prozent Luftsättigung, Anteil lebender Zellen in Prozent, Leitfähigkeit des WFI in µS/cm.</p><p class="small" id="emh" aria-live="polite"></p></div>
+   <p class="small">Vereinfachte Simulation mit typischen Größenordnungen einer Zellkulturanlage (CHO-Zellen, Fed-Batch). Ein Kulturtag dauert hier acht Sekunden, eine ganze Charge gut zwei Minuten.</p>
+  </div>
+  <div class="view">
+   <div class="fs"><svg id="fs" viewBox="0 18 1200 648" role="group" aria-label="Fließbild der Pharmaanlage"></svg></div>
+   <p class="wisch">Das Fließbild lässt sich seitlich verschieben.</p>
+   <p id="msg" aria-live="polite"></p>
+  </div>
+  <div class="tray">
+   <div class="trh"><h3>Stationen bauen</h3><div class="ctl"><button id="bTip">Tipp</button><button id="bAll" class="go">Alles bauen</button><button id="bNeu">Neu</button></div></div>
+   <div class="pal" id="pal"></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="projekt" class="band"><div class="in">
+ <h2>Was dabei im PCS 7-Projekt entsteht</h2>
+ <p>Jede Station bringt eine Teilanlage in die technologische Hierarchie, ihre Messstellen aus der Liste des Import-Export-Assistenten, je Messstelle einen CFC-Plan aus dem Musterplan, dazu Ablaufketten und OS-Bilder. Die Zahlen sind eine Schätzung für dieses Modell und wachsen mit dem Bioreaktorvolumen und der Zahl der Bioreaktoren.</p>
+ <dl class="cnt" id="cnt"></dl>
+ <div class="two">
+  <div><h3>Technologische Hierarchie</h3><ul class="th" id="th"></ul></div>
+  <div><h3>Bauprotokoll</h3><ol class="log" id="log"></ol></div>
+ </div>
+</div></section>
+</main>
+
+<footer class="band foot alt"><div class="in">
+ <div class="row">
+  <div>
+   <svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)" role="img" aria-label="SLITek"><use href="#lg"/></svg>
+   <div style="margin-top:10px"><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="../datenschutz/">Datenschutzerklärung</a></p></div>
+   <p><a href="../zuckerfabrik/">Zur Zuckerfabrik</a> · <a href="../muellverbrennung/">Zur Müllverbrennung</a> · <a href="../gasverdichter/">Zur Gasverdichterstation</a> · <a href="../biogas/">Zur Biogasanlage</a> · <a href="../">Zur Engineering-Seite mit Videos aus einem echten PCS 7-Projekt</a></p>
+  </div>
+  <div style="max-width:60ch">
+   <p>Fließbild, Werte und Zellkultur rechnet der Browser, die CFC-Pläne sind vereinfacht nachgebildet. Die Bausteintypen stammen aus der PCS 7 Advanced Process Library, die Werte sind typische Größenordnungen und keine Daten einer realen Anlage. Die Grenzwerte für WFI stehen im Arzneibuch, die Zellkulturwerte sind Faustzahlen aus der Literatur.</p>
+   <p>SIMATIC und PCS 7 sind Marken der Siemens AG.</p>
+  </div>
+ </div>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dT">
+ <div class="tb"><b id="dT">CFC</b><span class="path" id="dPath"></span><span class="tm">Testbetrieb</span><button id="dX" aria-label="Schließen">×</button></div>
+ <div class="dw">
+  <div class="dtabs" id="dTabs" role="tablist" aria-label="Pläne der Station"></div><div class="sheet"><svg id="cfc"></svg></div>
+  <aside class="da">
+   <div><h3 id="dN"></h3><p class="sta" id="dSt"></p><p id="dProz"></p></div>
+   <div><h4>Dieser Plan</h4><p id="dTx"></p></div>
+   <div><div id="dCtl"></div><button id="dF" aria-pressed="false">Störung auslösen</button>
+   <p class="small" style="color:#5b6b75">Gelb hinterlegt sind die Werte im Testbetrieb, sie kommen live aus der Simulation im Browser. Die Pläne sind vereinfacht nachgebildet.</p></div>
+  </aside>
+ </div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const de=(v,d=0)=>(+v||0).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const C1=222,C2=504,C3=786,BW=150;
+
+let R=2000,G=2,built=[];
+const fault={},run={},N={},grund={},wer={};
+const INIT={br_T:20,br_ph:7.3,br_do:100,wf_T:20,wf_lf:.6,ki_T:20,ab_T:20};
+let V={...INIT};
+const S={wf_sp:80,ds_sp:3,ci_sp:75,br_sp:37,ph_sp:7,do_sp:40,fd_f:3,ch_sp:250,uf_sp:1.2};
+let fe={s:0,t:0},day=0,X=0,Xd=0,tit=0,vol=0,mdw=0,vkx=2,fdw=0,pul=60,ds={ph:0,t:0,kg:0},ki={lvl:10,ph:0,t:0},nCh=0,kgS=0,letzte=0,ernteKg=0,warte='',wfw=false;
+const KS=['Grundstellung','Reinigen (CIP)','Sterilisieren (SIP)','Medium füllen','Animpfen','Kultivieren','Ernten','Chargenprotokoll'];
+const KK=['bereit','CIP','SIP','Medium füllen','Animpfen','Kultur','Ernte','Protokoll'];
+const FD=[2,8,10,5,3,0,6,3];
+const KA=['Bioreaktor leer, Ventile zu, Rezept geladen','Lauge, Säure, WFI-Spülung aus der CIP-Anlage','Reinstdampf, 121 °C mindestens 20 Minuten','Medium über 0,2-µm-Filter steril einfüllen','Vorkultur steril übergeben, 0,5 Mio. Zellen/mL','Temperatur, pH, pO₂ regeln, täglich Feed','Brühe über Separator und Tiefenfilter abziehen','Chargenprotokoll prüfen und elektronisch signieren'];
+const KT=['CIP-Anlage und Reinstdampf bereit','Leitfähigkeit der Schlussspülung auf WFI-Niveau','121 °C gehalten, auf Kulturtemperatur abgekühlt','Füllstand erreicht','Vorkultur übergeben','Tag 14 erreicht oder Viabilität unter 70 %','Bioreaktor leer','Protokoll signiert, nächste Charge'];
+const viab=()=>X+Xd>0?X/(X+Xd)*100:0;
+const aus=()=>.75*(S.ch_sp>300?1-(S.ch_sp-300)*.003:1);
+const kgN=()=>R*3.5/1000*.75;
+const jahrKg=()=>G*20*kgN();
+const on=k=>!!run[k];
+const steht=k=>built.includes(k)&&!fault[k]&&!run[k];
+const zul=k=>steht(k)&&grund[k]=='zul';
+const lockd=k=>steht(k)&&grund[k]=='lock';
+const val=k=>()=>V[k]||0;
+
+function motor(tag,ti,el,folge,raus,I,lim,tx){
+ const m=tag.split('_')[1],r=()=>on(el),ok=()=>!fault[el],fo=()=>!lockd(el);
+ return {tag,ti,el,
+  b:{fb:{t:'Pcs7DiIn',n:'FbkRun',x:C1,y:24,i:[['PV_In',r]],o:[['PV_Out',r]]},
+     pr:{t:'Pcs7DiIn',n:'Schutz',x:C1,y:128,i:[['PV_In',ok]],o:[['PV_Out',ok]]},
+     il:{t:'Intlk02',n:'Verr',x:C1,y:232,i:[['In1',fo],['In2',()=>true]],o:[['Out',fo]]},
+     ai:{t:'Pcs7AnIn',n:'Strom',x:C1,y:350,i:[['PV_In',val(I)]],o:[['PV_Out',val(I)]]},
+     mo:{t:'MotL',n:'Motor',x:C2,y:40,i:[['StartAut',()=>true],['StopAut',()=>false],['FbkRun',r],['Permit',()=>true],['Intlock',fo],['Protect',ok]],o:[['Start',r],['FbkRunOut',r]]},
+     mn:{t:'MonAnL',n:'I_Mon',x:C2,y:262,i:[['PV',val(I)],['PV_AH_Lim',()=>lim]],o:[['PV_Out',val(I)],['PV_AH_Act',()=>(V[I]||0)>lim]]},
+     do:{t:'Pcs7DiOu',n:'Start',x:C3,y:24,i:[['PV',r]],o:[['PV_Out',r]]}},
+  l:[['fb.PV_Out','mo.FbkRun'],['pr.PV_Out','mo.Protect'],['il.Out','mo.Intlock'],['mo.Start','do.PV'],['ai.PV_Out','mn.PV']],
+  rl:[[m+'_RM Rückmeldung','fb.PV_In'],[m+'_MS Motorschutz','pr.PV_In'],[folge,'il.In1'],[m+'_I Strom','ai.PV_In']],
+  rr:[['do.PV_Out',m+'_EIN Schütz'],['mo.FbkRunOut',raus]],tx};
+}
+function pid(tag,ti,el,o){
+ const pv=val(o.pv),sp=typeof o.sp=='string'?()=>S[o.sp]:o.sp,mv=val(o.mv);
+ return {tag,ti,el,ctl:o.ctl,
+  b:{ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:60,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     pc:{t:'PIDConL',n:'Regler',x:C2,y:30,i:[['PV',pv],['SP_Int',sp],['Gain',()=>o.g],['TI',()=>o.tn]],o:[['MV',mv],['ER',()=>sp()-pv()]]},
+     ao:{t:'Pcs7AnOu',n:'MV',x:C3,y:30,i:[['PV',mv]],o:[['PV_Out',mv]]}},
+  l:[['ai.PV_Out','pc.PV'],['pc.MV','ao.PV']],
+  rl:[[o.ein,'ai.PV_In']],rr:[['ao.PV_Out',o.aus]],
+  tx:o.tx||`PIDConL regelt die ${ti} auf den Sollwert SP_Int. Der Istwert kommt über den Kanalbaustein Pcs7AnIn, der Stellwert MV geht über Pcs7AnOu an ${o.wo}.`};
+}
+function ratio(tag,ti,el,o){
+ const ref=val(o.ref),f=o.f,spx=()=>ref()*f(),pv=val(o.pv),mv=val(o.mv);
+ return {tag,ti,el,ctl:o.ctl,
+  b:{mu:{t:'MUL_R',n:'Faktor',x:C1,y:30,i:[['IN1',ref],['IN2',f]],o:[['OUT',spx]]},
+     ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:150,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     pc:{t:'PIDConL',n:'Regler',x:C2,y:40,i:[['SP_Ext',spx],['SP_ExtLi',()=>true],['PV',pv],['Gain',()=>o.g],['TI',()=>o.tn]],o:[['MV',mv],['ER',()=>spx()-pv()]]},
+     ao:{t:'Pcs7AnOu',n:'MV',x:C3,y:40,i:[['PV',mv]],o:[['PV_Out',mv]]}},
+  l:[['mu.OUT','pc.SP_Ext'],['ai.PV_Out','pc.PV'],['pc.MV','ao.PV']],
+  rl:[[o.refT,'mu.IN1'],[o.ein,'ai.PV_In']],rr:[['ao.PV_Out',o.aus]],tx:o.tx};
+}
+function mon(tag,ti,el,o){
+ const pv=val(o.pv),L=()=>typeof o.lim=='function'?o.lim():o.lim;
+ return {tag,ti,el,
+  b:{ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:40,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     mn:{t:'MonAnL',n:'Mess',x:C2,y:30,i:[['PV',pv],['PV_AH_Lim',()=>L()[0]],['PV_WH_Lim',()=>L()[1]],['PV_WL_Lim',()=>L()[2]],['PV_AL_Lim',()=>L()[3]]],o:[['PV_Out',pv],['PV_AH_Act',()=>pv()>L()[0]],['PV_AL_Act',()=>pv()<L()[3]]]}},
+  l:[['ai.PV_Out','mn.PV']],rl:[[o.ein,'ai.PV_In']],rr:o.raus?[['mn.PV_Out',o.raus]]:[],tx:o.tx};
+}
+function vlv(tag,ti,el,folge,raus,offen,tx){
+ const v=tag.split('_')[1],fo=()=>!lockd(el),op=()=>!!offen(),cl=()=>!offen();
+ return {tag,ti,el,
+  b:{fo:{t:'Pcs7DiIn',n:'FbkOpen',x:C1,y:24,i:[['PV_In',op]],o:[['PV_Out',op]]},
+     fc:{t:'Pcs7DiIn',n:'FbkClose',x:C1,y:128,i:[['PV_In',cl]],o:[['PV_Out',cl]]},
+     il:{t:'Intlk02',n:'Verr',x:C1,y:232,i:[['In1',fo],['In2',()=>true]],o:[['Out',fo]]},
+     vl:{t:'VlvL',n:'Ventil',x:C2,y:40,i:[['OpenAut',op],['CloseAut',cl],['FbkOpen',op],['FbkClose',cl],['Permit',()=>true],['Intlock',fo]],o:[['Ctrl',op],['FbkOpenOut',op],['FbkCloseOut',cl]]},
+     do:{t:'Pcs7DiOu',n:'Ctrl',x:C3,y:24,i:[['PV',op]],o:[['PV_Out',op]]}},
+  l:[['fo.PV_Out','vl.FbkOpen'],['fc.PV_Out','vl.FbkClose'],['il.Out','vl.Intlock'],['vl.Ctrl','do.PV']],
+  rl:[[v+'_ZSO offen','fo.PV_In'],[v+'_ZSC zu','fc.PV_In'],[folge,'il.In1']],
+  rr:[['do.PV_Out',v+'_Y Magnetventil'],['vl.FbkOpenOut',raus]],tx};
+}
+/* Stationen. braucht: Reihenfolge beim Bauen. zu: ohne diese Stationen kein Zulauf. frei: Verriegelung, ? nur wenn gebaut. */
+const ST=[
+ {k:'wasser',a:'A10',n:'Reinstwasser und WFI',kn:'WFI',p:[80,85],braucht:[],e:()=>1,eT:'WFI-Anlage mit Destillation und Ring',mst:()=>[3,8,2,10],os:2,
+  proz:'Aus Trinkwasser wird über Enthärtung und Umkehrosmose Reinstwasser, eine Destillation macht daraus Wasser für Injektionszwecke (WFI). Es kreist heiß in einer Ringleitung durch das ganze Werk.',
+  pcs:'Leitfähigkeit und TOC als GMP-Messstellen, heißer Ring, Ringpumpe, Audit Trail für jede Grenzwertänderung.',
+  ch:[mon('A10_QI101','Leitfähigkeit WFI','wasser',{pv:'wf_lf',lim:[1.3,1.1,0,0],ein:'QT101 Ringrücklauf',tx:'WFI darf nach Arzneibuch höchstens 1,3 µS/cm bei 25 °C haben. Die Messung im Ringrücklauf ist GMP-relevant: Grenzwerte ändert nur, wer dazu berechtigt ist, und der Audit Trail hält fest, wer wann was geändert hat.'}),
+      mon('A10_QI102','TOC','wasser',{pv:'wf_toc',lim:[500,300,0,0],ein:'QT102 TOC-Analysator',tx:'Der gesamte organische Kohlenstoff (TOC) zeigt Verunreinigungen, die die Leitfähigkeit nicht sieht. Grenzwert 500 ppb, die Anlage warnt schon bei 300.'}),
+      pid('A10_TIC103','Temperatur WFI-Ring','wasser',{pv:'wf_T',sp:'wf_sp',mv:'wf_mv',ein:'TT103 Ringrücklauf',aus:'TV103 Dampf Wärmetauscher',g:1,tn:60,ctl:{k:'wf_sp',min:60,max:90,st:1,u:' °C',l:'Sollwert WFI-Ring'},tx:'Der Ring läuft bei rund 80 °C, damit sich keine Keime ansiedeln. PIDConL hält die Temperatur über das Dampfventil am Wärmetauscher. Probieren Sie 60 °C: Unter 65 °C gilt der Ring nicht mehr als selbstsanitisierend.'}),
+      motor('A10_M104','Ringpumpe','wasser','A10_LSL105 Tank min','A10_TIC103\\Ring läuft','wf_I',28,'MotL fährt die Pumpe, die das WFI ständig mit mindestens 1 m/s durch den Ring treibt. Stehendes Wasser würde verkeimen. Intlk02 schützt die Pumpe vor Trockenlauf.')]},
+ {k:'dampf',a:'A15',n:'Reinstdampf',kn:'Reinstdampf',p:[235,85],braucht:['wasser'],zu:['wasser'],zuT:'kein WFI',warum:'Reinstdampf wird aus WFI erzeugt: zuerst Reinstwasser und WFI.',e:()=>1,eT:'Reinstdampferzeuger',mst:()=>[1,4,2,4],os:1,
+  proz:'Der Reinstdampferzeuger verdampft WFI mit Heizdampf aus dem Werksnetz. Mit diesem Dampf werden Bioreaktor, Leitungen und Filter sterilisiert.',
+  pcs:'Druckregelung, Kondensatqualität, Freigabe an die Verbraucher.',
+  ch:[pid('A15_PIC151','Dampfdruck','dampf',{pv:'ds_p',sp:'ds_sp',mv:'ds_mv',ein:'PT151 Dampfraum',aus:'TV151 Heizdampf',g:1.2,tn:30,ctl:{k:'ds_sp',min:2,max:4,st:.1,u:' bar',l:'Sollwert Dampfdruck'},tx:'PIDConL hält den Druck im Erzeuger über das Heizdampfventil. 121 °C beim Sterilisieren entsprechen rund 1 bar Überdruck, der Erzeuger hält mehr, damit am Bioreaktor genug ankommt. Beim Sterilisieren sinkt der Druck kurz.'}),
+      mon('A15_QI152','Leitfähigkeit Kondensat','dampf',{pv:'ds_lf',lim:[1.3,1.1,0,0],ein:'QT152 Probenkühler',tx:'Kondensiert muss Reinstdampf die Qualität von WFI haben. Ein Probenkühler kondensiert ständig etwas Dampf, die Leitfähigkeit wird gemessen.'})]},
+ {k:'cip',a:'A20',n:'CIP-Anlage',kn:'CIP',p:[400,85],braucht:['wasser'],zu:['wasser'],zuT:'kein WFI',warum:'Gespült wird zum Schluss mit WFI: zuerst Reinstwasser und WFI.',e:()=>Math.ceil(G/2),eT:'CIP-Stationen',mst:n=>[2*n,16*n,2*n,8*n],os:1,
+  proz:'Cleaning in Place: Behälter und Leitungen werden gereinigt, ohne sie zu zerlegen. Lauge, Säure und WFI laufen nach einem validierten Programm durch die Anlage.',
+  pcs:'Vorlauftemperatur, Leitfähigkeit im Rücklauf, viele Ventile für die Wege zu den Verbrauchern.',
+  ch:[pid('A20_TIC201','CIP-Vorlauftemperatur','cip',{pv:'ci_T',sp:'ci_sp',mv:'ci_mv',ein:'TT201 Vorlauf',aus:'TV201 Dampf',g:1,tn:40,ctl:{k:'ci_sp',min:50,max:85,st:1,u:' °C',l:'Sollwert CIP-Temperatur'},tx:'Temperatur, Konzentration, Zeit und Strömung bestimmen, ob eine Reinigung wirkt. Validiert sind hier mindestens 70 °C. Probieren Sie 60 °C: Die Reinigung läuft, gilt aber als Abweichung.'}),
+      mon('A20_QI202','Leitfähigkeit Rücklauf','cip',{pv:'ci_lf',lim:[80,65,0,0],ein:'QT202 Rücklauf',tx:'Die Leitfähigkeit im Rücklauf zeigt, was gerade durch den Bioreaktor läuft: Lauge mit rund 50 mS/cm, Säure mit rund 30, dazwischen Wasser. Die Schlussspülung mit WFI endet, wenn der Wert auf WFI-Niveau gefallen ist.'}),
+      motor('A20_M203','CIP-Vorlaufpumpe','cip','A20_LSL204 Laugentank min','A50_SFC500\\CIP läuft','ci_I',20,'MotL fährt die Kreiselpumpe, die die Reinigungslösung mit mindestens 1,5 m/s durch die Leitungen drückt. Nur turbulente Strömung reinigt die Rohrwand. Intlk02 sperrt, wenn der Laugentank leer ist.')]},
+ {k:'medium',a:'A30',n:'Medienansatz',kn:'Medium',p:[80,300],braucht:['wasser'],zu:['wasser'],zuT:'kein WFI',warum:'Das Medium wird mit WFI angesetzt: zuerst Reinstwasser und WFI.',e:()=>Math.max(1,Math.ceil(R*G/12000)),eT:'Ansatzbehälter',mst:n=>[2*n,8*n,n,5*n],os:1,
+  proz:'Im Ansatzbehälter wird Nährmedium aus Pulver und WFI gelöst: Zucker, Aminosäuren, Salze und Vitamine. Der Farbstoff Phenolrot zeigt den pH-Wert und färbt es rosa.',
+  pcs:'Einwaage nach Rezept, Rührwerk, Sterilfiltration mit Integritätstest.',
+  ch:[mon('A30_WI301','Waage Ansatzbehälter','medium',{pv:'md_w',lim:()=>[R*1.1,R*1.03,0,0],ein:'WT301 Wägezellen',tx:'Pulver und WFI werden nach Gewicht angesetzt. Jede Einwaage steht im elektronischen Chargenprotokoll, eine Abweichung vom Rezept bestätigt jemand mit elektronischer Unterschrift.'}),
+      motor('A30_M302','Rührwerk Ansatz','medium','A30_LSL303 Füllstand min','A30_WI301\\Lösen','md_I',14,'MotL fährt das Rührwerk, bis das Pulver gelöst ist. Intlk02 sperrt bei zu wenig Füllstand, sonst schlägt der Rührer Luft ins Medium.'),
+      mon('A30_PDI303','Sterilfilter','medium',{pv:'md_dp',lim:[1.5,1.2,0,0],ein:'PDT303 über Filter',tx:'Das Medium läuft durch einen Filter mit 0,2 µm Porenweite in den Bioreaktor, er hält Bakterien zurück. Steigt der Differenzdruck in bar, setzt sich der Filter zu. Vor und nach dem Einsatz prüft ein Integritätstest, ob er dicht ist.'})]},
+ {k:'vorkultur',a:'A40',n:'Vorkultur',kn:'Vorkultur',p:[235,300],braucht:['medium'],zu:['medium'],zuT:'kein Medium',warum:'Die Vorkultur wächst in Nährmedium: zuerst der Medienansatz.',e:()=>G,eT:'Vorkulturlinien',mst:n=>[2*n,8*n,3*n,6*n],os:1,
+  proz:'Die Zellen kommen tiefgefroren aus der Zellbank. In Schüttelkolben, Beutel-Bioreaktor und Seed-Bioreaktor werden sie Stufe für Stufe vermehrt, bis es genug zum Animpfen sind.',
+  pcs:'Temperatur, Zelldichte, sterile Übergabe an den Produktionsbioreaktor.',
+  ch:[pid('A40_TIC401','Temperatur Vorkultur','vorkultur',{pv:'vk_T',sp:()=>37,mv:'vk_mv',ein:'TT401 Seed-Bioreaktor',aus:'TV401 Mantel',g:2,tn:90,tx:'PIDConL hält die Vorkultur auf 37 °C. Jede Stufe ist etwa fünfmal größer als die vorige, die Zellen teilen sich ungefähr einmal am Tag.'}),
+      mon('A40_QI402','Zelldichte Vorkultur','vorkultur',{pv:'vk_x',lim:[8,7,1,.4],ein:'QT402 Kapazitätssonde',tx:'Eine Kapazitätssonde misst lebende Zellen, denn nur sie wirken im elektrischen Feld wie kleine Kondensatoren. Ab 5 Millionen Zellen je mL ist die Vorkultur bereit zur Übergabe.'})]},
+ {k:'begasung',a:'A45',n:'Begasung',kn:'Begasung',p:[575,85],braucht:[],e:()=>G,eT:'Gasregelstrecken',mst:n=>[0,8*n,5*n,4*n],os:1,
+  proz:'Luft, Sauerstoff, Kohlendioxid und Stickstoff kommen über Massendurchflussregler und Sterilfilter in den Bioreaktor. Die Zellen brauchen Sauerstoff, mit Kohlendioxid wird der pH-Wert gestellt.',
+  pcs:'Massendurchflussregler je Gas, Sterilfilter mit Differenzdruck, Vorgaben von den Reglern des Bioreaktors.',
+  ch:[pid('A45_FIC451','Zuluft','begasung',{pv:'ga_air',sp:()=>V.ga_sp||0,mv:'ga_mv',ein:'FT451 Massendurchfluss',aus:'Massendurchflussregler Luft',g:.8,tn:10,tx:'Je Gas regelt ein thermischer Massendurchflussregler die Menge in L/min. Die Vorgabe für Luft wächst mit der Zahl der Zellen, Sauerstoff und Kohlendioxid kommen von den Reglern A50_QIC503 und A50_QIC502.'}),
+      mon('A45_PDI452','Sterilfilter Zuluft','begasung',{pv:'ga_dp',lim:[80,60,0,0],ein:'PDT452 Filter',tx:'Jedes Gas geht durch einen Sterilfilter, gemessen wird der Differenzdruck in mbar. Steigt er, ist der Filter feucht oder zugesetzt. Probieren Sie „Störung auslösen“: Ohne Begasung ist der Bioreaktor verriegelt und die Kultur erstickt.'})]},
+ {k:'bioreaktor',a:'A50',n:'Produktionsbioreaktor',kn:'Bioreaktor',p:[400,300],braucht:['vorkultur','dampf','cip','begasung'],frei:['begasung'],warum:'Der Bioreaktor wird mit CIP gereinigt, mit Reinstdampf sterilisiert, aus der Vorkultur angeimpft und begast: zuerst diese vier.',e:()=>G,eT:'Produktionsbioreaktoren',mst:n=>[3*n,22*n,5*n,14*n],sfc:n=>n,os:2,
+  proz:'Im Edelstahlbehälter wachsen CHO-Zellen etwa zwei Wochen lang und geben den Antikörper ins Medium ab. Temperatur, pH und Sauerstoff werden eng geregelt, täglich kommt Feed dazu (Fed-Batch).',
+  pcs:'Chargenablauf als Rezept (SIMATIC BATCH nach ISA-88), Regelkreise für Temperatur, pH und Sauerstoff, elektronisches Chargenprotokoll.',
+  ch:[{tag:'A50_SFC500',ti:'Chargenablauf',el:'bioreaktor',sfc:1,tx:'Die Ablaufkette führt Bioreaktor 1 durch eine Charge: reinigen, sterilisieren, Medium füllen, animpfen, kultivieren, ernten. In einer echten Anlage kommt das Rezept aus SIMATIC BATCH nach ISA-88, jeder Schritt ist dort eine Phase, und das Chargenprotokoll entsteht dabei automatisch. Wartet ein Schritt, fehlt die zugehörige Station.'},
+      pid('A50_TIC501','Temperatur Kultur','bioreaktor',{pv:'br_T',sp:'br_sp',mv:'br_mv',ein:'TT501 Kultur',aus:'TV501 Mantel',g:3,tn:200,ctl:{k:'br_sp',min:32,max:39,st:.5,u:' °C',l:'Sollwert Kultur'},tx:'CHO-Zellen wachsen bei 37 °C am schnellsten. Viele Rezepte senken die Temperatur nach einigen Tagen auf 33 bis 35 °C: Die Zellen teilen sich langsamer, bilden aber mehr Antikörper je Zelle. Probieren Sie 34 °C.'}),
+      pid('A50_QIC502','pH-Wert','bioreaktor',{pv:'br_ph',sp:'ph_sp',mv:'br_co2',ein:'QT502 pH-Sonde',aus:'CO₂ und Base',g:1,tn:120,ctl:{k:'ph_sp',min:6.6,max:7.4,st:.1,u:'',l:'Sollwert pH'},tx:'Kohlendioxid in der Begasung senkt den pH-Wert, Base aus der Feed-Station hebt ihn. PIDConL teilt seinen Stellwert auf beide auf (Split-Range). Je weiter weg von 7,0, desto schlechter wachsen die Zellen.'}),
+      pid('A50_QIC503','Gelöster Sauerstoff','bioreaktor',{pv:'br_do',sp:'do_sp',mv:'br_o2',ein:'QT503 optische Sonde',aus:'A45 Sauerstoff',g:1,tn:60,ctl:{k:'do_sp',min:10,max:80,st:5,u:' %',l:'Sollwert pO₂'},tx:'Je mehr Zellen, desto mehr Sauerstoff verbrauchen sie. PIDConL erhöht zuerst die Rührerdrehzahl, dann den Sauerstoff in der Begasung. Unter 20 % Luftsättigung leiden die Zellen: Probieren Sie 10 %.'}),
+      motor('A50_M504','Rührwerk','bioreaktor','A50_LSL505 Füllstand min','A50_QIC503\\Drehzahl','br_I',16,'MotL fährt den Rührer, der Zellen, Nährstoffe und Gasblasen verteilt. Zu schnell schädigt die Scherkraft die Zellen, zu langsam fehlt Sauerstoff. Intlk02 sperrt, solange der Füllstand zu niedrig ist.')]},
+ {k:'feed',a:'A55',n:'Feed und Korrekturmittel',kn:'Feed',p:[235,540],braucht:['medium'],zu:['medium'],zuT:'kein Medium',warum:'Die Feedlösung wird wie das Medium angesetzt: zuerst der Medienansatz.',e:()=>G,eT:'Feed-Stationen',mst:n=>[2*n,6*n,n,4*n],os:1,
+  proz:'Konzentrierte Nährlösung, Glucose und Base stehen auf Waagen neben dem Bioreaktor. Pumpen geben sie nach Rezept zu, so wachsen die Zellen dichter und länger als im reinen Batch.',
+  pcs:'Feed im Verhältnis zum Volumen, Waagen für Feed und Base, Dosierpumpen.',
+  ch:[ratio('A55_FFC551','Feed-Zugabe','feed',{ref:'br_V',f:()=>S.fd_f/100,pv:'fd_q',mv:'fd_mv',refT:'A50_LI506 Volumen',ein:'FT551 Feed',aus:'A55_M552 Feedpumpe',g:.6,tn:30,ctl:{k:'fd_f',min:0,max:6,st:.5,u:' %',l:'Feed je Tag vom Volumen'},tx:'MUL_R rechnet den Sollwert in L/Tag aus dem Volumen im Bioreaktor und dem Faktor aus dem Rezept, PIDConL regelt die Feedpumpe darauf. Probieren Sie 0 %: Ohne Feed gehen den Zellen nach einigen Tagen die Nährstoffe aus, die Ausbeute sinkt deutlich.'}),
+      mon('A55_WI552','Waage Feedbehälter','feed',{pv:'fd_w',lim:()=>[R*.5,R*.47,R*.05,R*.02],ein:'WT552 Feedbehälter',tx:'Der Feedbehälter steht auf Wägezellen. Die Gewichtsabnahme zeigt, wie viel wirklich zudosiert wurde, das geht ins Chargenprotokoll.'})]},
+ {k:'ernte',a:'A60',n:'Ernte und Klärung',kn:'Ernte',p:[575,300],braucht:['bioreaktor'],frei:['?inaktivierung'],warum:'Geerntet wird der Produktionsbioreaktor: zuerst der Bioreaktor.',e:()=>1,eT:'Separator mit Tiefenfiltern',mst:()=>[2,10,1,6],os:1,
+  proz:'Ein Tellerseparator trennt Zellen und Zellreste ab, Tiefenfilter klären den Rest. Der Antikörper ist in der klaren Flüssigkeit, die Zellmasse geht in die Inaktivierung.',
+  pcs:'Separator mit Schwingungsüberwachung, Trübungsmessung, Filter-Differenzdruck.',
+  ch:[motor('A60_M601','Tellerseparator','ernte','A60_VSH602 Schwingung hoch','A70_FIC701\\Zulauf','er_I',90,'Der Separator dreht mit einigen tausend g und schleudert Zellen und Zellreste nach außen. MotL überwacht den Antrieb, Intlk02 stoppt bei zu hoher Schwingung. Ist die Inaktivierung gebaut, aber gestört, ist der Separator verriegelt: Die Zellmasse könnte nirgendwohin.'),
+      mon('A60_QI602','Trübung nach Klärung','ernte',{pv:'er_ntu',lim:[50,30,0,0],ein:'QT602 Trübungssonde',tx:'Nach Separator und Tiefenfilter soll die Lösung klar sein. Die Trübung wird in NTU gemessen, steigt sie, ist der Filter erschöpft.'})]},
+ {k:'puffer',a:'A35',n:'Pufferansatz',kn:'Puffer',p:[770,85],braucht:['wasser'],zu:['wasser'],zuT:'kein WFI',warum:'Puffer werden mit WFI angesetzt: zuerst Reinstwasser und WFI.',e:()=>Math.max(2,Math.ceil(R/2500)),eT:'Pufferbehälter',mst:n=>[n,4*n,0,3*n],os:1,
+  proz:'Chromatographie und Filtration brauchen ein Vielfaches des Kulturvolumens an Puffern: Salzlösungen mit genau eingestelltem pH-Wert und genauer Leitfähigkeit.',
+  pcs:'Füllstände, Leitfähigkeit und pH je Puffer, Freigabe erst nach Prüfung.',
+  ch:[mon('A35_LI351','Füllstand Puffertank','puffer',{pv:'pu_lvl',lim:[95,90,15,5],ein:'LT351 Radar',tx:'Chromatographie und Diafiltration verbrauchen große Mengen Puffer. Sinkt der Füllstand, setzt die Anlage neuen Puffer an.'}),
+      mon('A35_QI352','Leitfähigkeit Puffer','puffer',{pv:'pu_lf',lim:[16,15,13,12],ein:'QT352 Leitfähigkeit',tx:'Jeder Puffer hat eine Soll-Leitfähigkeit in mS/cm und einen Soll-pH-Wert. Erst wenn beide im Bereich sind, wird er freigegeben.'}),
+      motor('A35_M353','Rührwerk Puffer','puffer','A35_LSL354 Füllstand min','A35_QI352\\Mischen','pu_I',10,'MotL fährt das Rührwerk beim Ansetzen, bis sich die Salze gelöst haben und die Leitfähigkeit stabil ist.')]},
+ {k:'chromatographie',a:'A70',n:'Chromatographie',kn:'Chromatographie',p:[770,300],braucht:['ernte','puffer'],zu:['puffer'],zuT:'kein Puffer',warum:'Auf die Säule kommt die geklärte Ernte, gespült wird mit Puffer: zuerst Ernte und Pufferansatz.',e:()=>1,eT:'Chromatographie-Anlage',mst:()=>[2,18,2,8],os:2,
+  proz:'Die Lösung läuft über eine Säule mit Protein-A-Harz, an dem nur der Antikörper hängen bleibt. Ein saurer Puffer löst ihn wieder ab, weitere Säulen entfernen letzte Verunreinigungen.',
+  pcs:'Durchflussregelung, UV-Messung bei 280 nm, Fraktionsventil, jeder Lauf als Rezeptphase.',
+  ch:[pid('A70_FIC701','Durchfluss Säule','chromatographie',{pv:'ch_q',sp:'ch_sp',mv:'ch_mv',ein:'FT701',aus:'A70_M702 Pumpe',g:.8,tn:10,ctl:{k:'ch_sp',min:100,max:400,st:25,u:' cm/h',l:'Lineare Geschwindigkeit'},tx:'Die Pumpe treibt Lösung und Puffer mit konstanter Geschwindigkeit durch die Säule. Schneller ist der Lauf früher fertig, aber über 300 cm/h bindet nicht mehr aller Antikörper, die Ausbeute sinkt.'}),
+      mon('A70_QI702','UV 280 nm','chromatographie',{pv:'ch_uv',lim:[3200,3000,0,0],ein:'QT702 UV-Detektor',tx:'Proteine absorbieren UV-Licht bei 280 nm, gemessen wird in mAU. Während der Elution steigt das Signal zu einem Peak: Das ist der Antikörper.'}),
+      vlv('A70_XV703','Fraktionsventil','chromatographie','A70_QI702\\Peak','A80_PIC801\\Zulauf',()=>ds.ph==1&&on('chromatographie')&&(V.ch_uv||0)>500,'VlvL öffnet das Ventil zum Produktbehälter, sobald das UV-Signal die Schwelle überschreitet, und schließt am Ende des Peaks. Was vorher und nachher kommt, geht in den Abfall.')]},
+ {k:'ufdf',a:'A80',n:'Virusfiltration und UF/DF',kn:'UF/DF',p:[1000,300],braucht:['chromatographie'],zu:['puffer'],zuT:'kein Puffer',warum:'Konzentriert wird, was aus der Chromatographie kommt: zuerst die Chromatographie.',e:()=>1,eT:'UF/DF-Anlage',mst:()=>[2,12,2,7],os:1,
+  proz:'Ein Virusfilter hält mögliche Viren zurück. In der Ultrafiltration bleibt der Antikörper vor der Membran, Wasser und Salze gehen hindurch: Die Lösung wird konzentriert und in den Formulierungspuffer getauscht (Diafiltration).',
+  pcs:'Transmembrandruck, Konzentration inline, Differenzdruck am Virusfilter.',
+  ch:[pid('A80_PIC801','Transmembrandruck','ufdf',{pv:'uf_tmp',sp:'uf_sp',mv:'uf_mv',ein:'PT801 und PT802',aus:'PV803 Retentat',g:1,tn:15,ctl:{k:'uf_sp',min:.5,max:2,st:.1,u:' bar',l:'Sollwert TMP'},tx:'PIDConL hält den Transmembrandruck über das Ventil im Retentat. Zu wenig Druck, und es geht kaum etwas durch die Membran; zu viel presst eine Deckschicht darauf. Zwischen 1 und 1,5 bar ist die UF/DF hier am schnellsten.'}),
+      mon('A80_QI802','Konzentration','ufdf',{pv:'uf_c',lim:[120,110,0,0],ein:'QT802 UV inline',tx:'Die Konzentration in g/L steigt während der Ultrafiltration, danach wird gegen den Formulierungspuffer getauscht. Ziel sind hier 100 g/L.'}),
+      mon('A80_PDI803','Virusfilter','ufdf',{pv:'uf_vf',lim:[3,2.5,0,0],ein:'PDT803 Virusfilter',tx:'Der Virusfilter hat Poren von etwa 20 Nanometern: Viren bleiben zurück, Antikörper passieren. Sein Differenzdruck in bar wird überwacht, nach dem Einsatz folgt ein Integritätstest.'})]},
+ {k:'abfuellung',a:'A90',n:'Sterilfiltration und Abfüllung',kn:'Abfüllung',p:[1000,540],braucht:['ufdf'],warum:'Abgefüllt wird der fertige Wirkstoff aus der UF/DF: zuerst Virusfiltration und UF/DF.',e:()=>1,eT:'Abfüllstation mit Tiefkühlung',mst:()=>[1,4,1,5],os:1,
+  proz:'Der Wirkstoff geht durch einen letzten Sterilfilter in Beutel, wird gewogen, etikettiert und bei −70 °C eingefroren. Erst nach der Freigabe durch die Qualitätskontrolle verlässt er das Werk.',
+  pcs:'Abfüllwaage, Temperaturschreiber der Tiefkühlung, Etiketten mit Chargennummer.',
+  ch:[mon('A90_WI901','Abfüllwaage','abfuellung',{pv:'ab_w',lim:()=>[kgN()*12,kgN()*11,0,0],ein:'WT901 Waage',tx:'Die Waage zeigt die abgefüllte Lösung in kg. Bei 100 g/L ist das zehnmal so viel wie Antikörper darin.'}),
+      mon('A90_TI902','Tiefkühlung','abfuellung',{pv:'ab_T',lim:[-60,-65,-85,-90],ein:'TT902 Tiefkühlung',tx:'Die Beutel lagern bei −70 °C, bis die Qualitätskontrolle die Charge freigibt. Der Temperaturschreiber ist GMP-relevant. Probieren Sie „Störung auslösen“: Die Kühlung wird warm, das ist eine Abweichung.'})]},
+ {k:'inaktivierung',a:'A95',n:'Abwasser-Inaktivierung',kn:'Inaktivierung',p:[575,540],braucht:['bioreaktor'],warum:'Inaktiviert werden Zellen und Abwasser aus dem Bioreaktor: zuerst der Bioreaktor.',e:()=>1,eT:'Inaktivierungstank',mst:()=>[1,6,1,4],os:1,
+  proz:'Zellen und Abwasser aus einer gentechnischen Anlage dürfen nicht unbehandelt in den Kanal. Ein Tank sammelt sie, heizt auf 121 °C und hält die Temperatur, erst dann geht das Abwasser zur Kläranlage.',
+  pcs:'Temperaturregelung mit Haltezeit, Füllstand, Freigabe zum Ablassen.',
+  ch:[pid('A95_TIC951','Inaktivierung','inaktivierung',{pv:'ki_T',sp:()=>ki.ph==1?121:25,mv:'ki_mv',ein:'TT951 Tank',aus:'TV951 Dampf',g:2,tn:60,tx:'Ist der Tank gut halb voll, heizt PIDConL mit Dampf auf 121 °C und hält die Temperatur. Danach kühlt der Inhalt ab und darf zur Kläranlage. Die Haltezeit ist wie beim Sterilisieren nachgewiesen.'}),
+      mon('A95_LI952','Füllstand Inaktivierungstank','inaktivierung',{pv:'ki_lvl',lim:[95,85,0,0],ein:'LT952 Radar',tx:'Abwasser aus der Reinigung und die Zellmasse aus der Ernte sammeln sich hier, bei jeder Ernte ein großer Schub.'})]}
+];
+const byK=Object.fromEntries(ST.map(s=>[s.k,s]));
+const ORDER=['wasser','dampf','cip','medium','vorkultur','begasung','feed','bioreaktor','inaktivierung','ernte','puffer','chromatographie','ufdf','abfuellung'];
+const PAL=['bioreaktor','wasser','chromatographie','begasung','abfuellung','medium','ernte','dampf','ufdf','vorkultur','inaktivierung','cip','feed','puffer'];
+
+const ICON={
+ wasser:'<rect x="-52" y="-44" width="24" height="84" rx="8"/><path class="ln" d="M-46 -26H-34M-46 -14H-34M-46 -2H-34"/><rect x="-10" y="-22" width="44" height="62" rx="12"/><path class="wat" d="M-28 -36H-18V-12H-10M-4 14H28M34 0H48V46H-58"/>',
+ dampf:'<rect x="-24" y="-28" width="48" height="70" rx="10"/><path class="wat" d="M-58 30H-24"/><path class="hot" d="M-14 22H14M-14 32H14"/><path class="ln" d="M0 -28V-36M-9 -38Q-17 -44 -9 -50M9 -38Q17 -44 9 -50M24 -10H58"/>',
+ cip:'<rect x="-54" y="-36" width="26" height="60" rx="5"/><rect x="-20" y="-36" width="26" height="60" rx="5"/><rect x="14" y="-36" width="26" height="60" rx="5"/><path class="wat" d="M-50 -4H-32M-16 2H2M18 8H36"/><path class="ln" d="M-41 24V36H27V24M-7 24V36M27 36H43"/><circle cx="50" cy="36" r="7"/>',
+ medium:'<path d="M-44 -46H-16L-24 -32H-36Z"/><rect x="-50" y="-26" width="56" height="62" rx="12"/><rect class="md" x="-46" y="2" width="48" height="30" rx="8"/><path class="ln" d="M-22 -26V20M-32 20H-12"/><rect x="24" y="-14" width="14" height="36" rx="4"/><path class="ln" d="M6 6H24M38 4H58M31 -14V-22"/>',
+ vorkultur:'<path d="M-52 40L-38 6V-18H-28V6L-14 40Z"/><path class="md" d="M-48 36L-41 20H-25L-18 36Z"/><rect x="0" y="-30" width="40" height="66" rx="12"/><rect class="zk" x="4" y="4" width="32" height="28" rx="7"/><path class="ln" d="M20 -30V-40H30M20 -12V22M12 22H28"/>',
+ begasung:'<rect x="-52" y="-34" width="18" height="74" rx="8"/><rect x="-28" y="-34" width="18" height="74" rx="8"/><rect x="-4" y="-34" width="18" height="74" rx="8"/><path class="gs" d="M-43 -34V-44H5V-34M-19 -44V-34M5 -44H31V-14M31 8V20H58"/><rect x="24" y="-14" width="14" height="22" rx="3"/>',
+ bioreaktor:'<rect x="-50" y="-44" width="100" height="88" rx="20"/><rect class="zk" x="-44" y="-8" width="88" height="46" rx="14"/><path class="ln" d="M0 -40V24M-16 24H16M-16 6H16M-32 36H32"/><path class="hot" d="M-55 -18V22M55 -18V22"/><rect x="-10" y="-52" width="20" height="10" rx="2"/>',
+ feed:'<rect x="-50" y="-30" width="34" height="54" rx="8"/><rect class="md" x="-46" y="-4" width="26" height="24" rx="5"/><rect x="-6" y="-20" width="26" height="44" rx="6"/><path class="ln" d="M-56 30H26M-33 24V30M7 24V30M-16 -2H-6M20 0H32M52 0H58"/><circle cx="42" cy="0" r="10"/>',
+ ernte:'<path d="M-50 -26H-6L-14 14H-42Z"/><path class="ln" d="M-44 -16H-12M-42 -6H-14M-40 4H-16M-28 14V30M-40 30H-16"/><rect x="10" y="-30" width="34" height="60" rx="4"/><path class="ln" d="M16 -20H38M16 -10H38M16 0H38M16 10H38M16 20H38"/><path class="pr" d="M-6 -20H10M44 0H58"/>',
+ puffer:'<rect x="-52" y="-30" width="30" height="62" rx="10"/><rect x="-14" y="-30" width="30" height="62" rx="10"/><rect x="24" y="-30" width="30" height="62" rx="10"/><path class="wat" d="M-48 0H-26M-10 6H12M28 -4H50"/><path class="ln" d="M-56 40H56"/>',
+ chromatographie:'<rect x="-46" y="-46" width="30" height="92" rx="4"/><path class="ln" d="M-46 -32H-16M-46 32H-16M-31 46V50M-16 0H2"/><path class="pr" d="M-40 -20H-22M-40 -8H-22M-40 4H-22M-40 16H-22"/><rect x="2" y="-30" width="54" height="44" rx="3"/><path class="pr" d="M8 6H18Q26 6 29 -22Q32 6 40 6H50"/>',
+ ufdf:'<rect x="-52" y="-30" width="36" height="64" rx="10"/><rect x="8" y="-34" width="42" height="68" rx="3"/><path class="ln" d="M14 -24H44M14 -14H44M14 -4H44M14 6H44M14 16H44M14 26H44"/><path class="pr" d="M-16 -12H8M8 24H-16M-48 10H-20"/>',
+ abfuellung:'<rect x="-52" y="-40" width="54" height="84" rx="4"/><path class="ki" d="M-25 -20V20M-42 -10L-8 10M-42 10L-8 -10"/><path d="M14 -24H44V18Q44 30 29 30Q14 30 14 18Z"/><path class="pr" d="M29 -24V-40M20 -6H38"/>',
+ inaktivierung:'<rect x="-34" y="-36" width="68" height="76" rx="16"/><path class="hot" d="M-24 14Q-16 6 -8 14T8 14T24 14"/><path class="ln" d="M-58 -20H-34M34 26H58M0 -36V-46M-26 -6H26"/>'
+};
+const MED={wfi:'#6fb7e8',ds:'#d6dde1',cip:'#b48ad8',med:'#e58fa8',zk:'#e0a060',pr:'#5fd0c0',gas:'#9cc98a',ab:'#9a7a5a',pu:'#8fb0e8'};
+const DUENN=['ds','gas'];
+const PIPES=[['wasser','dampf','wfi','M138 85H177'],['wasser','cip','wfi','M80 35V27H400V35'],['wasser','puffer','wfi','M80 35V27H770V35'],['wasser','medium','wfi','M30 125V250'],
+ ['dampf','bioreaktor','ds','M290 120V200H400V256'],['cip','bioreaktor','cip','M356 125V256'],['begasung','bioreaktor','gas','M520 120V200H430V256'],['medium','bioreaktor','med','M80 250V230H378V256'],
+ ['medium','vorkultur','med','M138 300H177'],['vorkultur','bioreaktor','zk','M293 300H350'],['medium','feed','med','M40 345V540H177'],['feed','bioreaktor','med','M293 540H320V322H350'],
+ ['bioreaktor','ernte','zk','M450 300H517'],['bioreaktor','inaktivierung','ab','M450 330H490V540H517'],['ernte','inaktivierung','ab','M620 345V490'],
+ ['ernte','chromatographie','pr','M633 300H712'],['puffer','chromatographie','pu','M722 125V254'],['puffer','ufdf','pu','M828 85H1000V250'],['chromatographie','ufdf','pr','M828 300H942'],['ufdf','abfuellung','pr','M1050 345V490']];
+
+function zustand(){
+ for(const s of ST){run[s.k]=built.includes(s.k)&&!fault[s.k];delete grund[s.k];delete wer[s.k]}
+ let ch=true;
+ while(ch){ch=false;
+  for(const s of ST){if(!run[s.k])continue;
+   const fr=(s.frei||[]).filter(b=>b[0]!='?'||built.includes(b.slice(1))).map(b=>b.replace('?','')).filter(b=>!run[b]);
+   const zu=(s.zu||[]).filter(b=>!run[b]);
+   if(fr.length||zu.length){run[s.k]=false;grund[s.k]=fr.length?'lock':'zul';wer[s.k]=(fr.length?fr:zu).map(b=>byK[b].n);ch=true}}}
+}
+function weiter(){
+ const s=fe.s;
+ if(s==3)vol=R*.7;
+ if(s==4){X=.5;Xd=.01;tit=0;day=0}
+ if(s==5)ernteKg=tit*vol/1000;
+ if(s==6){ds={ph:1,t:0,kg:ernteKg};ki.lvl=Math.min(100,ki.lvl+30);X=0;Xd=0;tit=0;vol=0}
+ fe={s:(s+1)%8,t:0};
+}
+function tick(dt){
+ zustand();
+ const f=(k,t,tau=2)=>{const v=V[k]??0;V[k]=v+(t-v)*Math.min(1,dt/tau)};
+ const n=(k,a)=>(N[k]=(N[k]||0)*.92+(Math.random()-.5)*a*.35);
+ const mn=x=>Math.min(100,Math.max(0,x));
+ const B=k=>built.includes(k),br=on('bioreaktor');
+ /* Reinstwasser und WFI: unter 65 °C ist der Ring nicht mehr selbstsanitisierend, Leitfaehigkeit und TOC steigen */
+ const wf=on('wasser');
+ f('wf_T',wf?S.wf_sp+n('wT',.2):20,wf?5:90);
+ f('wf_mv',wf?mn(25+(S.wf_sp-60)*1.6+n('wm',.6)):0,2);
+ if(!wf)wfw=false;else if(V.wf_T>=Math.min(75,S.wf_sp-1))wfw=true;
+ const kalt=wf&&wfw&&V.wf_T<65?65-V.wf_T:0;
+ f('wf_lf',wf?.55+kalt*.06+n('wl',.01):B('wasser')?1.9:.6,wf?12:40);
+ f('wf_toc',wf?70+kalt*30+n('wt',2):B('wasser')?420:0,wf?12:40);
+ f('wf_I',wf?18+n('wI',.3):0,1);
+ /* Reinstdampf */
+ const dp=on('dampf'),sip=fe.s==2&&br&&dp;
+ f('ds_p',dp?S.ds_sp-(sip?.3:0)+n('dp',.02):0,4);
+ f('ds_mv',dp?mn(35+(S.ds_sp-2)*15+(sip?30:0)+n('dm',.5)):0,2);
+ f('ds_lf',dp?.7+n('dl',.01):0,10);
+ /* CIP: Lauge, Zwischenspuelung, Saeure, Schlussspuelung mit WFI */
+ const ca=fe.s==1&&br&&on('cip')&&fe.t>0,cf=fe.t/FD[1];
+ f('ci_T',on('cip')?(ca?S.ci_sp:45)+n('cT',.2):20,5);
+ f('ci_mv',ca?mn(40+(S.ci_sp-50)*1.5+n('cm',.5)):0,2);
+ f('ci_lf',ca?(cf<.35?50+n('cl',.3):cf<.5?3:cf<.7?30+n('cl',.3):.002):0,1);
+ f('ci_I',ca?14+n('cI',.3):0,1);
+ /* Medienansatz: setzt bis zum Fuellen an, im Schritt Medium fuellen laeuft er in den Bioreaktor */
+ const mo=on('medium'),mz=fe.s<3||fe.s==3&&fe.t==0;
+ if(mo){if(mz)mdw=Math.min(R,mdw+R*dt/12);else if(fe.s==3&&br)mdw=Math.max(0,mdw-R*dt/FD[3])}
+ f('md_w',B('medium')?mdw+n('mw',R*.002):0,.8);
+ f('md_I',mo&&mz&&mdw<R?9+n('mI',.3):0,1);
+ f('md_dp',mo&&fe.s==3&&fe.t>0&&br?.35+(1-mdw/R)*.3+n('md',.01):0,1.5);
+ /* Vorkultur: waechst um rund 45 % am Tag, beim Animpfen wird sie uebergeben */
+ const vo=on('vorkultur');
+ if(vo){if(fe.s==4&&fe.t>0&&br)vkx=Math.max(.6,vkx-6*dt/FD[4]);else vkx=Math.min(6,vkx*(1+.45*dt/8))}
+ f('vk_x',B('vorkultur')?vkx+n('vx',.02):0,1);
+ f('vk_T',vo?37+n('vT',.05):B('vorkultur')?24:20,vo?10:60);
+ f('vk_mv',vo?mn(30+n('vm',1)):0,2);
+ /* Bioreaktor: Ablaufkette */
+ warte='';
+ if(B('bioreaktor')&&br&&fe.s!=5){
+  const fehlt=[['cip','dampf'],['cip'],['dampf'],['medium'],['vorkultur'],[],['ernte'],[]][fe.s].filter(k=>!on(k));
+  if(fehlt.length)warte=fehlt.map(k=>byK[k].n).join(' und ')+(fehlt.some(k=>!B(k))?' noch nicht gebaut':fehlt.length>1?' stehen':' steht');
+  else if(fe.s==3&&fe.t==0&&mdw<R*.95)warte='das Medium ist noch nicht fertig angesetzt';
+  else if(fe.s==4&&fe.t==0&&vkx<5)warte='die Vorkultur hat noch zu wenig Zellen';
+  else if(fe.s==6&&fe.t==0&&ds.ph)warte='die Aufreinigung ist noch mit der vorigen Charge beschäftigt';
+  else{fe.t+=dt;if(fe.t>=FD[fe.s])weiter()}
+ }
+ /* Kultur: ein Tag je 8 s. Wachstum nach Temperatur, pH und Sauerstoff, Grenze durch Naehrstoffe (Feed), Absterben mit dem Alter */
+ if(fe.s==5&&B('bioreaktor')){
+  const dd=dt/8;day+=dd;fe.t+=dt;
+  const T=V.br_T,ph=V.br_ph,dO=V.br_do;
+  const fT=Math.max(0,1-Math.abs(T-37)*.12),fq=1+Math.max(0,Math.min(4,37-T))*.09;
+  const fp=Math.max(.1,1-Math.abs(ph-7)*1.4),fo=dO<5?.05:dO<20?.3+dO*.035:1;
+  const fed=br&&on('feed')&&S.fd_f>0&&fdw>1,Xm=fed?Math.min(26,13+S.fd_f*2.3):8;
+  const mu=.62*fT*fp*fo*Math.max(0,1-X/Xm);
+  const kd=.02+(day>7?.045*(day-7)/7:0)+(!fed&&day>5?.12:0)+(fo<.6?.35:0)+(T>39.5?.5:0)+(br?0:.4);
+  X=Math.max(0,X+X*(mu-kd)*dd);Xd=Math.max(0,Xd+X*kd*dd-Xd*.04*dd);
+  tit+=.026*fq*fp*X*dd;
+  if(fed)vol=Math.min(R,vol+vol*S.fd_f/100*dd);
+  if(br&&(day>=14||viab()<70))weiter();
+ }
+ const kult=fe.s>=3&&fe.s<=6;
+ let Tz=22,tau=60;
+ if(fe.s==2&&sip){Tz=fe.t<FD[2]*.7?122:40;tau=1.2}
+ else if(kult&&br){Tz=S.br_sp;tau=fe.s==3?3:5}
+ else if(kult)Tz=24;
+ f('br_T',B('bioreaktor')?Tz+n('bT',.03):20,tau);
+ f('br_mv',kult&&br?mn(45+(S.br_sp-V.br_T)*25+n('bm',.5)):0,2);
+ f('br_ph',kult&&br?S.ph_sp+n('ph',.006):kult&&X>0?6.75:7.3,kult&&br?6:40);
+ f('br_co2',kult&&br?mn(25+X*1.6+(7-S.ph_sp)*60+n('bc',.5)):0,3);
+ f('br_do',kult&&br?S.do_sp+n('do',.3):kult&&X>.1?0:100,kult&&br?5:4);
+ f('br_o2',kult&&br?mn(X*2.2*S.do_sp/40+n('bo',.2)):0,3);
+ f('br_I',br&&(kult||fe.s==1)?5+X*.12+R/4000+n('bI',.2):0,1);
+ V.br_V=vol;
+ /* Begasung */
+ const gb=on('begasung')&&kult&&br;
+ f('ga_sp',gb?R*.006*(1+X*.06):0,2);
+ f('ga_air',gb?V.ga_sp+n('ga',.3):0,2);
+ f('ga_mv',gb?mn(20+X*2.5):0,2);
+ f('ga_dp',on('begasung')?22+n('gd',.4):0,3);
+ /* Feed */
+ const fo2=on('feed'),fa=fe.s==5&&fo2&&br&&S.fd_f>0&&fdw>1;
+ if(fo2){if(fa)fdw=Math.max(0,fdw-vol*S.fd_f/100*dt/8);else if(fe.s!=5)fdw=Math.min(R*.45,fdw+R*.45*dt/20)}
+ f('fd_q',fa?vol*S.fd_f/100+n('fq',.2):0,2);
+ f('fd_mv',fa?mn(V.fd_q/R*400+n('fm',.3)):0,2);
+ f('fd_w',B('feed')?fdw:0,.8);
+ /* Ernte */
+ const ea=fe.s==6&&br&&fe.t>0;
+ if(ea)vol=Math.max(0,vol-R*dt/FD[6]);
+ f('er_I',ea?62+n('eI',.8):0,1.5);
+ f('er_ntu',ea?9+n('en',.4):0,2);
+ /* Puffer */
+ const po=on('puffer'),verbr=(ds.ph==1&&on('chromatographie'))||(ds.ph==2&&on('ufdf'));
+ if(po)pul=verbr?Math.max(12,pul-dt*2.2):Math.min(85,pul+dt*1.5);
+ f('pu_lvl',B('puffer')?pul:0,.8);
+ f('pu_lf',po?14+n('pl',.05):0,3);
+ f('pu_I',po&&!verbr&&pul<85?7+n('pI',.2):0,1);
+ /* Aufreinigung: Chromatographie, UF/DF, Abfuellung nacheinander, jede nur wenn ihre Station laeuft */
+ const du=[0,12*250/S.ch_sp,10*(S.uf_sp>1.5?1+(S.uf_sp-1.5)*1.2:S.uf_sp<1?1+(1-S.uf_sp)*1.6:1),8];
+ if(ds.ph){const k=['','chromatographie','ufdf','abfuellung'][ds.ph];
+  if(on(k)&&(ds.ph==3||on('puffer'))){ds.t+=dt;if(ds.t>=du[ds.ph]){ds.ph++;ds.t=0;
+   if(ds.ph>3){letzte=ds.kg*aus();nCh++;kgS+=letzte;ds={ph:0,t:0,kg:0}}}}}
+ const c1=ds.ph==1&&on('chromatographie')&&on('puffer'),x1=ds.t/du[1];
+ f('ch_q',c1?S.ch_sp+n('cq',2):0,1);
+ f('ch_mv',c1?mn(S.ch_sp/5+n('cv',.5)):0,1);
+ f('ch_uv',c1?60+2800*Math.exp(-(((x1-.62)/.1)**2))+n('cu',8):0,.4);
+ const u2=ds.ph==2&&on('ufdf')&&on('puffer'),x2=ds.t/du[2];
+ f('uf_tmp',u2?S.uf_sp+n('ut',.01):0,1);
+ f('uf_mv',u2?mn(30+S.uf_sp*20+n('um',.5)):0,1);
+ f('uf_c',u2?8+Math.min(1,x2/.6)*92:ds.ph==3?100:0,u2?1:3);
+ f('uf_vf',u2?.4+x2*.6+n('uv',.01):0,2);
+ const a3=ds.ph==3&&on('abfuellung');
+ f('ab_w',a3?ds.kg*aus()*10*ds.t/du[3]:0,a3?.5:1);
+ f('ab_T',on('abfuellung')?-70+n('aT',.1):B('abfuellung')?-15:20,on('abfuellung')?15:30);
+ /* Inaktivierung: sammeln, ab gut halb voll auf 121 °C, halten, abkuehlen, ablassen */
+ const io=on('inaktivierung');
+ if(ca)ki.lvl=Math.min(100,ki.lvl+dt*1.2);
+ if(io){
+  if(ki.ph==0&&ki.lvl>55){ki.ph=1;ki.t=0}
+  else if(ki.ph==1&&V.ki_T>=120.5){ki.t+=dt;if(ki.t>=6){ki.ph=2;ki.t=0}}
+  else if(ki.ph==2&&V.ki_T<60){ki.lvl=Math.max(10,ki.lvl-dt*8);if(ki.lvl<=10)ki.ph=0}}
+ f('ki_lvl',B('inaktivierung')?ki.lvl:0,.8);
+ f('ki_T',io&&ki.ph==1?121.5:B('inaktivierung')?(ki.ph==2?35:25):20,io&&ki.ph==1?3:4);
+ f('ki_mv',io&&ki.ph==1?mn(55+(121-V.ki_T)*2+n('km',.5)):0,1);
+}
+
+const fs=$('#fs');
+function drawFS(nk){
+ let p='',g='';
+ for(const [a,b,m,d] of PIPES){if(!built.includes(a)||!built.includes(b))continue;
+  const w=DUENN.includes(m)?6:8;
+  p+=`<path class="pb" d="${d}" style="stroke-width:${w}"/><path class="pf" id="p-${a}-${b}" d="${d}" style="stroke:${MED[m]};stroke-width:${w/2.3}"/>`}
+ for(const s of ST){const [x,y]=s.p;
+  if(!built.includes(s.k)){g+=`<g transform="translate(${x} ${y})"><rect class="ghost" x="-58" y="-50" width="116" height="100" rx="8"/><text class="gn" text-anchor="middle" y="6">?</text></g>`;continue}
+  g+=`<g class="st${s.k==nk?' neu':''}" id="g-${s.k}" data-k="${s.k}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${s.n}: CFC-Pläne öffnen">
+   <g class="ic">${ICON[s.k]}</g><circle class="lamp" cx="58" cy="-44" r="5"/>
+   <g class="lk" transform="translate(58 -26)"><rect x="-6" y="0" width="12" height="9" rx="1.5"/><path d="M-3.5 0V-3a3.5 3.5 0 0 1 7 0V0"/></g>
+   <text class="lbl" text-anchor="middle" y="70">${s.kn}</text><text class="val v1" text-anchor="middle" y="90"></text><text class="val v2" text-anchor="middle" y="108"></text></g>`}
+ const leer=built.length?'':'<text class="lbl fst" x="600" y="190" text-anchor="middle">Noch keine Station gebaut. Wählen Sie unten die erste.</text>';
+ fs.innerHTML=p+g+leer;
+}
+fs.addEventListener('click',e=>{const t=e.target.closest('.st');if(t)oeffne(t.dataset.k)});
+fs.addEventListener('keydown',e=>{const t=e.target.closest('.st');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();oeffne(t.dataset.k)}});
+
+function zeilen(k){
+ switch(k){
+  case 'wasser':return[`${de(V.wf_lf,2)} µS/cm`,`Ring ${de(V.wf_T)} °C`];
+  case 'dampf':return[`${de(V.ds_p,1)} bar`,fe.s==2&&on('bioreaktor')?'sterilisiert':'bereit'];
+  case 'cip':{const ca=fe.s==1&&on('bioreaktor')&&fe.t>0,cf=fe.t/FD[1];return[ca?(cf<.35?'Lauge':cf<.5?'Spülen':cf<.7?'Säure':'WFI-Spülung'):'bereit',`${de(V.ci_T)} °C`]}
+  case 'medium':return[`${de(V.md_w)} kg`,fe.s==3&&fe.t>0?'füllt ab':mdw>=R*.95?'angesetzt':'setzt an'];
+  case 'vorkultur':return[`${de(V.vk_x,1)} Mio./mL`,fe.s==4&&fe.t>0?'übergeben':vkx>=5?'bereit':'wächst'];
+  case 'begasung':return[`Luft ${de(V.ga_air)} L/min`,`O₂ ${de(V.br_o2)} %`];
+  case 'bioreaktor':return[fe.s==5?`Tag ${de(day,1)} von 14`:KK[fe.s],X>0?`${de(X,1)} Mio./mL`:`${G} × ${de(R)} L`];
+  case 'feed':return[`${de(V.fd_q)} L/Tag`,`${de(V.fd_w)} kg`];
+  case 'ernte':return[fe.s==6&&fe.t>0&&on('bioreaktor')?'erntet':'bereit',`${de(V.er_ntu)} NTU`];
+  case 'puffer':return[`${de(V.pu_lvl)} %`,`${de(V.pu_lf,1)} mS/cm`];
+  case 'chromatographie':return[ds.ph==1?'Lauf':'bereit',`UV ${de(V.ch_uv)} mAU`];
+  case 'ufdf':return[ds.ph==2?'konzentriert':'bereit',`${de(V.uf_c)} g/L`];
+  case 'abfuellung':return[`${de(V.ab_w)} kg`,`${de(V.ab_T)} °C`];
+  case 'inaktivierung':return[`${de(V.ki_lvl)} %`,`${de(V.ki_T)} °C`];
+ }
+}
+function upd(){
+ for(const k of built){const g=document.getElementById('g-'+k);if(!g)continue;
+  const L=zeilen(k),r=on(k),b=!!fault[k],lk=lockd(k),z=zul(k);
+  g.classList.toggle('on',r);g.classList.toggle('bad',b);g.classList.toggle('lock',lk);g.classList.toggle('zu',z);
+  g.querySelector('.v1').textContent=L[0];g.querySelector('.v2').textContent=b?'Störung':lk?'verriegelt':z?(byK[k].zuT||'kein Zulauf'):L[1]}
+ const B=k=>built.includes(k),br=on('bioreaktor'),s=fe.s,lauf=s!=5&&!warte&&fe.t>0;
+ const c1=ds.ph==1&&on('chromatographie')&&on('puffer'),u2=ds.ph==2&&on('ufdf')&&on('puffer');
+ const an={'wasser-dampf':on('dampf'),'wasser-cip':s==1&&lauf&&on('cip'),'wasser-puffer':on('puffer')&&pul<84,'wasser-medium':on('medium')&&(s<3||s==3&&fe.t==0)&&mdw<R,
+  'dampf-bioreaktor':s==2&&lauf,'cip-bioreaktor':s==1&&lauf,'begasung-bioreaktor':br&&s>=3&&s<=5&&on('begasung'),'medium-bioreaktor':s==3&&lauf,
+  'medium-vorkultur':on('vorkultur')&&vkx<5.9,'vorkultur-bioreaktor':s==4&&lauf,'medium-feed':on('feed')&&s!=5&&fdw<R*.45,'feed-bioreaktor':(V.fd_q||0)>1,
+  'bioreaktor-ernte':s==6&&lauf,'bioreaktor-inaktivierung':s==1&&lauf,'ernte-inaktivierung':s==6&&lauf,
+  'ernte-chromatographie':c1,'puffer-chromatographie':c1,'puffer-ufdf':u2,'chromatographie-ufdf':u2,'ufdf-abfuellung':ds.ph==3&&on('abfuellung')};
+ for(const [a,b] of PIPES){const p=document.getElementById(`p-${a}-${b}`);if(p)p.classList.toggle('on',!!an[a+'-'+b])}
+ const vi=viab();
+ const K=[[s==5?de(day,1):`S${s+1}`,s==5?'Kulturtag von 14 in Bioreaktor 1':`Schritt ${KS[s]} in Bioreaktor 1`],[X>0?de(X,1):'–','Mio. lebende Zellen je mL'],[de(tit,2),'g/L Antikörper in der Kultur'],
+  s==5?[de(tit*vol/1000*aus(),1),'kg Wirkstoff, wenn jetzt geerntet würde']:s==6?[de(ernteKg*aus(),1),'kg Wirkstoff aus dieser Ernte erwartet']:ds.ph?[de(ds.kg*aus(),1),'kg Wirkstoff aus der Charge in der Aufreinigung']:[de(letzte,1),'kg Wirkstoff aus der letzten Charge'],[de(nCh),`Chargen abgefüllt, zusammen ${de(kgS,1)} kg`],[de(jahrKg()),'kg Wirkstoff im Jahr rechnerisch']];
+ $('#kpi').innerHTML=K.map(([v,t])=>`<div><dt>${v}</dt><dd>${t}</dd></div>`).join('');
+ const kz=X>0&&B('bioreaktor'),T=V.br_T||0,ph=V.br_ph||0,dO=V.br_do||0,lf=V.wf_lf||0;
+ const EM=[['Temp.',kz?de(T,1):'–',`Soll ±0,5`,kz&&Math.abs(T-S.br_sp)>.5],['pH',kz?de(ph,2):'–','Soll ±0,2',kz&&Math.abs(ph-S.ph_sp)>.2],['pO₂',kz?de(dO):'–','min 20',kz&&dO<20],
+  ['Viab.',kz?de(vi):'–','Ernte <70',kz&&vi<70],['WFI',B('wasser')?de(lf,2):'–','max 1,3',B('wasser')&&lf>1.3]];
+ $('#em').innerHTML=EM.map(([t,v,l,ue])=>`<div class="${ue?'ueb':''}"><span>${t}</span><b>${v}</b><small>${l}</small></div>`).join('');
+ const hh=$('#emh');let tx='',err=false;
+ if(B('wasser')&&lf>1.3){tx=`Abweichung: Das WFI hat ${de(lf,2)} µS/cm, erlaubt sind 1,3. `+(on('wasser')?'Der Ring ist zu kalt.':'Die Ringpumpe steht, das Wasser wird schlechter.');err=true}
+ else if(on('wasser')&&!wfw)tx='Der WFI-Ring heizt auf. Erst ab 65 °C gilt er als selbstsanitisierend und wird freigegeben.';
+ else if(on('wasser')&&(V.wf_T||0)<65){tx='Abweichung: Der WFI-Ring ist unter 65 °C und nicht mehr selbstsanitisierend, Keime könnten wachsen.';err=true}
+ else if(B('abfuellung')&&!on('abfuellung')&&(V.ab_T||0)>-60){tx='Abweichung: Die Tiefkühlung ist zu warm. Die Qualitätssicherung muss bewerten, ob die eingelagerten Chargen noch brauchbar sind.';err=true}
+ else if(!B('bioreaktor'))tx='Noch kein Produktionsbioreaktor. Er braucht Vorkultur, Reinstdampf, CIP-Anlage und Begasung.';
+ else if(kz&&dO<20){tx='Abweichung: zu wenig Sauerstoff, die Zellen ersticken. '+(br?'Sollwert in A50_QIC503 erhöhen.':`Der Bioreaktor steht${(wer.bioreaktor||[]).length?', '+wer.bioreaktor.join(', ')+' fehlt':''}, Rührer und Begasung sind aus.`);err=true}
+ else if(kz&&Math.abs(T-S.br_sp)>.5){tx=`Abweichung: Die Temperatur weicht ${de(Math.abs(T-S.br_sp),1)} °C vom Sollwert ab. Jede Abweichung kommt ins Chargenprotokoll und wird von der Qualitätssicherung bewertet.`;err=true}
+ else if(kz&&Math.abs(ph-S.ph_sp)>.2){tx=`Abweichung: Der pH-Wert weicht ${de(Math.abs(ph-S.ph_sp),2)} vom Sollwert ab.`;err=true}
+ else if(s==1&&lauf&&S.ci_sp<70){tx='Abweichung: Die CIP-Temperatur liegt unter den validierten 70 °C, die Reinigung gilt nicht als nachgewiesen.';err=true}
+ else if(warte)tx=`Die Charge wartet im Schritt ${KS[s]}: ${warte}.`;
+ else if(!br)tx=lockd('bioreaktor')?`Der Bioreaktor ist verriegelt: ${(wer.bioreaktor||[]).join(', ')} steht.`:'Der Bioreaktor steht.';
+ else if(s==5)tx=`Kulturtag ${de(day,1)}: ${de(X,1)} Mio. Zellen je mL, ${de(vi)} % leben, ${de(tit,2)} g/L Antikörper.`+(!on('feed')||!S.fd_f?' Ohne Feed gehen den Zellen nach einigen Tagen die Nährstoffe aus.':day>10?' Die Zellen altern, die Viabilität sinkt bis zur Ernte.':'');
+ else tx=['Das Rezept startet, sobald CIP-Anlage und Reinstdampf bereit sind.','CIP: Lauge, Säure und WFI spülen den Bioreaktor, die Leitfähigkeit im Rücklauf zeigt die Phase.','SIP: Reinstdampf hält 121 °C, danach kühlt der Bioreaktor auf Kulturtemperatur ab.','Das Medium läuft durch den Sterilfilter in den Bioreaktor.','Die Vorkultur wird steril übergeben.','',`Ernte: Die Kulturbrühe geht über Separator und Tiefenfilter, die klare Lösung zur Aufreinigung.`,'Das elektronische Chargenprotokoll wird geprüft und signiert.'][s];
+ if(!err&&ds.ph){const k=['','chromatographie','ufdf','abfuellung'][ds.ph],w=['','Chromatographie','UF/DF','Abfüllung'][ds.ph];
+  tx+=on(k)&&(ds.ph==3||on('puffer'))?` Die vorige Charge ist in der ${w}.`:` Die vorige Charge wartet auf ${!B(k)?byK[k].n+' (noch nicht gebaut)':!on(k)?byK[k].n:'Puffer'}.`}
+ hh.textContent=tx;hh.classList.toggle('err',err);
+ updD();
+}
+function status(t,err){const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err)}
+function lagetext(){
+ zustand();
+ const fz=ST.filter(s=>fault[s.k]);
+ if(fz.length){
+  const lk=ST.filter(s=>lockd(s.k)).map(s=>s.n),zu=ST.filter(s=>zul(s.k)).map(s=>s.n),erst=fe.s==5&&X>0&&!on('bioreaktor');
+  return status(`Störung in ${fz.map(s=>s.n).join(', ')}.${lk.length?` Verriegelt: ${lk.join(', ')}.`:''}${zu.length?` Ohne Zulauf: ${zu.join(', ')}.`:''}${erst?' Ohne Rührer und Begasung bekommt die Kultur keinen Sauerstoff, die Zellen sterben.':''}`,1)}
+ if(!built.length)return status('Die Anlage ist leer. Bauen Sie die erste Station.');
+ if(built.length==ST.length)return status(`Die Anlage ist komplett: ${de(G)} Produktionsbioreaktor${G>1?'en':''} zu je ${de(R)} L. Mit rund 3,5 g/L Antikörper und 75 % Ausbeute in der Aufreinigung bringt eine Charge etwa ${de(kgN(),1)} kg Wirkstoff, bei 20 Chargen je Bioreaktor rund ${de(jahrKg())} kg im Jahr. Klicken Sie auf eine Station.`);
+ status(`${built.length} von ${ST.length} Stationen gebaut. Gebaute Stationen lassen sich anklicken.`);
+}
+function laufText(k){
+ if(k=='bioreaktor')return fe.s?`Läuft: ${KS[fe.s]}${fe.s==5?`, Tag ${de(day,1)}`:''}`:'Bereit, das Rezept startet';
+ if(k=='chromatographie')return ds.ph==1?'Läuft: Charge auf der Säule':'Bereit, wartet auf die nächste Ernte';
+ if(k=='inaktivierung')return ki.ph==1?'Läuft: Inaktivierung bei 121 °C':ki.ph==2?'Läuft: abkühlen und ablassen':'Bereit, sammelt Abwasser';
+ return 'Läuft';
+}
+function gebaut(k){if(k=='vorkultur')vkx=2;if(k=='feed')fdw=R*.45;if(k=='puffer')pul=60}
+function neu0(){fe={s:0,t:0};day=0;X=0;Xd=0;tit=0;vol=0;mdw=0;vkx=2;fdw=0;pul=60;ds={ph:0,t:0,kg:0};ki={lvl:10,ph:0,t:0};nCh=0;kgS=0;letzte=0;ernteKg=0;warte='';wfw=false}
+
+function bauen(k,still){
+ const s=byK[k];
+ if(built.includes(k)){oeffne(k);return}
+ const fehlt=s.braucht.filter(b=>!built.includes(b));
+ if(fehlt.length){
+  status(`${s.n} geht noch nicht. ${s.warum}`,1);
+  const b=document.querySelector(`.pal [data-k=${k}]`);if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}
+  return}
+ built.push(k);
+ gebaut(k);
+ const n=s.e(R),m=s.mst(n).reduce((x,y)=>x+y,0);
+ drawFS(k);pal();pcs();speichern();zeige(s.p[0]);
+ if(!still)status(`${s.n} gebaut. Im PCS 7-Projekt: Teilanlage ${s.a} mit ${de(m)} Messstellen. ${s.pcs}`);
+ if(built.length==ST.length)setTimeout(lagetext,still?0:2600);
+}
+function zeige(x){const b=document.querySelector('.fs');if(b.scrollWidth>b.clientWidth+4)b.scrollTo({left:x/1200*b.scrollWidth-b.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function pal(){
+ $('#pal').innerHTML=PAL.map(k=>{const s=byK[k],i=built.indexOf(k);
+  return `<button data-k="${k}" class="${i>=0?'done':''}">${s.n}<small>${i>=0?(i+1)+'. gebaut':s.a}</small></button>`}).join('');
+}
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bauen(b.dataset.k)});
+$('#bTip').addEventListener('click',()=>{
+ const c=PAL.filter(k=>!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b)));
+ if(!c.length)return status('Alle Stationen sind gebaut.');
+ for(const k of c){const b=document.querySelector(`.pal [data-k=${k}]`);b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),2500)}
+ status(`Jetzt möglich: ${c.map(k=>byK[k].n).join(', ')}.`);
+});
+let auto=0;
+$('#bAll').addEventListener('click',()=>{
+ clearInterval(auto);
+ auto=setInterval(()=>{const k=ORDER.find(k=>!built.includes(k));if(!k){clearInterval(auto);return}bauen(k)},450);
+});
+$('#bNeu').addEventListener('click',()=>{
+ clearInterval(auto);built=[];for(const k in fault)delete fault[k];V={...INIT};neu0();
+ drawFS();pal();pcs();speichern();lagetext();
+});
+$('#rR').addEventListener('input',e=>{R=+e.target.value;$('#oR').textContent=de(R)+' L';pcs();lagetext();speichern()});
+$('#rG').addEventListener('input',e=>{G=+e.target.value;$('#oG').textContent=de(G);pcs();lagetext();speichern()});
+
+function pcs(){
+ const t={mst:0,cfc:0,sfc:0,os:built.length?1:0,di:0,do:0,ai:0,ao:0};
+ for(const k of built){const s=byK[k],n=s.e(R),[mo,vl,pi,mn]=s.mst(n),m=mo+vl+pi+mn;
+  t.mst+=m;t.cfc+=m+1;t.sfc+=s.sfc?s.sfc(n):0;t.os+=s.os;t.di+=3*mo+2*vl;t.do+=mo+vl;t.ai+=pi+mn;t.ao+=pi}
+ const sig=t.di+t.do+t.ai+t.ao;
+ const C=[[built.length,'Teilanlagen in der technologischen Hierarchie'],[t.mst,'Messstellen aus der Import-Export-Liste'],[t.cfc,'CFC-Pläne, je Messstelle einer plus Koordinierung'],
+  [t.sfc,'SFC-Ablaufketten, eine je Bioreaktor (in der echten Anlage SIMATIC BATCH)'],[t.os,'OS-Bilder mit Übersicht'],[sig,`Signale: ${de(t.di)} DI, ${de(t.do)} DO, ${de(t.ai)} AI, ${de(t.ao)} AO`],
+  [Math.ceil(t.mst/400),'Automatisierungssysteme bei rund 400 Messstellen je AS']];
+ $('#cnt').innerHTML=C.map(([v,d])=>`<div><dt>${de(v)}</dt><dd>${d}</dd></div>`).join('');
+ const th=[...built].sort((a,b)=>byK[a].a.localeCompare(byK[b].a));
+ $('#th').innerHTML=built.length?`<li><span class="fo"></span>Pharmaanlage<ul>${th.map(k=>{const s=byK[k],m=s.mst(s.e(R)).reduce((x,y)=>x+y,0);
+  return `<li><span class="fo"></span>${s.a} ${s.kn}<ul>${s.ch.map(c=>`<li class="pl">${c.tag} ${c.ti}</li>`).join('')}<li class="mehr">und ${de(m-s.ch.length)} weitere Messstellen</li></ul></li>`}).join('')}</ul></li>`
+  :'<li class="empty">Noch leer, die Hierarchie wächst mit jeder Station.</li>';
+ $('#log').innerHTML=built.length?built.map(k=>{const s=byK[k],n=s.e(R),m=s.mst(n).reduce((x,y)=>x+y,0);
+  return `<li><b>${s.a} ${s.n}</b>, ${n} ${s.eT}, ${de(m)} Messstellen<br><span>${s.proz} ${s.pcs}</span></li>`}).join('')
+  :'<li class="empty">Noch keine Station gebaut.</li>';
+}
+
+/* CFC- und SFC-Plan */
+const dlg=$('#dlg'),cfc=$('#cfc');
+let dk=null,dc=0,slots=[];
+const fv=v=>typeof v=='boolean'?(v?'1':'0'):(Math.abs(v)>=100?v.toFixed(1):Math.abs(v)>=10?v.toFixed(2):v.toFixed(3));
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function cfcSVG(c){
+ const B=c.b,hb=b=>34+Math.max(b.i.length,b.o.length)*18+8;
+ const pIn=(id,p)=>{const b=B[id];return[b.x,b.y+43+b.i.findIndex(q=>q[0]==p)*18]};
+ const pOut=(id,p)=>{const b=B[id];return[b.x+BW,b.y+43+b.o.findIndex(q=>q[0]==p)*18]};
+ let H=0;for(const id in B)H=Math.max(H,B[id].y+hb(B[id]));H+=40;
+ let s=`<rect class="cs" width="1150" height="${H}"/><rect class="cb" width="150" height="${H}"/><rect class="cb" x="1000" width="150" height="${H}"/>`;
+ const off=[-10,-4,4,10,-7];
+ c.l.forEach(([a,b],j)=>{const[x1,y1]=pOut(...a.split('.')),[x2,y2]=pIn(...b.split('.')),xm=Math.round((x1+x2)/2)+off[j%5];
+  s+=`<path class="cl" d="M${x1} ${y1}H${xm}V${y2}H${x2}"/>`});
+ for(const[t,to]of c.rl){const[x,y]=pIn(...to.split('.'));s+=`<path class="cl" d="M148 ${y}H${x}"/><rect class="cr" x="3" y="${y-9}" width="145" height="18"/><text class="crt" x="7" y="${y+4}">${esc(t)}</text>`}
+ for(const[fr,t]of c.rr){const[x,y]=pOut(...fr.split('.'));s+=`<path class="cl" d="M${x} ${y}H1002"/><rect class="cr" x="1002" y="${y-9}" width="145" height="18"/><text class="crt" x="1006" y="${y+4}">${esc(t)}</text>`}
+ slots=[];let vb='';
+ for(const id in B){const b=B[id],h=hb(b);
+  s+=`<rect class="cb2" x="${b.x}" y="${b.y}" width="${BW}" height="${h}"/><rect class="chd" x="${b.x}" y="${b.y}" width="${BW}" height="32"/><text class="ctb" x="${b.x+6}" y="${b.y+14}">${b.n}</text><text class="ct" x="${b.x+6}" y="${b.y+27}">${b.t}</text>`;
+  b.i.forEach(([p,fn],i)=>{const y=b.y+43+i*18;s+=`<text class="ct" x="${b.x+5}" y="${y+4}">${p}</text>`;
+   vb+=`<rect class="cv" x="${b.x-52}" y="${y-8}" width="46" height="15"/><text class="cvt" id="cv${slots.length}" x="${b.x-9}" y="${y+4}" text-anchor="end"></text>`;slots.push(fn)});
+  b.o.forEach(([p,fn],i)=>{const y=b.y+43+i*18;s+=`<text class="ct" x="${b.x+BW-5}" y="${y+4}" text-anchor="end">${p}</text>`;
+   vb+=`<rect class="cv" x="${b.x+BW+6}" y="${y-8}" width="46" height="15"/><text class="cvt" id="cv${slots.length}" x="${b.x+BW+49}" y="${y+4}" text-anchor="end"></text>`;slots.push(fn)})}
+ s+=`<text class="ct" x="160" y="${H-12}">Plan ${c.tag}   Blatt 1</text>`;
+ cfc.setAttribute('viewBox',`0 0 1150 ${H}`);cfc.innerHTML=s+vb;
+}
+function sfcSVG(){
+ const x=250,top=40,dy=66,H=top+8*dy+40;let s=`<rect class="cs" width="1150" height="${H}"/>`;
+ KS.forEach((k,i)=>{const y=top+i*dy;
+  s+=`<rect class="sf" id="sf${i}" x="${x-80}" y="${y}" width="160" height="32"/>${i==0?`<rect fill="none" stroke="#222" x="${x-76}" y="${y+4}" width="152" height="24"/>`:''}<text class="sft" x="${x}" y="${y+21}" text-anchor="middle">S${i+1} ${k}</text>`;
+  s+=`<path class="cl" d="M${x} ${y+32}V${y+dy}M${x-14} ${y+49}H${x+14}"/><text class="sft" x="${x+22}" y="${y+53}">T${i+1}  ${KT[i]}</text>`;
+  s+=`<path class="cl" d="M${x+80} ${y+16}H${x+130}"/><rect class="cr" x="${x+130}" y="${y+5}" width="330" height="22"/><text class="sft" x="${x+138}" y="${y+21}">${KA[i]}</text>`});
+ const ye=top+8*dy;
+ s+=`<path class="cl" d="M${x} ${ye-14}V${ye+6}H${x-120}V${top-16}H${x}V${top}"/><path d="M${x-6} ${top-8}L${x} ${top-2}L${x+6} ${top-8}" class="cl"/>`;
+ const W=[['Kulturtag','d',()=>day],['Zelldichte','Mio./mL',()=>X],['Titer','g/L',()=>tit],['Temperatur','°C',()=>V.br_T||0],['Schrittzeit','s',()=>fe.t]];
+ slots=[];
+ s+=`<text class="ctb" x="820" y="${top+20}">Bioreaktor 1</text>`;
+ W.forEach(([t,u,fn],i)=>{const y=top+48+i*30;s+=`<text class="sft" x="820" y="${y+4}">${t}</text><rect class="cv" x="940" y="${y-9}" width="70" height="18"/><text class="cvt" id="cv${slots.length}" x="1004" y="${y+5}" text-anchor="end"></text><text class="sft" x="1018" y="${y+4}">${u}</text>`;slots.push(fn)});
+ cfc.setAttribute('viewBox',`0 0 1150 ${H}`);cfc.innerHTML=s;
+}
+function zeigeD(){
+ const s=byK[dk],c=s.ch[dc];
+ $('#dT').textContent=c.sfc?'SFC':'CFC';
+ $('#dPath').textContent=`[${c.tag} -- Pharmaanlage\\${s.a} ${s.kn}]`;
+ $('#dTabs').innerHTML=s.ch.map((q,i)=>`<button role="tab" aria-selected="${i==dc}" data-i="${i}">${q.tag}</button>`).join('');
+ c.sfc?sfcSVG():cfcSVG(c);
+ slots=slots.map((fn,i)=>[document.getElementById('cv'+i),fn]);
+ $('#dN').textContent=`${s.a} ${s.n}`;$('#dProz').textContent=s.proz;
+ $('#dTx').textContent=`${c.tag}, ${c.ti}. ${c.tx}`;
+ const k=c.ctl;
+ $('#dCtl').innerHTML=k?`<label for="dS">${k.l} <output id="dO">${de(S[k.k],k.st<1?1:0)}${k.u}</output></label><input type="range" id="dS" min="${k.min}" max="${k.max}" step="${k.st}" value="${S[k.k]}">`:'';
+ if(k)$('#dS').addEventListener('input',e=>{S[k.k]=+e.target.value;$('#dO').textContent=de(S[k.k],k.st<1?1:0)+k.u});
+ updD();
+}
+function updD(){
+ if(!dlg.open||!dk)return;
+ for(const[el,fn]of slots)if(el)el.textContent=fv(fn());
+ if(byK[dk].ch[dc].sfc)for(let i=0;i<8;i++){const r=document.getElementById('sf'+i);if(r)r.classList.toggle('act',i==fe.s)}
+ const st=$('#dSt'),b=!!fault[dk],lk=lockd(dk),r=on(dk),s=byK[dk],w=(wer[dk]||[]).join(', ');
+ st.className='sta '+(b?'bad':lk?'lock':r?'on':'');
+ st.textContent=b?'Störung ausgelöst, die Station steht':lk?`Verriegelt: ${w} steht`:r?laufText(dk):`Steht: ${s.zuT||'kein Zulauf'}, ${w} steht`;
+ $('#dF').setAttribute('aria-pressed',b);$('#dF').textContent=b?'Störung quittieren':'Störung auslösen';
+}
+function oeffne(k){dk=k;dc=0;zeigeD();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}updD()}
+$('#dTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dc=+b.dataset.i;zeigeD()}});
+$('#dX').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target==dlg)dlg.close()});
+$('#dF').addEventListener('click',()=>{fault[dk]=!fault[dk];if(!fault[dk])delete fault[dk];zustand();lagetext();updD()});
+
+function speichern(){try{localStorage.setItem('pha1',JSON.stringify({R,G,built}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('pha1')||'null');
+ if(d){R=+d.R||R;if(+d.G>=1&&+d.G<=4)G=+d.G;for(const k of d.built||[])if(byK[k]&&!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b))){built.push(k);gebaut(k)}}}catch(e){}
+$('#rR').value=R;$('#oR').textContent=de(R)+' L';$('#rG').value=G;$('#oG').textContent=de(G);
+drawFS();pal();pcs();lagetext();
+for(let i=0;i<120;i++)tick(.25);
+upd();
+setInterval(()=>tick(.25),250);
+setInterval(upd,500);
+}
+</script>
+</body>
+</html>
