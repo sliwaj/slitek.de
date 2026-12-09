@@ -220,7 +220,7 @@ dialog::backdrop{background:rgba(4,10,14,.72)}
  <div class="row">
   <div>
    <svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)" role="img" aria-label="SLITek"><use href="#lg"/></svg>
-   <div style="margin-top:10px"><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="../datenschutz/">Datenschutzerklärung</a></p></div>
+   <div style="margin-top:10px"><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="../datenschutz/">Datenschutzerklärung</a><span id="besucher" hidden> · Besucher: <b></b></span></p></div>
    <p><a href="../zuckerfabrik/">Zur Zuckerfabrik</a> · <a href="../muellverbrennung/">Zur Müllverbrennung</a> · <a href="../gasverdichter/">Zur Gasverdichterstation</a> · <a href="../biogas/">Zur Biogasanlage</a> · <a href="../compound/">Zur Compoundieranlage</a> · <a href="../vm-pcs7/">Zur Engineering-Seite mit Videos aus einem echten PCS 7-Projekt</a></p>
   </div>
   <div style="max-width:60ch">
@@ -812,5 +812,18 @@ setInterval(()=>tick(.25),250);
 setInterval(upd,500);
 }
 </script>
+<script>(function () {
+  if (!/(^|\.)slitek\.de$/.test(location.hostname)) return;
+  var gc = 'https://slitek.goatcounter.com';
+  new Image().src = gc + '/count?p=' + encodeURIComponent(location.pathname) +
+    (navigator.webdriver ? '&b=153' : '') + '&rnd=' + Math.random().toString(36).slice(2);
+  fetch(gc + '/counter/TOTAL.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    var e = document.getElementById('besucher');
+    var n = d && d.count ? String(d.count).replace(/[^0-9]/g, '') : '';
+    if (!e || !+n) return;                    // 0 Besucher zeigt die Seite nicht an
+    e.querySelector('b').textContent = n.replace(/\B(?=(\d{3})+$)/g, '.');
+    e.hidden = false;
+  }).catch(function () {});
+})();</script>
 </body>
 </html>
