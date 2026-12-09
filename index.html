@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SLITek PCS 7-Anlagen</title>
+<meta name="claude:search" content="Startseite von SLITek: sechs Beispielanlagen in PCS 7 als bedienbare Fließbilder im Browser, dazu der PCS 7-Planer mit einem Video eines simulierten Bedieners und das Demoprojekt VM_PCS7. Aufgebaut wie eine Leitwarte mit sechs Anlagenfenstern.">
 <style>
 /* VOICE  sachlich wie eine gute Anlagendokumentation, Arbeit statt Werbung
    IDEA   die Startseite ist eine Leitwarte: sechs Anlagenfenster nebeneinander, jedes zeigt sein laufendes Fliessbild
@@ -57,6 +58,16 @@ nav .vmk{font-family:Consolas,"Cascadia Mono",monospace;font-size:16px;font-weig
 .btn:hover{filter:brightness(1.1)}
 .vm .win{background:#0b161b}
 .vm .win img{aspect-ratio:952/619;background:#c4c4c4}
+/* PCS 7-Planer: Video eines simulierten Bedieners */
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:28px 48px;align-items:center}
+.plan ul{margin:0 0 14px;padding-left:22px;max-width:60ch}
+.plan li{margin-bottom:4px}
+.film{margin:0;background:#0b161b;border:1px solid #2a3f48;border-radius:6px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0f1d24}
+.film figcaption{padding:8px 12px;font-size:14px;color:#b9c8d0;border-top:1px solid #1d2d34}
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.knoepfe .btn{margin-top:0}
+.btn2{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid var(--pet);color:var(--pet);text-decoration:none;font-weight:500}
+.btn2:hover{background:var(--alt)}
 .cta{background:#0b7c84;color:#fff}
 .cta a{color:#fff}
 .kon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:start}
@@ -67,7 +78,7 @@ nav .vmk{font-family:Consolas,"Cascadia Mono",monospace;font-size:16px;font-weig
 .foot .row{display:flex;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
 .foot .logo{height:30px;width:auto}
 .foot p{margin:0 0 6px}
-@media(max-width:1000px){.wall{grid-template-columns:repeat(2,minmax(0,1fr))}.vm{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.wall{grid-template-columns:repeat(2,minmax(0,1fr))}.vm,.plan{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){.wall{grid-template-columns:minmax(0,1fr)}.kon{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.win{transition:none}.win:hover{transform:none}}
 </style>
@@ -87,7 +98,7 @@ nav .vmk{font-family:Consolas,"Cascadia Mono",monospace;font-size:16px;font-weig
 
 <header class="band top">
  <a href="#anlagen" aria-label="SLITek, zum Anfang"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
- <nav aria-label="Seiten"><a href="#anlagen">Anlagen</a><a class="vmk" href="vm-pcs7/">VM_PCS7</a><a href="#kontakt">Kontakt</a></nav>
+ <nav aria-label="Seiten"><a href="#anlagen">Anlagen</a><a href="#planer">Planer</a><a class="vmk" href="vm-pcs7/">VM_PCS7</a><a href="#kontakt">Kontakt</a></nav>
 </header>
 
 <main>
@@ -102,6 +113,22 @@ nav .vmk{font-family:Consolas,"Cascadia Mono",monospace;font-size:16px;font-weig
   <li><a class="win" href="pharma/"><span class="bar"><h2>Pharmaanlage</h2><span class="run">läuft</span></span><img src="img/pharma.webp" width="960" height="518" alt="" loading="lazy"><span class="cap">Antikörper aus Zellkultur: Bioreaktor, Ernte, Chromatographie, UF/DF und Abfüllung, gefahren als Charge.<b>Zur Pharmaanlage</b></span></a></li>
   <li><a class="win" href="compound/"><span class="bar"><h2>Compoundieranlage</h2><span class="run">läuft</span></span><img src="img/compound.webp" width="960" height="518" alt="" loading="lazy"><span class="cap">Kabelmischungen: Saugwaage, Innenmischer mit Ablaufkette, Extruder, Granulator, Kühlrinne und Sieb.<b>Zur Compoundieranlage</b></span></a></li>
  </ul>
+</div></section>
+
+<section id="planer" class="band"><div class="in plan">
+ <div>
+  <h2>PCS 7-Planer: Station und Messstellen im Browser planen</h2>
+  <p>Baugruppen in die ET 200M stecken, Messstellen eintragen, Signale auf freie Kanäle legen. Den Messstellentyp schlägt der Planer aus den Kennbuchstaben vor, die Prüfung läuft bei jeder Eingabe mit. Heraus kommen:</p>
+  <ul>
+   <li>die HW-Konfig als .cfg, mit Symboltabelle,</li>
+   <li>IEA-Dateien für den Import-Export-Assistenten, je Messstellentyp eine,</li>
+   <li>ein Klemmenplan je Baugruppe, zum Drucken.</li>
+  </ul>
+  <p>Im Video plant ein simulierter Bediener Fütterung und Fermenter der Biogasanlage: 7 Messstellen von der leeren Station bis zum Export, in Echtzeit.</p>
+  <div class="knoepfe"><a class="btn" href="planer/">Planer öffnen</a><a class="btn2" href="biogas/">Zur Biogasanlage</a></div>
+ </div>
+ <figure class="film"><video controls preload="none" playsinline poster="video/planer-biogas.jpg"><source src="video/planer-biogas.mp4" type="video/mp4"></video>
+  <figcaption>Simulierte Bedienung in Echtzeit, Beispiel Biogasanlage</figcaption></figure>
 </div></section>
 
 <section id="vm" class="band alt"><div class="in vm">
