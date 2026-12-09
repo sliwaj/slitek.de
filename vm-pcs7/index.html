@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SLITek PCS 7 Engineering</title>
+<title>SLITek VM_PCS7: vom Planer zur laufenden Station</title>
+<meta name="claude:search" content="VM_PCS7 von SLITek: die Referenzstation des PCS 7-Planers in SIMATIC PCS 7 V9.0 SP1 in einer virtuellen Maschine, von der Planung über Import, Übersetzen und Laden bis zur OS-Runtime und einer Ablaufkette; dazu die Rundreise als Prüfung und ein Zeitraffer der Schritte von Hand.">
 <style>
 /* VOICE  sachlich wie eine gute Anlagendokumentation, Arbeit statt Werbung
    IDEA   die Seite verhaelt sich wie ein PCS 7-Projekt: Videos in der Leitwarte, Schritte als CFC-Bausteine mit Anschluessen
-   PICTURE das Video gross im dunklen Leitwarten-Band, dazu eine bedienbare Bandfolge mit zehn Baendern
+   PICTURE die Kette vom Planer bis zur OS-Runtime als CFC-Bausteine, der Zeitraffer im dunklen Leitwarten-Band
    COLOUR weiss bzw. Nachtblau, Tinte, Petrol aus dem Logo, Signalgruen nur fuer "laeuft", Rot nur fuer Stoerung
    TYPE   Barlow Semi Condensed fuer Ueberschriften, Barlow fuer Text (DIN-nah wie Anlagenbeschriftung)
    LAYOUT Titel ueber die volle Breite, darunter Video mit Kapitelliste rechts; Telefon: Titel, Video, Kapitel als Chips */
@@ -61,7 +62,7 @@ nav a:hover{background:var(--alt)}
 .note{font-size:14px;color:#8fa6b0;margin:10px 0 0}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:18px 28px;margin:34px 0 0;padding:22px 0 0;border-top:1px solid #24363f}
 .facts div{display:flex;gap:12px;align-items:baseline}
-.facts dt{font:600 clamp(34px,4vw,44px)/1 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums}
+.facts dt{flex:none;white-space:nowrap;font:600 clamp(34px,4vw,44px)/1 "Barlow Semi Condensed",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums}
 .facts dd{margin:0;color:#c3d1d8;font-size:16px;line-height:1.3}
 .chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin-top:26px}
 .blk{position:relative;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);display:flex;flex-direction:column}
@@ -102,6 +103,11 @@ td:first-child{font-weight:600;white-space:nowrap;padding-right:28px}
 .gal figcaption{font-size:15px;color:var(--mut);margin-top:8px}
 .galbar{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
 .galbar div{display:flex;gap:8px}
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.btn,.btn2{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:4px;text-decoration:none;font-weight:500}
+.btn{background:#0b7c84;color:#fff}.btn2{border:1.5px solid #3cc4c4;color:#3cc4c4}
+.pruef{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:18px 28px;margin:22px 0 0;padding:0;list-style:none}
+.pruef li{border-left:3px solid var(--pet);padding:2px 0 2px 14px}.pruef b{display:block;margin-bottom:2px}
 .cta{background:var(--pet);color:#fff}
 .cta a{color:#fff}
 .kon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:start}
@@ -134,57 +140,49 @@ table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <header class="band top">
  <a href="../" aria-label="SLITek, zur Startseite mit allen Anlagen"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
  <nav aria-label="Seiten">
-  <a href="#video">Video</a><a href="#projekt">Projekt</a><a href="#bandfolge">Bandfolge</a><a href="#werkzeuge">Werkzeuge</a><a href="#bilder">Bilder</a><a href="#kontakt">Kontakt</a><details class="dd"><summary>Beispielanlagen</summary><div class="ddm"><a href="../">Alle Anlagen im Überblick</a><a href="../zuckerfabrik/">Zuckerfabrik</a><a href="../muellverbrennung/">Müllverbrennung</a><a href="../gasverdichter/">Gasverdichter</a><a href="../biogas/">Biogasanlage</a><a href="../pharma/">Pharmaanlage</a><a href="../compound/">Compoundieranlage</a></div></details>
+  <a href="#weg">Vom Planer</a><a href="#geprueft">Geprüft</a><a href="#video">Zeitraffer</a><a href="#werkzeuge">Werkzeuge</a><a href="#bilder">Bilder</a><a href="../planer/">Planer</a><a href="#kontakt">Kontakt</a><details class="dd"><summary>Beispielanlagen</summary><div class="ddm"><a href="../">Alle Anlagen im Überblick</a><a href="../zuckerfabrik/">Zuckerfabrik</a><a href="../muellverbrennung/">Müllverbrennung</a><a href="../gasverdichter/">Gasverdichter</a><a href="../biogas/">Biogasanlage</a><a href="../pharma/">Pharmaanlage</a><a href="../compound/">Compoundieranlage</a></div></details>
  </nav>
 </header>
 
 <main>
+<section id="ergebnis" class="band hero"><div class="in">
+ <h1>VM_PCS7: Was der Planer schreibt, läuft in PCS 7</h1>
+ <p class="lead">Die Referenzstation des PCS 7-Planers in SIMATIC PCS 7 V9.0 SP1: Hardware und Messstellen aus den Dateien des Planers importiert, übersetzt, in PLCSIM geladen und in der OS-Runtime bedient. Aufgebaut in einer virtuellen Maschine; alle Bilder stammen aus dem Projekt.</p>
+ <p class="knoepfe"><a class="btn" href="../planer/">Planer öffnen</a><a class="btn2" href="#weg">Zum Ablauf</a></p>
+ <dl class="facts">
+  <div><dt>4</dt><dd>Baugruppen in der ET 200M, per .cfg in die HW Konfig</dd></div>
+  <div><dt>6</dt><dd>Messstellen aus 4 Messstellentypen, per IEA importiert</dd></div>
+  <div><dt>0</dt><dd>Fehler beim Übersetzen von AS-Programm und OS</dd></div>
+  <div><dt>1:1</dt><dd>Export aus PCS 7 gleich den Dateien des Planers</dd></div>
+ </dl>
+</div></section>
+
+<section id="weg" class="band"><div class="in">
+ <h2>Vom Planer bis zur OS-Runtime</h2>
+ <p>Sechs Schritte, jeder baut auf dem vorigen auf: die ersten beiden im Browser, die übrigen in PCS 7. Im Planer lädt „Referenz laden“ genau diese Station.</p>
+ <div class="chain" id="chain"></div>
+</div></section>
+
+<section id="geprueft" class="band alt"><div class="in">
+ <h2>Geprüft, nicht nur importiert</h2>
+ <ul class="pruef">
+  <li><b>Gleiche Dateien</b>Der Planer schreibt für die Referenz die .cfg und die vier IEA-Dateien Byte für Byte so, wie sie importiert wurden. Ein Prüfskript vergleicht das.</li>
+  <li><b>Rundreise</b>Nach dem Import wieder exportiert: Die HW-Konfiguration gleicht der importierten, der IEA-Export gibt alle sechs Messstellen Spalte für Spalte unverändert zurück.</li>
+  <li><b>Katalog aus PCS 7</b>Die zulässigen Kanalparameter der 20 Katalogbaugruppen hat PCS 7 selbst geliefert; daraus stammen die Auswahllisten im Planer.</li>
+  <li><b>Im Lauf</b>Faceplates von M101 und FIC104 bedient, die Ablaufkette mit simulierten Messwerten bis zum Ende gefahren.</li>
+ </ul>
+</div></section>
+
 <section id="video" class="band hero"><div class="in">
- <h1>PCS 7 Engineering vom leeren Projekt bis zur laufenden Anlage</h1>
- <p class="lead">Ein vollständiges Demoprojekt in SIMATIC PCS 7 V9.0 SP1, aufgebaut und getestet in einer virtuellen Maschine mit PLCSIM und OS-Simulation. Der Zeitraffer zeigt die Arbeitsschritte, der Rundgang das fertige Projekt.</p>
+ <h2>Dieselben Schritte von Hand: Zeitraffer</h2>
+ <p class="lead">So entstand das Projekt in der VM, bevor es den Planer gab: Projekt anlegen, Hardware, CFC mit APL-Bausteinen, Laden in PLCSIM, OS übersetzen, Massendaten mit dem Import-Export-Assistenten und eine Kaskadenregelung mit Prozesssimulation in SCL.</p>
  <div class="player">
   <div>
-   <div class="tabs" role="tablist" aria-label="Video wählen">
-    <button role="tab" id="t0" aria-selected="true" data-v="0">Zeitraffer<span>2:10</span></button>
-    <button role="tab" id="t1" aria-selected="false" data-v="1">Rundgang<span>0:55</span></button>
-   </div>
    <div class="screen"><video id="vid" controls playsinline preload="metadata" poster="video/zeitraffer.jpg" src="video/zeitraffer.webm"></video></div>
    <p class="note" id="vnote">Format WebM (VP9). Startet das Video nicht, hilft Chrome, Edge oder Firefox.</p>
   </div>
   <div class="side"><h3>Kapitel</h3><ol class="chap" id="chap"></ol></div>
  </div>
- <dl class="facts">
-  <div><dt>10</dt><dd>Förderbänder mit Bandfolge und Verriegelung</dd></div>
-  <div><dt>3</dt><dd>eigene SCL-Bausteine: Bandfolge, Mischer, Zweipunkt</dd></div>
-  <div><dt>2</dt><dd>Regler in Kaskade: pH führt den Säuredurchfluss</dd></div>
-  <div><dt>111</dt><dd>Bildobjekte, per VBA-Makro im Graphics Designer erzeugt</dd></div>
- </dl>
-</div></section>
-
-<section id="projekt" class="band"><div class="in">
- <h2>Ein Projekt, jeder Schritt des Engineerings</h2>
- <p>Die Schritte hängen zusammen wie Bausteine im CFC: Jeder baut auf dem vorigen auf. Alle Bilder stammen aus dem Projekt selbst.</p>
- <div class="chain" id="chain"></div>
-</div></section>
-
-<section id="bandfolge" class="band alt"><div class="in bf">
- <div>
-  <h2>Ein Band läuft nur, wenn das nächste läuft</h2>
-  <p>So arbeitet der eigene SCL-Baustein FB900 in jedem der zehn Bänder. Der Materialfluss geht von Band 1 nach Band 10.</p>
-  <ul>
-   <li><b>Ein:</b> Band 10 zuerst, dann jedes Band, sobald sein Folgeband läuft.</li>
-   <li><b>Aus:</b> Band 1 zuerst, die übrigen Bänder fahren leer und folgen nacheinander.</li>
-   <li><b>Verriegelung:</b> Steht ein Band, gehen alle Bänder davor sofort aus. Das Schloss zeigt es an.</li>
-  </ul>
-  <p>Im Projekt beträgt der Takt 10 Sekunden, hier 1 Sekunde.</p>
-  <div class="ctl">
-   <button class="go" id="bEin">Anlage ein</button>
-   <button id="bAus">Anlage aus</button>
-   <button id="bSt" aria-pressed="false">Störung Band 6</button>
-  </div>
-  <p id="stat" aria-live="polite"></p>
- </div>
- <div class="fig" id="fig"><svg id="bsvg" role="img" aria-label="Zehn Förderbänder mit Motorzustand"></svg></div>
 </div></section>
 
 <section id="werkzeuge" class="band"><div class="in">
@@ -203,7 +201,7 @@ table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <section id="kontakt" class="band cta"><div class="in kon">
  <div>
   <h2>PCS 7-Projekt oder Retrofit geplant?</h2>
-  <p>Engineering und Retrofit mit SIMATIC PCS 7 und WinCC: von der Hardware über CFC, SCL und Massendaten bis zu OS-Bildern und dem Test in der Simulation.</p>
+  <p>Engineering und Retrofit mit SIMATIC PCS 7 und WinCC: von der Planung der Hardware und Messstellen über CFC, SFC und Massendaten bis zur OS und dem Test in der Simulation.</p>
  </div>
  <dl>
   <dt>Name</dt><dd>Dipl.-Ing. Janusz Sliwa, SLITek</dd>
@@ -227,40 +225,33 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const d of docum
 addEventListener('scroll',()=>{for(const d of document.querySelectorAll('details.dd[open]'))d.open=false},{passive:true});
 {
 const V = [
- {src:'video/zeitraffer.webm', poster:'video/zeitraffer.jpg', kap:[[0,'Titel'],[4,'Projekt anlegen'],[10.3,'Hardware'],[18,'CFC'],[25.7,'Laden'],[33.3,'OS übersetzen'],[41,'OS-Simulation'],[44.8,'Massendaten'],[56.3,'SCL'],[64,'Bandfolge'],[76.3,'Mischer'],[95.5,'Control Module Types'],[107,'VBA'],[114,'Rollenbahnen']]},
- {src:'video/rundgang.webm', poster:'video/rundgang.jpg', kap:[[0,'Titel'],[4,'SIMATIC Manager'],[7.8,'CFC und Testbetrieb'],[15.5,'Graphics Designer'],[19.3,'VBA-Makro'],[26.7,'OS-Runtime'],[30.5,'Bandfolge aus und ein'],[45.8,'Faceplate']]}
+ {src:'video/zeitraffer.webm', poster:'video/zeitraffer.jpg', kap:[[0,'Titel'],[4,'Projekt anlegen'],[10.3,'Hardware'],[18,'CFC'],[25.7,'Laden'],[33.3,'OS übersetzen'],[41,'OS-Simulation'],[44.8,'Massendaten'],[52.5,'Kaskadenregelung']]}
 ];
 const B = [
- ['Projekt und Hardware','HW Konfig','hwkonfig','Mit dem PCS 7 Assistenten angelegt: AS 417-4 mit CP 443-1, PC-Station mit WinCC-Applikation, Ethernet zwischen AS und OS.'],
- ['Motoren im CFC','CFC','cfc','Motorbausteine MotL aus der Advanced Process Library, verschaltet und parametriert, Ablauf im Weckalarm OB35.'],
- ['Eigene Bausteine','SCL','scl','FB900 Bandfolge, FB910 Mischersimulation mit pH- und Wärmebilanz, FB920 Zweipunktregler. Anschlüsse als APL-Strukturen.'],
- ['Laden und testen','PLCSIM','cfctest','Hardware und gesamtes Programm in die simulierte CPU geladen, Online-Werte im CFC-Testbetrieb geprüft.'],
- ['OS übersetzen','OS','os','Bausteinsymbole und Faceplates aus der technologischen Hierarchie erzeugt, je Anlagenteil ein Bild.'],
- ['Massendaten','IEA','iea','Messstellentyp aus dem CFC-Plan, zehn Messstellen mit dem Import-Export-Assistenten aus einer CSV-Datei.'],
- ['Control Module Types','CMT','cmt','BandCMT aus dem Messstellentyp migriert, zehn Instanzen, Verweise im technologischen Listeneditor geschlossen.'],
- ['Regelung','APL-Vorlage','kaskade','Kaskade aus der Vorlage CascadeControl: pH führt den Säuredurchfluss, dazu eine Zweipunkt-Heizung auf 40 °C.'],
- ['Bilder mit VBA','Graphics Designer','vba2','Makros zeichnen Bandhintergrund und Rollenbahnen samt Dynamik und Faceplate-Aufruf; der Generator stammt aus einem älteren WinCC-Projekt.']
+ ['Station planen','Planer','planer-station','ET 200M an der AS 417-4 mit AI 8, DI 16, DO 16 und AO 4. Adressen, Kanalparameter und Symbole vergibt der Planer, die Prüfung läuft bei jeder Eingabe mit.'],
+ ['Messstellen planen','Planer','planer-messstellen','Pumpe, Auf/Zu-Ventil, drei Messungen und ein Durchflussregler aus den Typen Motor, Ventil, Messung und Regler; die Signale liegen auf freien Kanälen.'],
+ ['Importieren','HW Konfig, IEA','ref-th','Die .cfg geht in die HW Konfig, je Messstellentyp eine IEA-Datei in den Import-Export-Assistenten. Die Messstellen entstehen in der Technologischen Hierarchie, ihre Signale werden symbolisch verschaltet.'],
+ ['Übersetzen und laden','AS, OS, PLCSIM','ref-os','CFC-Programm ohne Fehler übersetzt, OS ohne Fehler und Warnungen, Station und Programm in die simulierte CPU geladen.'],
+ ['Bedienen','OS-Runtime','ref-m101','Bausteinsymbole und Faceplates erzeugt PCS 7 aus der Hierarchie, gezeichnet wird nichts. Meldungen kommen in die Meldezeile wie im Betrieb.'],
+ ['Ablaufkette','SFC','ref-sfc','SFC_REF auf den Messstellen, mit Parallel- und Alternativzweig und Schleife, in PLCSIM bis „Beendet“ gelaufen. Die Kette ist noch von Hand angelegt; im Planer kommt sie als Nächstes.']
 ];
 const T = [
  ['SIMATIC Manager','Multiprojekt mit AS, OS und Bibliothek, technologische Hierarchie Anlage, Teilanlage, Funktion.'],
- ['HW Konfig','CPU 417-4, CP 443-1, PC-Station mit WinCC-Applikation; Laden in PLCSIM über MPI und TCP/IP.'],
- ['CFC','APL-Bausteine MotL, PIDConL, MonAnL und Pcs7AnIn; Verschaltung, Ablaufreihenfolge, Testbetrieb mit Online-Werten.'],
- ['SCL','FB900 Bandfolge, FB910 Mischersimulation (Behälter 100 l, pH aus H⁺-Bilanz, Heizung 60 kW), FB920 Zweipunktregler.'],
- ['Import-Export-Assistent','Messstellentyp MotorTyp, Importdatei mit drei Kopfzeilen, zehn Messstellen in 33 s importiert.'],
- ['Control Module Types','BandCMT mit Unter-CMs, Parameter und Verweise im technologischen Listeneditor, 28 Verschaltungen geschlossen.'],
- ['OS und WinCC','OS übersetzen, Bildhierarchie, Faceplates, Meldungen; Bedienen und Prüfen über die OLE-Schnittstelle der Runtime.'],
- ['Graphics Designer und VBA','Makros für Bandhintergrund und Rollenbahnen, Dynamik an Motorvariablen, C-Aktionen für den Faceplate-Aufruf.'],
- ['PLCSIM und OS-Simulation','Test ohne Hardware: Bandfolge im 10-s-Takt in beiden Richtungen, Sollwertsprünge am Mischer.'],
+ ['HW Konfig','CPU 417-4, CP 443-1, ET 200M am PROFIBUS DP aus der .cfg des Planers; Laden in PLCSIM über MPI und TCP/IP.'],
+ ['Import-Export-Assistent','Messstellentypen Motor, Ventil, Messung und Regler aus APL-Vorlagen; die Importdateien schreibt der Planer, der Import verschaltet die Signale symbolisch.'],
+ ['CFC','APL-Bausteine MotL, VlvL, PIDConL, MonAnL und Pcs7AnIn; Verschaltung, Ablaufreihenfolge, Testbetrieb mit Online-Werten.'],
+ ['SFC','Ablaufkette mit Parallel- und Alternativzweig, Sprung und Schleife, Schrittlaufzeiten; Start und Lauf über die OS.'],
+ ['SCL','FB910 Mischersimulation (Behälter 100 l, pH aus H⁺-Bilanz, Heizung 60 kW), FB920 Zweipunktregler.'],
+ ['OS und WinCC','OS übersetzen, Bausteinsymbole aus der technologischen Hierarchie, Faceplates, Meldungen; Bedienen und Prüfen über die OLE-Schnittstelle der Runtime.'],
+ ['PLCSIM und OS-Simulation','Test ohne Hardware: Messwerte für die Ablaufkette simuliert, Sollwertsprünge am Mischer.'],
  ['Fehlersuche','Fallen der APL-Vorlage behoben (SimOn, Skalierung, NegGain), Ladefehler SDB 7 und Projektrechte in WinCC geklärt.']
 ];
 const G = [
- ['rollenbahn','OS-Runtime: Bänder als Control Modules, darunter die Rollenbahnen aus dem VBA-Makro'],
- ['faceplate','Klick auf eine Rollenbahn öffnet das Faceplate des Motors'],
+ ['ref-fic104','Faceplate des Durchflussreglers FIC104, erzeugt aus der Messstelle des Planers'],
+ ['ref-ti105','Faceplate der Temperaturmessung TI105'],
+ ['ref-sfc6','Ablaufkette SFC_REF in der OS, vom Start bis „Beendet“'],
  ['mischer','Mischer in der Runtime: Kaskade pH und Säure, Zweipunkt-Heizung, Simulation im Zeitraffer'],
  ['verlauf','Sollwertsprung: Säure sofort zu, pH steigt, Temperatur folgt dem neuen Sollwert'],
- ['gd','Graphics Designer: Bild(4) mit Bändern, alten Messstellen zum Vergleich und Rollenbahnen'],
- ['hintergrund','Bandhintergrund per VBA: Gurt, Rollen und Stützen für zehn Bänder'],
- ['cmtbild','Control Modules oben, die alten Messstellen darunter: beide schalten im gleichen Takt'],
  ['kaskade','CFC-Plan der Kaskadenregelung aus der APL-Vorlage']
 ];
 const $ = id => document.getElementById(id);
@@ -276,7 +267,6 @@ function waehle(i) {
  for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', String(+b.dataset.v === i));
  vid.poster = V[i].poster; vid.src = typeof blobs[i] === 'string' && blobs[i].startsWith('blob:') ? blobs[i] : V[i].src; zeigeKapitel();
 }
-document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) waehle(+b.dataset.v); });
 // Springen; kann der Server keine Byte-Bereiche, das Video einmal ganz laden und als Blob abspielen
 const blobs = {};
 function spiele() { const p = vid.play(); if (p) p.catch(() => {}); }
@@ -308,61 +298,6 @@ function blaettern(d) { const f = gal.querySelector('figure'); if (f) gal.scroll
 $('gPrev').onclick = () => blaettern(-1); $('gNext').onclick = () => blaettern(1);
 gal.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { blaettern(1); e.preventDefault(); } if (e.key === 'ArrowLeft') { blaettern(-1); e.preventDefault(); } });
 
-// Bandfolge: gleiche Logik wie FB900, Takt 1 s statt 10 s
-const N = 10, run = Array(N + 2).fill(false), fault = Array(N + 2).fill(false), tOn = Array(N + 2).fill(0), tOff = Array(N + 2).fill(0);
-let anlage = true, meldung = 'Anlage ein: Band 10 lief zuerst an, die übrigen folgen gegen den Materialfluss.';
-for (let i = 7; i <= N; i++) run[i] = true;
-const svg = $('bsvg');
-function zeichne() {
- const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
- const cols = W < 560 ? 5 : 10, rows = N / cols, pad = 18, cw = (W - 2 * pad) / cols;
- const rh = Math.min(150, (H - 70) / rows), top = (H - 50 - rows * rh) / 2 + 10;
- let s = '';
- for (let i = 1; i <= N; i++) {
-  const c = (i - 1) % cols, r = Math.floor((i - 1) / cols), x = pad + c * cw, y = top + r * rh, mx = x + cw / 2, mr = Math.min(17, cw * .2), by = y + 62;
-  s += `<g class="b" id="b${i}"><circle class="mot" cx="${mx}" cy="${y + 22}" r="${mr}"/><text class="m" x="${mx}" y="${y + 27}" text-anchor="middle">M</text>
-<g class="lock" transform="translate(${mx + mr + 4} ${y + 10})"><rect x="0" y="7" width="12" height="10" rx="1.5"/><path d="M2.5 7V4.5a3.5 3.5 0 0 1 7 0V7"/></g>
-<line class="belt" x1="${x + 7}" y1="${by}" x2="${x + cw - 7}" y2="${by}"/><line class="mat" x1="${x + 9}" y1="${by}" x2="${x + cw - 9}" y2="${by}"/>
-<circle class="rol" cx="${x + 9}" cy="${by}" r="5"/><circle class="rol" cx="${x + cw - 9}" cy="${by}" r="5"/>
-<text x="${mx}" y="${by + 28}" text-anchor="middle">Band ${String(i).padStart(2, '0')}</text></g>`;
- }
- const fy = H - 24;
- s += `<line class="flow" x1="${pad}" y1="${fy}" x2="${W - pad - 8}" y2="${fy}"/><path d="M${W - pad} ${fy}l-10 -5v10z" fill="var(--mut)"/><text x="${pad}" y="${fy - 8}">Materialfluss Band 1 bis Band 10</text>`;
- svg.innerHTML = s; zeige();
-}
-function zeige() {
- for (let i = 1; i <= N; i++) {
-  const g = document.getElementById('b' + i); if (!g) return;
-  g.classList.toggle('run', run[i]); g.classList.toggle('fault', fault[i]);
-  g.classList.toggle('lock', anlage && !run[i] && !fault[i] && i < N && !run[i + 1]);
- }
- const n = run.filter(Boolean).length;
- $('stat').textContent = `${meldung} Es laufen ${n} von ${N} Bändern.`;
-}
-function schritt(dt) {
- const vor = run.slice();
- for (let i = N; i >= 1; i--) {
-  const folge = i === N ? true : run[i + 1];
-  if (run[i]) {
-   tOn[i] = 0;
-   if (fault[i] || !folge) { run[i] = false; tOff[i] = 0; continue; }
-   if (!anlage) { const vorband = i === 1 ? true : !run[i - 1]; if (vorband) { tOff[i] += dt; if (tOff[i] >= (i === 1 ? 0 : 1)) { run[i] = false; tOff[i] = 0; } } else tOff[i] = 0; }
-  } else {
-   tOff[i] = 0;
-   if (anlage && !fault[i] && folge) { tOn[i] += dt; if (tOn[i] >= (i === N ? 0 : 1)) { run[i] = true; tOn[i] = 0; } } else tOn[i] = 0;
-  }
- }
- if (run.some((v, i) => v !== vor[i])) zeige();
-}
-$('bEin').onclick = () => { anlage = true; meldung = 'Anlage ein: Band 10 zuerst, dann gegen den Materialfluss.'; zeige(); };
-$('bAus').onclick = () => { anlage = false; meldung = 'Anlage aus: Band 1 zuerst, die Bänder fahren leer.'; zeige(); };
-$('bSt').onclick = e => {
- fault[6] = !fault[6]; e.currentTarget.setAttribute('aria-pressed', String(fault[6]));
- meldung = fault[6] ? 'Störung Band 6: Band 6 steht, die Bänder 1 bis 5 gehen sofort aus.' : 'Störung behoben: Band 6 läuft wieder an, die Bänder davor folgen.';
- zeige();
-};
-const ro = new ResizeObserver(zeichne); ro.observe(svg);
-setInterval(() => schritt(.1), 100);
 }
 </script>
 </body>

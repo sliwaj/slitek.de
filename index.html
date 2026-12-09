@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SLITek PCS 7-Anlagen</title>
-<meta name="claude:search" content="Startseite von SLITek: sechs Beispielanlagen in PCS 7 als bedienbare Fließbilder im Browser, dazu der PCS 7-Planer mit einem Video eines simulierten Bedieners und das Demoprojekt VM_PCS7. Aufgebaut wie eine Leitwarte mit sechs Anlagenfenstern.">
+<meta name="claude:search" content="Startseite von SLITek: sechs Beispielanlagen in PCS 7 als bedienbare Fließbilder im Browser, dazu der PCS 7-Planer mit einem Video eines simulierten Bedieners und VM_PCS7, wo die Referenzstation des Planers in PCS 7 läuft. Aufgebaut wie eine Leitwarte mit sechs Anlagenfenstern.">
 <style>
 /* VOICE  sachlich wie eine gute Anlagendokumentation, Arbeit statt Werbung
    IDEA   die Startseite ist eine Leitwarte: sechs Anlagenfenster nebeneinander, jedes zeigt sein laufendes Fliessbild
@@ -124,7 +124,7 @@ nav .vmk{font-family:Consolas,"Cascadia Mono",monospace;font-size:16px;font-weig
    <li>IEA-Dateien für den Import-Export-Assistenten, je Messstellentyp eine,</li>
    <li>ein Klemmenplan je Baugruppe, zum Drucken.</li>
   </ul>
-  <p>Im Video plant ein simulierter Bediener Fütterung und Fermenter der Biogasanlage: 7 Messstellen von der leeren Station bis zum Export, in Echtzeit.</p>
+  <p>Im Video plant ein simulierter Bediener Fütterung und Fermenter der Biogasanlage: 7 Messstellen von der leeren Station bis zum Export, in Echtzeit. Was aus den Dateien in PCS 7 wird, zeigt <a href="vm-pcs7/">VM_PCS7</a>.</p>
   <div class="knoepfe"><a class="btn" href="planer/">Planer öffnen</a><a class="btn2" href="biogas/">Zur Biogasanlage</a></div>
  </div>
  <figure class="film"><video controls preload="none" playsinline poster="video/planer-biogas.jpg"><source src="video/planer-biogas.mp4" type="video/mp4"></video>
@@ -133,11 +133,11 @@ nav .vmk{font-family:Consolas,"Cascadia Mono",monospace;font-size:16px;font-weig
 
 <section id="vm" class="band alt"><div class="in vm">
  <div>
-  <h2><span class="k">VM_PCS7</span>: das echte Projekt in der virtuellen Maschine</h2>
-  <p>Ein vollständiges Demoprojekt in SIMATIC PCS 7 V9.0 SP1 mit PLCSIM und OS-Simulation. Zeitraffer und Rundgang als Video, jeder Engineering-Schritt von der HW Konfig über CFC, SCL und Massendaten bis zum VBA-Bildgenerator, dazu eine bedienbare Bandfolge.</p>
+  <h2><span class="k">VM_PCS7</span>: was der Planer schreibt, läuft in PCS 7</h2>
+  <p>Die Referenzstation des Planers in SIMATIC PCS 7 V9.0 SP1, in einer virtuellen Maschine: Hardware und Messstellen aus den Dateien des Planers importiert, übersetzt, in PLCSIM geladen und in der OS-Runtime bedient. Dazu die Rundreise als Prüfung und ein Zeitraffer derselben Schritte von Hand.</p>
   <a class="btn" href="vm-pcs7/">VM_PCS7 öffnen</a>
  </div>
- <a class="win" href="vm-pcs7/" tabindex="-1" aria-hidden="true"><span class="bar"><span>OS-Runtime: Förderrichtung Band 1 bis 10</span><span class="run">läuft</span></span><img src="img/vm.webp" width="952" height="619" alt="" loading="lazy"></a>
+ <a class="win" href="vm-pcs7/" tabindex="-1" aria-hidden="true"><span class="bar"><span>OS-Runtime: Referenzstation, Faceplate M101</span><span class="run">läuft</span></span><img src="img/vm.webp" width="952" height="619" alt="" loading="lazy"></a>
 </div></section>
 
 <section id="kontakt" class="band cta"><div class="in kon">
