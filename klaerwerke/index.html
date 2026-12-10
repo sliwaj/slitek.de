@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Klärwerksverbund in PCS 7 – SLITek</title>
-<meta name="description" content="Klärwerksverbund als bedienbare Leitwarten-Übersicht: vier Kläranlagen, Pumpwerke und Regenbecken mit SIMATIC PCS 7 und S7, verbunden über Glasfaserring und Mobilfunk mit VPN, Zonen nach IEC 62443.">
+<title>Klärwerksverbund mit PCS 7 und S7: Leitwarte und Vernetzung – SLITek</title>
 <style>
 /* VOICE  sachlich wie eine gute Anlagendokumentation, Arbeit statt Werbung
    IDEA   die Seite ist das Uebersichtsbild einer Verbund-Leitwarte: alles rechnet live und laesst sich stoeren
@@ -186,6 +185,18 @@ nav a:hover{background:var(--alt)}
 @media(max-width:680px){.zwei,.drei,.tick,.kon{grid-template-columns:minmax(0,1fr)}.kz{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#karte *,#topo *{animation:none!important}}
 </style>
+<meta name="description" content="Vier Kläranlagen, Pumpwerke und Regenbecken mit PCS 7 und S7, verbunden über Glasfaserring und Mobilfunk mit VPN: live rechnende Leitwarten-Übersicht, Zonen nach IEC 62443.">
+<link rel="canonical" href="https://slitek.de/klaerwerke/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SLITek">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Klärwerksverbund mit PCS 7 und S7: Leitwarte und Vernetzung – SLITek">
+<meta property="og:description" content="Vier Kläranlagen, Pumpwerke und Regenbecken mit PCS 7 und S7, verbunden über Glasfaserring und Mobilfunk mit VPN: live rechnende Leitwarten-Übersicht, Zonen nach IEC 62443.">
+<meta property="og:url" content="https://slitek.de/klaerwerke/">
+<meta property="og:image" content="https://slitek.de/img/og/klaerwerke.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -814,8 +825,11 @@ requestAnimationFrame(frame);
 </script>
 <script>(function () {
   if (!/(^|\.)slitek\.de$/.test(location.hostname)) return;
-  var gc = 'https://slitek.goatcounter.com';
+  var gc = 'https://slitek.goatcounter.com', r = '';
+  try { var u = new URL(document.referrer); if (u.hostname !== location.hostname) r = u.origin + u.pathname; } catch (e) {}
+  var q = /[?&](ref|src|source|campaign|utm_[a-z]+)=/.test(location.search) ? location.search : '';
   new Image().src = gc + '/count?p=' + encodeURIComponent(location.pathname) +
+    (r ? '&r=' + encodeURIComponent(r) : '') + (q ? '&q=' + encodeURIComponent(q) : '') +
     (navigator.webdriver ? '&b=153' : '') + '&rnd=' + Math.random().toString(36).slice(2);
   fetch(gc + '/counter/TOTAL.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     var e = document.getElementById('besucher');

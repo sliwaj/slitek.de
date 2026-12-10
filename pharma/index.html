@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pharmaanlage in PCS 7</title>
+<title>Pharmaanlage in PCS 7: Chargenprozess im Browser – SLITek</title>
 <style>
 /* VOICE  sachlich wie eine Anlagendokumentation, der Besucher baut selbst
    IDEA   Schwesterseite von Zuckerfabrik, Muellverbrennung, Gasverdichter und Biogas: ein Pharmawerk, das Antikoerper aus Zellkultur herstellt, vom WFI bis zur Abfuellung, mit Chargenablauf und GMP-Abweichungen
@@ -160,6 +160,18 @@ dialog::backdrop{background:rgba(4,10,14,.72)}
 .pal button small{flex:none}
 .leg{font-size:13px;color:#86a3ad;margin:6px 0 4px}
 </style>
+<meta name="description" content="Pharmaanlage in PCS 7: Antikörper aus Zellkultur mit Bioreaktor, Ernte, Chromatographie, UF/DF und Abfüllung, gefahren als Charge mit SFC und GMP-Grenzen.">
+<link rel="canonical" href="https://slitek.de/pharma/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SLITek">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Pharmaanlage in PCS 7: Chargenprozess im Browser – SLITek">
+<meta property="og:description" content="Pharmaanlage in PCS 7: Antikörper aus Zellkultur mit Bioreaktor, Ernte, Chromatographie, UF/DF und Abfüllung, gefahren als Charge mit SFC und GMP-Grenzen.">
+<meta property="og:url" content="https://slitek.de/pharma/">
+<meta property="og:image" content="https://slitek.de/img/og/pharma.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -814,8 +826,11 @@ setInterval(upd,500);
 </script>
 <script>(function () {
   if (!/(^|\.)slitek\.de$/.test(location.hostname)) return;
-  var gc = 'https://slitek.goatcounter.com';
+  var gc = 'https://slitek.goatcounter.com', r = '';
+  try { var u = new URL(document.referrer); if (u.hostname !== location.hostname) r = u.origin + u.pathname; } catch (e) {}
+  var q = /[?&](ref|src|source|campaign|utm_[a-z]+)=/.test(location.search) ? location.search : '';
   new Image().src = gc + '/count?p=' + encodeURIComponent(location.pathname) +
+    (r ? '&r=' + encodeURIComponent(r) : '') + (q ? '&q=' + encodeURIComponent(q) : '') +
     (navigator.webdriver ? '&b=153' : '') + '&rnd=' + Math.random().toString(36).slice(2);
   fetch(gc + '/counter/TOTAL.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     var e = document.getElementById('besucher');

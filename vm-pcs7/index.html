@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SLITek VM_PCS7: vom Planer zur laufenden Station</title>
+<title>VM_PCS7: vom PCS 7-Planer zur laufenden Station – SLITek</title>
 <meta name="claude:search" content="VM_PCS7 von SLITek: die Referenzstation des PCS 7-Planers in SIMATIC PCS 7 V9.0 SP1 in einer virtuellen Maschine, von der Planung über Import, Übersetzen und Laden bis zur OS-Runtime und einer Ablaufkette; dazu die Rundreise als Prüfung und ein Zeitraffer der Schritte von Hand.">
 <style>
 /* VOICE  sachlich wie eine gute Anlagendokumentation, Arbeit statt Werbung
@@ -123,6 +123,18 @@ td:first-child{font-weight:600;white-space:nowrap;padding-right:28px}
 @media(max-width:600px){nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-inline:-12px;scrollbar-width:none}nav a,.dd{flex:none}.ddm{position:fixed;left:12px;right:12px;top:auto;margin-top:4px}.chain{grid-template-columns:minmax(0,1fr)}.blk::before,.blk::after{display:none}.kon{grid-template-columns:minmax(0,1fr)}
 table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;white-space:normal}.fig{min-height:420px}}
 </style>
+<meta name="description" content="Was der PCS 7-Planer schreibt, läuft in PCS 7: Referenzstation in PCS 7 V9.0 importiert, übersetzt, in PLCSIM geladen und in der OS bedient, mit Zeitraffer.">
+<link rel="canonical" href="https://slitek.de/vm-pcs7/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SLITek">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="VM_PCS7: vom PCS 7-Planer zur laufenden Station – SLITek">
+<meta property="og:description" content="Was der PCS 7-Planer schreibt, läuft in PCS 7: Referenzstation in PCS 7 V9.0 importiert, übersetzt, in PLCSIM geladen und in der OS bedient, mit Zeitraffer.">
+<meta property="og:url" content="https://slitek.de/vm-pcs7/">
+<meta property="og:image" content="https://slitek.de/img/og/vm.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -302,8 +314,11 @@ gal.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { blaettern(1
 </script>
 <script>(function () {
   if (!/(^|\.)slitek\.de$/.test(location.hostname)) return;
-  var gc = 'https://slitek.goatcounter.com';
+  var gc = 'https://slitek.goatcounter.com', r = '';
+  try { var u = new URL(document.referrer); if (u.hostname !== location.hostname) r = u.origin + u.pathname; } catch (e) {}
+  var q = /[?&](ref|src|source|campaign|utm_[a-z]+)=/.test(location.search) ? location.search : '';
   new Image().src = gc + '/count?p=' + encodeURIComponent(location.pathname) +
+    (r ? '&r=' + encodeURIComponent(r) : '') + (q ? '&q=' + encodeURIComponent(q) : '') +
     (navigator.webdriver ? '&b=153' : '') + '&rnd=' + Math.random().toString(36).slice(2);
   fetch(gc + '/counter/TOTAL.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     var e = document.getElementById('besucher');
