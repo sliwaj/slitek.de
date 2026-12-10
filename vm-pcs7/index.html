@@ -135,6 +135,7 @@ table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Zeitraffer: ein PCS 7-Projekt von Hand gebaut", "description": "Ein PCS 7-Projekt in der VM von Hand gebaut, im Zeitraffer: Projekt anlegen, Hardware, CFC mit APL-Bausteinen, Laden in PLCSIM, OS übersetzen, Massendaten mit dem Import-Export-Assistenten und eine Kaskadenregelung mit Prozesssimulation in SCL.", "thumbnailUrl": ["https://slitek.de/vm-pcs7/video/zeitraffer.jpg"], "contentUrl": "https://slitek.de/vm-pcs7/video/zeitraffer.webm", "encodingFormat": "video/webm", "uploadDate": "2026-12-09T15:39:25+01:00", "duration": "PT1M17S", "inLanguage": "de", "hasPart": [{"@type": "Clip", "name": "Projekt anlegen", "startOffset": 4, "endOffset": 10, "url": "https://slitek.de/vm-pcs7/?t=4"}, {"@type": "Clip", "name": "Hardware", "startOffset": 10, "endOffset": 18, "url": "https://slitek.de/vm-pcs7/?t=10"}, {"@type": "Clip", "name": "CFC", "startOffset": 18, "endOffset": 25, "url": "https://slitek.de/vm-pcs7/?t=18"}, {"@type": "Clip", "name": "Laden", "startOffset": 25, "endOffset": 33, "url": "https://slitek.de/vm-pcs7/?t=25"}, {"@type": "Clip", "name": "OS übersetzen", "startOffset": 33, "endOffset": 41, "url": "https://slitek.de/vm-pcs7/?t=33"}, {"@type": "Clip", "name": "OS-Simulation", "startOffset": 41, "endOffset": 44, "url": "https://slitek.de/vm-pcs7/?t=41"}, {"@type": "Clip", "name": "Massendaten", "startOffset": 44, "endOffset": 52, "url": "https://slitek.de/vm-pcs7/?t=44"}, {"@type": "Clip", "name": "Kaskadenregelung", "startOffset": 52, "endOffset": 76, "url": "https://slitek.de/vm-pcs7/?t=52"}]}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -282,11 +283,11 @@ function waehle(i) {
 // Springen; kann der Server keine Byte-Bereiche, das Video einmal ganz laden und als Blob abspielen
 const blobs = {};
 function spiele() { const p = vid.play(); if (p) p.catch(() => {}); }
-function springe(t) {
- vid.currentTime = t; spiele();
+function springe(t, abspielen = true) {
+ vid.currentTime = t; if (abspielen) spiele();
  setTimeout(() => {
   if (Math.abs(vid.currentTime - t) < 1.5 || blobs[cur] === 'laedt') return;
-  const i = cur, weiter = () => { vid.addEventListener('loadedmetadata', () => { vid.currentTime = t; spiele(); }, { once: true }); vid.src = blobs[i]; };
+  const i = cur, weiter = () => { vid.addEventListener('loadedmetadata', () => { vid.currentTime = t; if (abspielen) spiele(); }, { once: true }); vid.src = blobs[i]; };
   if (blobs[i]) return weiter();
   blobs[i] = 'laedt'; $('vnote').textContent = 'Video wird geladen …';
   fetch(V[i].src).then(r => r.blob()).then(b => { blobs[i] = URL.createObjectURL(b); $('vnote').textContent = ''; if (cur === i) weiter(); })
@@ -300,6 +301,15 @@ vid.addEventListener('timeupdate', () => {
 });
 vid.addEventListener('error', () => { $('vnote').textContent = 'Dieser Browser spielt WebM (VP9) nicht ab. Chrome, Edge oder Firefox zeigen das Video.'; });
 zeigeKapitel();
+// Zeitmarke aus der Adresse (?t=18, so verlinkt Google die Kapitel): zum Video, an die Stelle gesetzt, nicht abgespielt
+{
+ const t = parseFloat(new URLSearchParams(location.search).get('t'));
+ if (t > 0) {
+  const setze = () => springe(t, false);
+  if (vid.readyState >= 1) setze(); else vid.addEventListener('loadedmetadata', setze, { once: true });
+  $('video').scrollIntoView();
+ }
+}
 
 // Projektschritte als CFC-Bausteine
 $('chain').innerHTML = B.map(([t, w, img, x]) => `<article class="blk"><header><h3>${t}</h3><small>${w}</small></header><img src="img/${img}.jpg" alt="${t}: Bildschirmfoto aus dem Projekt" loading="lazy"><p>${x}</p></article>`).join('');
