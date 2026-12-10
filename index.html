@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SLITek PCS 7-Anlagen</title>
-<meta name="claude:search" content="Startseite von SLITek: sechs Beispielanlagen in PCS 7 als bedienbare Fließbilder im Browser, dazu der PCS 7-Planer mit einem Video eines simulierten Bedieners und VM_PCS7, wo die Referenzstation des Planers in PCS 7 läuft. Aufgebaut wie eine Leitwarte mit sechs Anlagenfenstern.">
+<meta name="claude:search" content="Startseite von SLITek: sechs Beispielanlagen in PCS 7 als bedienbare Fließbilder im Browser, dazu ein Klärwerksverbund mit Leitwarte und Vernetzung, der PCS 7-Planer mit einem Video eines simulierten Bedieners und VM_PCS7, wo die Referenzstation des Planers in PCS 7 läuft. Aufgebaut wie eine Leitwarte mit sechs Anlagenfenstern.">
 <style>
 /* VOICE  sachlich wie eine gute Anlagendokumentation, Arbeit statt Werbung
    IDEA   die Startseite ist eine Leitwarte: sechs Anlagenfenster nebeneinander, jedes zeigt sein laufendes Fliessbild
@@ -58,6 +58,7 @@ nav .vmk{font-family:Consolas,"Cascadia Mono",monospace;font-size:16px;font-weig
 .btn:hover{filter:brightness(1.1)}
 .vm .win{background:#0b161b}
 .vm .win img{aspect-ratio:952/619;background:#c4c4c4}
+.vm .kw img{aspect-ratio:960/480;background:#0b161b}
 /* PCS 7-Planer: Video eines simulierten Bedieners */
 .plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:28px 48px;align-items:center}
 .plan ul{margin:0 0 14px;padding-left:22px;max-width:60ch}
@@ -98,7 +99,7 @@ nav .vmk{font-family:Consolas,"Cascadia Mono",monospace;font-size:16px;font-weig
 
 <header class="band top">
  <a href="#anlagen" aria-label="SLITek, zum Anfang"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
- <nav aria-label="Seiten"><a href="#anlagen">Anlagen</a><a href="#planer">Planer</a><a class="vmk" href="vm-pcs7/">VM_PCS7</a><a href="#kontakt">Kontakt</a></nav>
+ <nav aria-label="Seiten"><a href="#anlagen">Anlagen</a><a href="#verbund">Klärwerke</a><a href="#planer">Planer</a><a class="vmk" href="vm-pcs7/">VM_PCS7</a><a href="#kontakt">Kontakt</a></nav>
 </header>
 
 <main>
@@ -113,6 +114,16 @@ nav .vmk{font-family:Consolas,"Cascadia Mono",monospace;font-size:16px;font-weig
   <li><a class="win" href="pharma/"><span class="bar"><h2>Pharmaanlage</h2><span class="run">läuft</span></span><img src="img/pharma.webp" width="960" height="518" alt="" loading="lazy"><span class="cap">Antikörper aus Zellkultur: Bioreaktor, Ernte, Chromatographie, UF/DF und Abfüllung, gefahren als Charge.<b>Zur Pharmaanlage</b></span></a></li>
   <li><a class="win" href="compound/"><span class="bar"><h2>Compoundieranlage</h2><span class="run">läuft</span></span><img src="img/compound.webp" width="960" height="518" alt="" loading="lazy"><span class="cap">Kabelmischungen: Saugwaage, Innenmischer mit Ablaufkette, Extruder, Granulator, Kühlrinne und Sieb.<b>Zur Compoundieranlage</b></span></a></li>
  </ul>
+</div></section>
+
+<section id="verbund" class="band alt"><div class="in vm">
+ <div>
+  <h2>Klärwerksverbund: vier Kläranlagen, eine Leitwarte</h2>
+  <p>PCS 7 in den großen Kläranlagen, S7-1500 und S7-1200 in Pumpwerken und Regenbecken, verbunden über einen Glasfaserring und Mobilfunk mit VPN. Die Übersicht rechnet live: Regen zieht über den Verbund, die Verbundsteuerung leitet zur Anlage mit freier Kapazität über, nachts alarmiert sie die Bereitschaft.</p>
+  <p>Glasfaserschnitt, Funkausfall, Stromausfall, Angriff und Fernwartung lassen sich auslösen; der Netzplan mit Zonen nach IEC 62443 zeigt sie mit.</p>
+  <a class="btn" href="klaerwerke/">Zum Klärwerksverbund</a>
+ </div>
+ <a class="win kw" href="klaerwerke/" tabindex="-1" aria-hidden="true"><span class="bar"><span>Übersicht Verbund: Regen, Überleitung Nord → Mitte</span><span class="run">läuft</span></span><img src="img/klaerwerke.webp" width="960" height="480" alt="" loading="lazy"></a>
 </div></section>
 
 <section id="planer" class="band"><div class="in plan">

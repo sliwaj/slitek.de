@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klärwerksverbund in PCS 7 – SLITek</title>
+<meta name="description" content="Klärwerksverbund als bedienbare Leitwarten-Übersicht: vier Kläranlagen, Pumpwerke und Regenbecken mit SIMATIC PCS 7 und S7, verbunden über Glasfaserring und Mobilfunk mit VPN, Zonen nach IEC 62443.">
+<style>
+/* VOICE  sachlich wie eine gute Anlagendokumentation, Arbeit statt Werbung
+   IDEA   die Seite ist das Uebersichtsbild einer Verbund-Leitwarte: alles rechnet live und laesst sich stoeren
+   PICTURE Karte des Verbunds mit Fluss, Kanaelen, LWL-Ring und Funkstrecken, daneben das Bedienbild, darunter die Meldefolge
+   COLOUR wie die Startseite: Nachtblau, Petrol aus dem Logo; Signalfarben nur fuer Zustaende
+   TYPE   Barlow Semi Condensed fuer Ueberschriften, Barlow fuer Text
+   LAYOUT Karte und Bedienbild nebeneinander, am Telefon untereinander (Karte waagerecht verschiebbar) */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1418);--ink:light-dark(#15202b,#e4ecef);--mut:light-dark(#4a5a66,#9fb0ba);
+--line:light-dark(#d3dce1,#26363e);--alt:light-dark(#f1f5f6,#111d23);--pet:light-dark(#0b7c84,#3cc4c4);
+--hero:light-dark(#0f1d24,#071014)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1320px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,52px);max-width:26ch}
+h2{font-size:clamp(28px,3.2vw,40px);margin-bottom:14px;max-width:30ch}
+h3{font-size:22px;letter-spacing:0;margin-bottom:6px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--pet)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--pet);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:14px}
+.top .logo{height:38px;width:auto;display:block}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);text-decoration:none;font-weight:500;border-radius:4px}
+nav a:hover{background:var(--alt)}
+.hero{background:var(--hero);color:#eef3f5}
+.hero .lead{color:#b9c8d0;font-size:18px;margin:14px 0 0;max-width:80ch}
+.alt{background:var(--alt)}
+/* Leitwarte */
+.lw{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;margin-top:28px;color:#e4ecef}
+.kart,.fp,.meld{background:#0b161b;border:1px solid #2a3f48;border-radius:6px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.kart{grid-column:1}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:8px 12px;background:#16282f;border-bottom:1px solid #2a3f48}
+.bar .ti{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-size:20px;font-weight:600}
+.bar .re{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.uhr{font-family:Consolas,"Cascadia Mono",monospace;font-size:19px;font-weight:600}
+.chip{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:13px;font-size:14px;background:#1d343c;color:#cfe0e6}
+.chip.n{background:#2b2556;color:#d8d0ff}
+.scroll{overflow-x:auto}
+#karte{display:block;width:100%;min-width:720px;height:auto;font-family:Barlow,"Segoe UI",Arial,sans-serif;user-select:none}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 12px;font-size:14px;color:#9fb0ba;border-top:1px solid #1d2d34}
+.leg i{display:inline-block;width:26px;height:0;margin-right:7px;vertical-align:middle;border-top:3px solid}
+.leg .l1{border-color:#3cc4c4}.leg .l2{border-top:2px dashed #35d06a}.leg .l3{border-top:5px solid #3d5560}.leg .l4{border-top:4px dashed #b07a3c}
+.kz{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:#2a3f48;border-top:1px solid #2a3f48}
+.kz div{background:#0f1d24;padding:8px 12px}
+.kz small{display:block;color:#9fb0ba;font-size:13px;line-height:1.3}
+.kz b{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.kz em{font-style:normal;font-size:13px;color:#e0b43c}
+.steu{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid #2a3f48;background:#0d1a20}
+.steu button,.reg button,.meld button{min-height:40px;padding:0 14px;border-radius:4px;border:1px solid #2f5a63;background:#13262d;color:#e4ecef;font:inherit;font-size:15px;cursor:pointer}
+.steu button:hover,.reg button:hover,.meld button:hover{border-color:#3cc4c4}
+.steu button[aria-pressed=true]{background:#4a1c22;border-color:#e5484d}
+.reg{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 12px;border-top:1px solid #2a3f48;font-size:15px;color:#cfe0e6}
+.reg label{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.reg input[type=checkbox]{width:20px;height:20px;accent-color:#3cc4c4}
+.reg select{min-height:36px;background:#13262d;color:#e4ecef;border:1px solid #2f5a63;border-radius:4px;font:inherit;font-size:15px;padding:0 6px}
+.fp{grid-column:2;grid-row:1 / span 2;align-self:start}
+.fp .kk{font-family:Consolas,"Cascadia Mono",monospace;font-size:14px;color:#9fb0ba}
+.fp h3{font-size:21px;margin:0}
+.fp dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 12px;margin:12px 14px;font-size:14.5px;line-height:1.35}
+.fp dt{color:#9fb0ba}
+.fp dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.fp .le dd{text-align:left}
+.fp h4{margin:14px 14px 0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#3cc4c4}
+.fp .hin{margin:10px 14px 0;font-size:14px;color:#9fb0ba}
+.fp .gut{color:#35d06a}.fp .war{color:#e0b43c}.fp .bos{color:#ff6b70}
+.meld{grid-column:1 / -1}
+.meld .bar{gap:10px}
+.meld .sc{overflow-x:auto;max-height:310px;overflow-y:auto}
+.meld table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+.meld th,.meld td{padding:5px 10px;border-top:1px solid #1d2d34;text-align:left;vertical-align:top}
+.meld th{position:sticky;top:0;color:#9fb0ba;font-weight:500;background:#13232a;border-top:0}
+.meld td:first-child{font-family:Consolas,"Cascadia Mono",monospace;white-space:nowrap;border-left:4px solid #3d5560}
+.meld tr.Alarm td:first-child{border-left-color:#e5484d}.meld tr.Warnung td:first-child{border-left-color:#e0b43c}.meld tr.Sicherheit td:first-child{border-left-color:#9b87f5}
+.meld tr.offen td{color:#fff;font-weight:600}
+.meld tr.offen td:nth-child(2)::after{content:" · offen";color:#ff6b70;font-weight:500}
+.meld .zahl{color:#b9c8d0;font-size:15px}
+/* Karte (SVG) */
+#karte text{fill:#e4ecef;font-size:14px}
+#karte .t2{fill:#b9c8d0;font-size:13px}
+#karte .tk{fill:#8fa3ad;font-size:11.5px;font-family:Consolas,"Cascadia Mono",monospace}
+#karte .tl{fill:#7f97a2;font-size:12px;font-style:italic}
+#karte .fl1{fill:none;stroke:#163a4c;stroke-width:16;stroke-linecap:round}
+#karte .fl2{fill:none;stroke:#2c6f90;stroke-width:2.5;stroke-dasharray:20 12;animation:fl 4s linear infinite}
+#karte .rohr{fill:none;stroke:#34505b;stroke-width:6;stroke-linecap:round}
+#karte .fluss{fill:none;stroke:#7cc7e6;stroke-width:2.5;stroke-dasharray:8 8;opacity:0}
+#karte .fluss.an,#karte .fluss.rueck{opacity:1;animation:fl .9s linear infinite}
+#karte .fluss.rueck{animation-direction:reverse}
+#karte .abl{fill:none;stroke:#2d6681;stroke-width:2}
+#karte .ent{fill:none;stroke:#3d5560;stroke-width:3;stroke-dasharray:3 4}
+#karte .ent.an{stroke:#b07a3c;stroke-width:6;stroke-dasharray:10 6;animation:fl .55s linear infinite}
+#karte .wolke{fill:#8a5a2a;opacity:0}
+#karte .lwl{fill:none;stroke:#3cc4c4;stroke-width:3}
+#karte .lwl.weg{stroke:#e5484d;stroke-dasharray:6 6}
+#karte .schnitt{stroke:#ff6b70;stroke-width:3.5;display:none}
+#karte .schnitt.an{display:inline}
+#karte .kn{cursor:pointer;outline:none}
+#karte .box{fill:#12232a;stroke:#2f4a54;stroke-width:1.5}
+#karte .kopf{fill:#1b3640}
+#karte .kn:hover .box,#karte .kn:focus-visible .box,#karte .kn:hover .pu,#karte .kn:focus-visible .pu,#karte .kn:hover .bk,#karte .kn:focus-visible .bk{stroke:#7fe0e0}
+#karte .kn.sel .box,#karte .kn.sel .bk{stroke:#3cc4c4;stroke-width:3}
+#karte .kn.sel .pu{stroke-width:4}
+#karte .kn.stale text{fill:#6f8189}
+#karte .sd{fill:#35d06a}#karte .sd.w{fill:#e0b43c}#karte .sd.a{fill:#ff5a60}#karte .sd.g{fill:#6c7d86}
+#karte .lt{fill:#0f3a40;stroke:#3cc4c4;stroke-width:1}
+#karte .lt+text{fill:#bff0f0;font-size:12px}
+#karte .pu{fill:#1d2f36;stroke:#5f7680;stroke-width:2}
+#karte .pu.an{fill:#16683a;stroke:#35d06a}
+#karte .pu.st{fill:#5a1d22;stroke:#ff5a60}
+#karte .psym{fill:none;stroke:#e4ecef;stroke-width:1.6}
+#karte .bk{fill:#0f1d24;stroke:#5f7680;stroke-width:1.5}
+#karte .wa{fill:#2b7fa6}
+#karte .ant path{fill:none;stroke:#35d06a;stroke-width:1.8;stroke-linecap:round}
+#karte .ant .w{animation:puls 2.2s ease-out infinite}
+#karte .ant .w2{animation-delay:.35s}
+#karte .ant.weg path{stroke:#ff5a60}#karte .ant.weg .w{animation:none;opacity:.25}
+#karte .ant.nach path{stroke:#e0b43c}
+#karte .nacht{fill:#02060a;opacity:0;transition:opacity 1.2s;pointer-events:none}
+#karte .nacht.an{opacity:.42}
+#karte .dp{fill:#b4f7f7}
+#karte .bc{fill:#13232a;stroke:#2f4a54}
+#karte .regen{pointer-events:none}
+@keyframes fl{to{stroke-dashoffset:-32}}
+@keyframes puls{0%{opacity:1}70%,100%{opacity:.15}}
+/* Netzplan */
+.netz{margin-top:22px;background:#0b161b;border:1px solid #2a3f48;border-radius:6px;overflow:hidden;color:#e4ecef}
+#topo{display:block;width:100%;min-width:760px;height:auto;font-family:Barlow,"Segoe UI",Arial,sans-serif}
+#topo text{fill:#e4ecef;font-size:13.5px}
+#topo .s{fill:#9fb0ba;font-size:11.5px}
+#topo .zo rect{fill:rgba(60,196,196,.035);stroke:#2f4a54;stroke-dasharray:5 4}
+#topo .zo text{fill:#3cc4c4;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+#topo .b{fill:#12232a;stroke:#35525d}
+#topo .ln{fill:none;stroke:#5f7680;stroke-width:2}
+#topo .ring{fill:none;stroke:#3cc4c4;stroke-width:3.5}
+#topo .ring.weg{stroke:#e5484d;stroke-dasharray:7 6}
+#topo .vpn{fill:none;stroke:#35d06a;stroke-width:2;stroke-dasharray:5 4}
+#topo .wolke{fill:#16303a;stroke:#3d6f7d}
+#topo .rem{fill:none;stroke:#e0b43c;stroke-width:4;stroke-dasharray:10 6;animation:fl .8s linear infinite;display:none}
+#topo .rem.an{display:inline}
+#topo .ang{fill:none;stroke:#ff5a60;stroke-width:3;stroke-dasharray:6 5;animation:fl .6s linear infinite;display:none}
+#topo .ang.an,#topo .angt.an,#topo .rt.an{display:inline}
+#topo .angt,#topo .rt{display:none}
+#topo .angt{fill:#ff8a8e;font-weight:600}
+#topo .rt{fill:#ffb3b5}
+#topo .sd{fill:#35d06a}#topo .sd.a{fill:#ff5a60}#topo .sd.w{fill:#e0b43c}
+.nleg{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 12px;font-size:14px;color:#9fb0ba;border-top:1px solid #1d2d34}
+/* Text */
+.zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 44px;margin-top:22px}
+.drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 36px;margin-top:24px}
+.drei p,.zwei p{font-size:16px;color:var(--mut);margin:0}
+.drei h3,.zwei h3{color:var(--ink)}
+.tab{overflow-x:auto;margin-top:18px}
+.tab table{width:100%;border-collapse:collapse;font-size:16px;min-width:760px}
+.tab th,.tab td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tab th{font-weight:600;color:var(--mut);font-size:14px;text-transform:uppercase;letter-spacing:.05em}
+.tab td:first-child{font-weight:600;white-space:nowrap}
+.tick{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 30px}
+.tick li{padding-left:30px;position:relative}
+.tick li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:18px;border-radius:4px;background:var(--pet)}
+.tick li::after{content:"";position:absolute;left:5px;top:8px;width:6px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.tick b{display:block;font-weight:600}
+.tick span{font-size:16px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:4px;background:#0b7c84;color:#fff;text-decoration:none;font-weight:500}
+.btn:hover{filter:brightness(1.1)}
+.cta{background:#0b7c84;color:#fff}
+.cta a{color:#fff}
+.kon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:start}
+.kon dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px 18px;margin:0}
+.kon dt{font-weight:600}
+.kon dd{margin:0;color:#fff}
+.foot{font-size:15px;color:var(--mut)}
+.foot .row{display:flex;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
+.foot .logo{height:30px;width:auto}
+.foot p{margin:0 0 6px}
+@media(max-width:1100px){.lw{grid-template-columns:minmax(0,1fr)}.fp{grid-column:1;grid-row:auto}.kz{grid-template-columns:repeat(3,minmax(0,1fr))}.tick,.drei{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.zwei,.drei,.tick,.kon{grid-template-columns:minmax(0,1fr)}.kz{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#karte *,#topo *{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs><clipPath id="karm"><rect x="300" y="28" width="90" height="72"/></clipPath>
+ <symbol id="lg" viewBox="0 0 520 100">
+  <rect width="100" height="100" rx="22" fill="#0b7c84"/>
+  <g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g>
+  <g transform="translate(128 0)" fill="none" stroke-width="14">
+   <g style="stroke:var(--l1)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g>
+   <g style="stroke:var(--l2)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#karm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g>
+  </g>
+ </symbol></defs>
+</svg>
+
+<header class="band top">
+ <a href="../" aria-label="SLITek, zur Startseite"><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)"><use href="#lg"/></svg></a>
+ <nav aria-label="Seiten"><a href="#verbund">Übersicht</a><a href="#leittechnik">Leittechnik</a><a href="#vernetzung">Vernetzung</a><a href="#anforderungen">Anforderungen</a><a href="../">Anlagen</a><a href="#kontakt">Kontakt</a></nav>
+</header>
+
+<main>
+<section id="verbund" class="band hero"><div class="in">
+ <h1>Klärwerksverbund: vier Kläranlagen, eine Leitwarte</h1>
+ <p class="lead">Ein Abwasserverband mit vier Kläranlagen, Pumpwerken und Regenüberlaufbecken, geführt aus einer Leitwarte. SIMATIC PCS 7 in den beiden großen Anlagen, S7-1500 und S7-1200 draußen, verbunden über einen Glasfaserring und Mobilfunk mit VPN. Die Übersicht rechnet live mit Tagesgang, Regen, Pumpen, Becken und Energie. Regen, Glasfaserschnitt, Funkausfall, Stromausfall, Angriff oder Fernwartung auslösen und zusehen, was Leittechnik und Netz daraus machen. Ein Klick auf ein Objekt zeigt rechts sein Bedienbild.</p>
+
+ <div class="lw">
+  <div class="kart">
+   <div class="bar"><span class="ti">Übersicht Verbund</span><span class="re"><span class="chip" id="bes">Leitwarte besetzt</span><span class="uhr" id="uhr">09:00</span></span></div>
+   <div class="scroll"><svg id="karte" viewBox="0 100 1000 500" role="group" aria-label="Karte des Klärwerksverbunds"></svg></div>
+   <div class="leg"><span><i class="l1"></i>LWL-Ring (Anlagenbus)</span><span><i class="l2"></i>Mobilfunk mit VPN (Antenne an der Station)</span><span><i class="l3"></i>Kanal, Überleitung</span><span><i class="l4"></i>Entlastung in den Vorfluter</span></div>
+   <div class="kz" aria-live="off">
+    <div><small>Zulauf Verbund</small><b id="kzq">–</b></div>
+    <div><small>Entlastung heute</small><b id="kze">–</b> <em id="kze0"></em></div>
+    <div><small>Überleitung</small><b id="kzu">–</b></div>
+    <div><small>Strom Verbund, davon BHKW</small><b id="kzp">–</b></div>
+    <div><small>Stationen online</small><b id="kzn">–</b></div>
+   </div>
+   <div class="steu" role="group" aria-label="Ereignisse auslösen">
+    <button type="button" id="e-regen" aria-pressed="false">Starkregen</button>
+    <button type="button" id="e-lwl" aria-pressed="false">Glasfaser Mitte–Nord trennen</button>
+    <button type="button" id="e-lte" aria-pressed="false">Mobilfunk Ost ausfallen lassen</button>
+    <button type="button" id="e-strom" aria-pressed="false">Stromausfall PW Nord-West</button>
+    <button type="button" id="e-angr">Zugriff aus dem Internet</button>
+    <button type="button" id="e-fern">Fernwartung anfordern</button>
+   </div>
+   <div class="reg">
+    <label><input type="checkbox" id="verbund" checked> Verbundsteuerung (Überleitung nach freier Kapazität)</label>
+    <label>Zeitraffer <select id="tempo"><option value="1">1 s = 1 min</option><option value="5" selected>1 s = 5 min</option><option value="15">1 s = 15 min</option></select></label>
+    <button type="button" id="nacht">Zur Nacht springen</button>
+    <button type="button" id="neu">Zurücksetzen</button>
+   </div>
+  </div>
+
+  <aside class="fp" aria-live="polite">
+   <div class="bar"><h3 id="fpn">Kläranlage Mitte</h3><span class="kk" id="fpk">KA1</span></div>
+   <dl id="fpw"></dl>
+   <h4>Leittechnik</h4>
+   <dl id="fpl" class="le"></dl>
+   <p class="hin" id="fph"></p>
+  </aside>
+
+  <div class="meld">
+   <div class="bar"><span class="ti">Meldefolge</span><span class="re"><span class="zahl" id="moffen">0 offen</span><button type="button" id="quit">Quittieren</button></span></div>
+   <div class="sc"><table><thead><tr><th>Zeit</th><th>Klasse</th><th>Quelle</th><th>Meldung</th></tr></thead><tbody id="mtab"></tbody></table></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="leittechnik" class="band"><div class="in">
+ <h2>Leittechnik: PCS 7 in den großen Anlagen, S7 draußen</h2>
+ <p>Die beiden großen Kläranlagen laufen mit SIMATIC PCS 7 an einem gemeinsamen Anlagenbus, die kleineren mit S7-1500, Pumpwerke und Becken mit S7-1200. In der Leitwarte sieht das alles gleich aus: dieselben Bildbausteine und Faceplates, eine Meldefolge mit denselben Meldeklassen, ein Archiv.</p>
+ <div class="tab"><table>
+  <thead><tr><th>Anlage</th><th>Größe</th><th>Steuerung</th><th>Bedienung</th><th>Anbindung</th></tr></thead>
+  <tbody>
+   <tr><td>Kläranlage Mitte</td><td>120.000 EW, Faulung mit BHKW</td><td>PCS 7, AS 410-5H redundant, ET 200SP HA an PROFINET (Systemredundanz R1)</td><td>Leitwarte: OS-Server redundant, OS-Clients, Großbild</td><td>LWL-Ring; Zentrale für alle Außenstellen</td></tr>
+   <tr><td>Kläranlage Nord</td><td>35.000 EW</td><td>PCS 7, AS 410-5H, ET 200SP HA</td><td>OS-Client vor Ort</td><td>LWL-Ring, Anlagenbus</td></tr>
+   <tr><td>Kläranlage Süd</td><td>20.000 EW</td><td>S7-1500 (TIA Portal), ET 200SP</td><td>Bedienpanel vor Ort</td><td>LWL-Ring, IEC 60870-5-104</td></tr>
+   <tr><td>Kläranlage Ost</td><td>6.000 EW, unbesetzt</td><td>S7-1500 mit Fernwirkbaugruppe TIM 1531 IRC</td><td>Bedienpanel vor Ort</td><td>Mobilfunk LTE/5G mit VPN, IEC 60870-5-104, Datenpuffer</td></tr>
+   <tr><td>Pumpwerke (4)</td><td>70–900 m³/h</td><td>S7-1200 mit CP 1243-8 IRC</td><td>Vor-Ort-Bedienung</td><td>Mobilfunk mit VPN, Zeitstempel, Pufferung</td></tr>
+   <tr><td>Regenüberlaufbecken (3)</td><td>900–2.500 m³</td><td>S7-1200; kleine Messstellen auch RTU3030C mit Batterie</td><td>–</td><td>Mobilfunk mit VPN</td></tr>
+  </tbody>
+ </table></div>
+ <div class="drei">
+  <div><h3>Ein Projekt für den Verbund</h3><p>PCS 7-Multiprojekt mit einem Projekt je Kläranlage und einer gemeinsamen Stammdatenbibliothek: Messstellentypen für Pumpe, Schieber, Gebläse und Messung, Massendaten über den Import-Export-Assistenten. Solche Dateien schreibt der <a href="../planer/">PCS 7-Planer</a>.</p></div>
+  <div><h3>Außenstellen über PCS 7 TeleControl</h3><p>Fernwirkstationen kommen über IEC 60870-5-104 ins Leitsystem: Werte und Meldungen mit dem Zeitstempel der Außenstelle, Befehle mit Rückmeldung, bei Verbindungsausfall gepuffert und nachgeladen.</p></div>
+  <div><h3>Redundant, wo es zählt</h3><p>AS 410-5H als redundantes Paar mit ET 200SP HA an PROFINET, OS-Server doppelt, Anlagen- und Terminalbus als Ring. Pumpwerke mit USV für Steuerung und Router, Notstrom für die Pumpen.</p></div>
+  <div><h3>Diagnose und Wartung</h3><p>Die Maintenance Station zeigt Baugruppen, Feldgeräte und Netzkomponenten in einem Bild. Gewartet wird nach Zustand statt nach Kalender.</p></div>
+  <div><h3>Archiv und Berichte</h3><p>Process Historian als Langzeitarchiv, Berichte über den Information Server: Betriebstagebuch, Eigenkontrolle, Ablaufwerte, Energie. Um Mitternacht schreibt die Übersicht oben die Tageswerte.</p></div>
+  <div><h3>Test und Schulung in der Simulation</h3><p>Mit SIMIT laufen Anlage und Kanalnetz virtuell: Inbetriebnahme vor der Baustelle, Schulung der Bereitschaft an Störfällen wie in der Übersicht oben.</p></div>
+ </div>
+</div></section>
+
+<section id="vernetzung" class="band alt"><div class="in">
+ <h2>Vernetzung: Glasfaserring, Mobilfunk mit VPN, Zonen nach IEC 62443</h2>
+ <p>Der Netzplan zeigt dieselben Ereignisse wie die Übersicht: ein getrennter Ring, ein Funkausfall, ein abgewiesener Zugriff oder eine freigegebene Fernwartung erscheinen hier mit.</p>
+ <div class="netz"><div class="scroll">
+ <svg id="topo" viewBox="0 0 1000 560" role="img" aria-labelledby="topo-t">
+  <title id="topo-t">Netzplan des Verbunds: Zonen, Firewalls, LWL-Ring und Außenstellen über Mobilfunk</title>
+  <defs><symbol id="fw" viewBox="0 0 28 22"><rect x=".5" y=".5" width="27" height="21" rx="2" fill="#4a2418" stroke="#e0784c"/><path d="M0 7.5H28M0 14.5H28M9 0V7.5M19 7.5V14.5M9 14.5V22" stroke="#e0784c" stroke-width="1.2"/></symbol></defs>
+  <g class="zo">
+   <rect x="20" y="20" width="230" height="135" rx="8"/><text x="32" y="40">Internet / Mobilfunk</text>
+   <rect x="300" y="20" width="420" height="135" rx="8"/><text x="312" y="40">DMZ</text>
+   <rect x="770" y="20" width="210" height="135" rx="8"/><text x="782" y="40">Büro-IT</text>
+   <rect x="200" y="190" width="780" height="112" rx="8"/><text x="212" y="210">Leitsystem · Terminalbus</text>
+   <rect x="200" y="318" width="780" height="128" rx="8"/><text x="212" y="338">Verbundnetz · Anlagenbus im LWL-Ring</text>
+   <rect x="200" y="460" width="780" height="92" rx="8"/><text x="212" y="480">Feldebene je Anlage</text>
+   <rect x="20" y="190" width="170" height="362" rx="8"/><text x="32" y="210">Außenstellen</text>
+  </g>
+  <!-- Internet -->
+  <path class="wolke" d="M62 98a17 17 0 0 1 6-33a24 24 0 0 1 45-9a19 19 0 0 1 33 7a16 16 0 0 1 12 35z"/>
+  <text x="110" y="85" text-anchor="middle">Mobilfunk</text><text class="s" x="110" y="99" text-anchor="middle">LTE/5G</text>
+  <rect class="b" x="132" y="112" width="104" height="32" rx="4"/><text x="184" y="126" text-anchor="middle">Wetterdienst</text><text class="s" x="184" y="139" text-anchor="middle">Radar-Vorhersage</text>
+  <!-- DMZ -->
+  <path class="ln" d="M306 122H706"/>
+  <path class="ln" d="M359 100V122M461 100V122M563 100V122M665 100V122"/>
+  <rect class="b" x="312" y="52" width="94" height="48" rx="4"/><text x="359" y="72" text-anchor="middle">VPN-Server</text><text class="s" x="359" y="88" text-anchor="middle">Fernzugang</text>
+  <rect class="b" x="414" y="52" width="94" height="48" rx="4"/><text x="461" y="72" text-anchor="middle">Archiv-Spiegel</text><text class="s" x="461" y="88" text-anchor="middle">Historian</text>
+  <rect class="b" x="516" y="52" width="94" height="48" rx="4"/><text x="563" y="72" text-anchor="middle">Berichte</text><text class="s" x="563" y="88" text-anchor="middle">Web, OPC UA</text>
+  <rect class="b" x="618" y="52" width="94" height="48" rx="4"/><text x="665" y="72" text-anchor="middle">Patches</text><text class="s" x="665" y="88" text-anchor="middle">Virenschutz</text>
+  <!-- Internet - FW - DMZ - FW - Buero -->
+  <path class="ln" d="M160 78H261M289 78H306V122"/>
+  <path class="ln" d="M236 128H250V84H261"/>
+  <use href="#fw" x="261" y="67" width="28" height="22"/>
+  <path class="ln" d="M706 122V78H737M765 78H790"/>
+  <use href="#fw" x="737" y="67" width="28" height="22"/>
+  <text x="790" y="64">Betriebsleitung, Labor,</text><text x="790" y="82">Verwaltung: lesen Archiv</text><text x="790" y="100">und Berichte nur in der DMZ</text>
+  <text class="s" x="790" y="128">kein Weg ins Leitsystem</text>
+  <!-- DMZ - FW - Leitsystem -->
+  <path class="ln" d="M510 122V161M510 183V287"/>
+  <use href="#fw" x="496" y="161" width="28" height="22"/>
+  <!-- Leitsystem -->
+  <path class="ln" d="M230 287H950M286 271V287M436 271V287M586 271V287M736 271V287M886 271V287"/>
+  <rect class="b" x="215" y="222" width="142" height="49" rx="4"/><text x="286" y="242" text-anchor="middle">OS-Server A | B</text><text class="s" x="286" y="259" text-anchor="middle">redundant, TeleControl</text>
+  <rect class="b" x="365" y="222" width="142" height="49" rx="4"/><text x="436" y="242" text-anchor="middle">Engineering Station</text><text class="s" x="436" y="259" text-anchor="middle">Multiprojekt, SIMIT</text>
+  <rect class="b" x="515" y="222" width="142" height="49" rx="4"/><text x="586" y="242" text-anchor="middle">Maintenance Station</text><text class="s" x="586" y="259" text-anchor="middle">Asset Management</text>
+  <rect class="b" x="665" y="222" width="142" height="49" rx="4"/><text x="736" y="242" text-anchor="middle">Process Historian</text><text class="s" x="736" y="259" text-anchor="middle">Langzeitarchiv</text>
+  <rect class="b" x="815" y="222" width="142" height="49" rx="4"/><text x="886" y="242" text-anchor="middle">Domäne, NTP</text><text class="s" x="886" y="259" text-anchor="middle">GPS-Uhr, Zeit für alle</text>
+  <!-- Ring -->
+  <path class="ln" d="M300 287V352"/>
+  <path class="ring" id="tp-nm" d="M405 372H515"/>
+  <path class="ring" id="tp-sn" d="M665 372H775"/>
+  <path class="ring" id="tp-ms" d="M925 372H950V432H230V372H255"/>
+  <rect class="b" x="255" y="352" width="150" height="40" rx="4"/><text x="330" y="369" text-anchor="middle">Mitte · AS 410-5H</text><text class="s" x="330" y="384" text-anchor="middle">redundant (H-System)</text>
+  <rect class="b" x="515" y="352" width="150" height="40" rx="4"/><text x="590" y="369" text-anchor="middle">Nord · AS 410-5H</text><text class="s" x="590" y="384" text-anchor="middle">OS-Client vor Ort</text>
+  <rect class="b" x="775" y="352" width="150" height="40" rx="4"/><text x="850" y="369" text-anchor="middle">Süd · S7-1500</text><text class="s" x="850" y="384" text-anchor="middle">IEC 104 über LWL</text>
+  <text class="rt" id="tp-rt" x="460" y="414" text-anchor="middle">Mitte–Nord getrennt, Nord über Süd</text>
+  <!-- Feld -->
+  <path class="ln" d="M330 392V494M590 392V494M850 392V494"/>
+  <rect class="b" x="235" y="494" width="190" height="46" rx="4"/><text x="330" y="512" text-anchor="middle">ET 200SP HA · PROFINET R1</text><text class="s" x="330" y="529" text-anchor="middle">Ethernet-APL, PA im Bestand</text>
+  <rect class="b" x="495" y="494" width="190" height="46" rx="4"/><text x="590" y="512" text-anchor="middle">ET 200SP HA · PROFINET</text><text class="s" x="590" y="529" text-anchor="middle">Medienredundanz (MRP-Ring)</text>
+  <rect class="b" x="755" y="494" width="190" height="46" rx="4"/><text x="850" y="512" text-anchor="middle">ET 200SP · PROFINET</text><text class="s" x="850" y="529" text-anchor="middle">Bedienpanel vor Ort</text>
+  <!-- Aussenstellen -->
+  <path class="vpn" d="M70 190V104"/>
+  <text class="s" x="78" y="176">VPN-Tunnel, IEC 104</text>
+  <g id="tp-as"></g>
+  <!-- Fernwartung und Angriff -->
+  <path class="rem" id="tp-rem" d="M160 78H261M289 78H306V122H510V161M510 183V287H436V271"/>
+  <path class="ang" id="tp-ang" d="M0 28H244V74H259"/>
+  <text class="angt" id="tp-angt" x="238" y="62" text-anchor="end">abgewiesen</text>
+ </svg></div>
+ <div class="nleg"><span>Gestrichelt grün: VPN-Tunnel der Außenstellen über Mobilfunk</span><span>Ziegel: Firewall zwischen zwei Zonen</span><span>Gelb: freigegebene Fernwartung</span><span>Rot: abgewiesener Zugriff, gestörte Strecke</span></div>
+ </div>
+ <div class="zwei">
+  <div><h3>Verbundnetz</h3><p>Glasfaserring zwischen Mitte, Nord und Süd. Fällt eine Strecke aus, läuft der Verkehr in die andere Richtung weiter; die Umschaltung dauert Millisekunden (Medienredundanz, MRP oder HRP). Anlagenbus und Terminalbus bleiben getrennt.</p></div>
+  <div><h3>Außenstellen</h3><p>Mobilfunk LTE/5G mit VPN-Tunnel zum VPN-Server in der DMZ, gern über ein privates APN. Die Außenstelle baut den Tunnel selbst auf; offene Ports nach außen gibt es nicht.</p></div>
+  <div><h3>Lückenlose Daten</h3><p>Zeitstempel an der Quelle, Pufferung bei Verbindungsausfall, Nachladen ins Archiv. Alle Geräte holen die Uhrzeit per NTP von einer GPS-Uhr, Meldefolgen aus verschiedenen Anlagen passen damit zusammen.</p></div>
+  <div><h3>Zonen und Übergänge</h3><p>Feld und Steuerung je Anlage, Leitsystem, DMZ, Büro, Internet. Dazwischen Firewalls, die nur die nötigen Verbindungen erlauben. Vom Büro und aus dem Internet führt kein direkter Weg ins Leitsystem.</p></div>
+  <div><h3>Fernzugang</h3><p>Nur über den VPN-Server in der DMZ (zum Beispiel SINEMA Remote Connect): persönliches Konto, Zwei-Faktor, Freigabe durch Leitwarte oder Bereitschaft, zeitlich begrenzt, protokolliert.</p></div>
+  <div><h3>Daten nach oben</h3><p>Ein Spiegel des Archivs in der DMZ versorgt Büro, Berichte und Auswertungen (OPC UA, Web). Ins Leitsystem schreibt von dort niemand.</p></div>
+  <div><h3>Überwachung</h3><p>Ein Netzmanagement (SNMP, zum Beispiel SINEC NMS) zeigt Switche, Router und die Mobilfunkqualität; eine Anomalieerkennung meldet unbekannte Teilnehmer und Verbindungen.</p></div>
+  <div><h3>Pflege und Rahmen</h3><p>Patches und Virenschutz zentral, freigegeben nach der Verträglichkeitsliste des Herstellers; Datensicherung getrennt aufbewahrt und zur Probe zurückgespielt. Rahmen: IEC 62443, Branchenstandard B3S Wasser/Abwasser (DWA-M 1060), NIS2.</p></div>
+ </div>
+</div></section>
+
+<section id="anforderungen" class="band"><div class="in">
+ <h2>Was man von einem Klärwerksverbund erwartet</h2>
+ <p>Die Liste, an der sich Planung und Abnahme messen lassen. Fast alles davon lässt sich oben in der Übersicht auslösen.</p>
+ <ul class="tick">
+  <li><b>Eine Leitwarte für alles</b><span>Tagsüber besetzt, nachts übernimmt die Bereitschaft mit dem Tablet über VPN.</span></li>
+  <li><b>Alarmierung mit Eskalation</b><span>Meldung per App, SMS oder Anruf; quittiert niemand, wird die nächste Stufe alarmiert.</span></li>
+  <li><b>Verbundsteuerung bei Regen</b><span>Radar-Vorhersage, Beckenbewirtschaftung, Überleitung zur Anlage mit freier Kapazität: weniger Entlastung in den Fluss.</span></li>
+  <li><b>Redundanz</b><span>AS und OS-Server doppelt, Netz als Ring, USV und Notstrom in den Pumpwerken.</span></li>
+  <li><b>Autarke Außenstellen</b><span>Jede Station regelt allein weiter, wenn die Verbindung fehlt, und lädt danach nach.</span></li>
+  <li><b>Lückenlose Daten</b><span>Zeitstempel an der Quelle, Pufferung, Langzeitarchiv, synchrone Uhren.</span></li>
+  <li><b>Berichte für Behörde und Betrieb</b><span>Betriebstagebuch, Eigenkontrolle, Ablaufwerte, Entlastungen, Energie.</span></li>
+  <li><b>Energiemanagement</b><span>Die Belüftung braucht meist mehr als die Hälfte des Stroms: Sauerstoff nach Ammonium geführt, BHKW aus Faulgas.</span></li>
+  <li><b>Asset Management</b><span>Diagnose von Baugruppen, Feldgeräten und Netz; Wartung nach Zustand.</span></li>
+  <li><b>IT-Sicherheit</b><span>Zonen, Firewalls, Fernzugang mit Zwei-Faktor, Patches, Datensicherung, Anomalieerkennung.</span></li>
+  <li><b>Einheitliches Engineering</b><span>Messstellentypen für alle Anlagen, Massendaten per Import, Test in der Simulation.</span></li>
+  <li><b>Mobil, aber sicher</b><span>Bedienen vom Tablet nur mit Rolle, Rechten und Protokoll.</span></li>
+ </ul>
+</div></section>
+
+<section id="kontakt" class="band cta"><div class="in kon">
+ <div>
+  <h2>Kläranlage oder Verbund automatisieren?</h2>
+  <p>Engineering und Retrofit mit SIMATIC PCS 7, S7 und WinCC: Leittechnik, Fernwirken, Netz und Test in der Simulation.</p>
+  <p><a href="../">Zu den sechs Beispielanlagen</a></p>
+ </div>
+ <dl>
+  <dt>Name</dt><dd>Dipl.-Ing. Janusz Sliwa, SLITek</dd>
+  <dt>Anschrift</dt><dd>Mölderweg 10a, 38159 Vechelde</dd>
+  <dt>Mobil</dt><dd><a href="tel:+4917632023284">0176 32023284</a></dd>
+  <dt>E-Mail</dt><dd><a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a></dd>
+ </dl>
+</div></section>
+</main>
+
+<footer class="band foot"><div class="in row">
+ <div><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)" aria-label="SLITek"><use href="#lg"/></svg><p style="margin-top:10px">Automatisierung und Retrofit</p></div>
+ <div><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="../datenschutz/">Datenschutzerklärung</a><span id="besucher" hidden> · Besucher: <b></b></span></p></div>
+ <div style="max-width:46ch"><p>SIMATIC, PCS 7, WinCC, SCALANCE, SINEMA, SINEC und SIMIT sind Marken der Siemens AG. Der Verbund ist ein ausgedachtes Beispiel mit typischen Größenordnungen, keine ausgeführte Anlage; die Simulation ist vereinfacht.</p></div>
+</div></footer>
+
+<script>
+(()=>{'use strict';
+const NS='http://www.w3.org/2000/svg',$=s=>document.querySelector(s);
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function tx(t,x,y,c,p,anchor){const e=el('text',{x,y},p);if(c)e.setAttribute('class',c);if(anchor)e.setAttribute('text-anchor',anchor);e.textContent=t;return e}
+const fz=(v,d=0)=>Number(v).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const cl=(v,a,b)=>v<a?a:v>b?b:v;
+const BEWEGUNG=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Tagesgang des Trockenwetterzulaufs (Faktor je Stunde, Mittel 1)
+const TAG=[.75,.6,.5,.45,.45,.5,.7,1,1.25,1.4,1.45,1.45,1.4,1.3,1.2,1.1,1.05,1.05,1.1,1.2,1.2,1.1,1,.85];
+function tagf(m){const h=((m/60)%24+24)%24,i=Math.floor(h),f=h-i;return TAG[i]*(1-f)+TAG[(i+1)%24]*f}
+const uhr=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0')};
+const istNacht=m=>{const h=((m/60)%24+24)%24;return h<6||h>=22};
+
+// Klaeranlagen: Einwohnerwerte, befestigte Flaeche (ha), Mischwasserzufluss qm (m3/h), Beckenvolumen vb (m3),
+// Nennleistung Belueftung pb (kW), Lage auf der Karte
+const KA={
+ nord:{n:'Kläranlage Nord',k:'KA2',ew:35000,A:25,qm:700,vb:1200,pb:140,x:150,y:140,w:200,h:100,
+  st:'PCS 7, AS 410-5H, ET 200SP HA an PROFINET',bed:'OS-Client vor Ort, Leitwarte',an:'LWL-Ring, Anlagenbus',becken:'RÜB Nord'},
+ mitte:{n:'Kläranlage Mitte',k:'KA1',ew:120000,A:40,qm:2600,vb:2500,pb:420,x:520,y:140,w:220,h:100,bhkw:600,
+  st:'PCS 7, AS 410-5H redundant, ET 200SP HA an PROFINET (R1)',bed:'Leitwarte: OS-Server redundant, OS-Clients',an:'LWL-Ring; Zentrale, VPN-Server in der DMZ',becken:'RÜB Mitte'},
+ sued:{n:'Kläranlage Süd',k:'KA3',ew:20000,A:14,qm:430,vb:900,pb:80,x:250,y:460,w:200,h:100,
+  st:'S7-1500 (TIA Portal), ET 200SP',bed:'Bedienpanel vor Ort, Leitwarte',an:'LWL-Ring, IEC 60870-5-104',becken:'RÜB Süd'},
+ ost:{n:'Kläranlage Ost',k:'KA4',ew:6000,A:4,qm:130,vb:300,pb:28,x:790,y:140,w:190,h:100,lte:1,
+  st:'S7-1500 mit TIM 1531 IRC',bed:'Bedienpanel vor Ort, unbesetzt',an:'Mobilfunk LTE/5G mit VPN, IEC 60870-5-104',becken:'Becken Ost'}
+};
+const KAS=['nord','mitte','sued','ost'];
+// Regenueberlaufbecken (Karte), gehoeren zum Einzugsgebiet der Kläranlage
+const RUB={
+ rn:{ka:'nord',n:'Regenüberlaufbecken Nord',kurz:'RÜB Nord',k:'KA2-RB1',x:40,y:262,ex:82,ey1:302,ey2:318},
+ rm:{ka:'mitte',n:'Regenüberlaufbecken Mitte',kurz:'RÜB Mitte',k:'KA1-RB1',x:650,y:280,ex:692,ey1:320,ey2:373},
+ rs:{ka:'sued',n:'Regenüberlaufbecken Süd',kurz:'RÜB Süd',k:'KA3-RB1',x:110,y:372,ex:152,ey1:372,ey2:343}
+};
+// Pumpwerke: Zubringer (Anteil am Zulauf) oder Ueberleitung (Menge aus der Verbundsteuerung)
+const PW={
+ pnw:{n:'Pumpwerk Nord-West',kurz:'PW Nord-West',k:'KA2-PW1',ka:'nord',ant:.35,v:60,q1:220,np:2,x:70,y:180},
+ pun:{n:'Pumpwerk Überleitung Nord',kurz:'Überleitung Nord',k:'KA1-PW2',ue:'xN',q1:300,np:3,x:435,y:214},
+ pus:{n:'Pumpwerk Überleitung Süd',kurz:'Überleitung Süd',k:'KA1-PW3',ue:'xS',q1:200,np:2,x:600,y:424},
+ pos:{n:'Pumpwerk Ost',kurz:'PW Ost',k:'KA4-PW1',ka:'ost',ant:.5,v:25,q1:70,np:2,x:900,y:300}
+};
+// Stationen am Mobilfunk (Antenne, Puffer)
+const FUNK=['ost','pnw','pun','pus','pos','rn','rm','rs'];
+const FUNKNAME={ost:'Kläranlage Ost',pnw:'PW Nord-West',pun:'PW Überleitung Nord',pus:'PW Überleitung Süd',pos:'PW Ost',rn:'RÜB Nord',rm:'RÜB Mitte',rs:'RÜB Süd'};
+const FUNKSTEU={ost:'S7-1500, TIM 1531 IRC',pnw:'S7-1200, CP 1243-8 IRC',pun:'S7-1200, CP 1243-8 IRC',pus:'S7-1200, CP 1243-8 IRC',pos:'S7-1200, CP 1243-8 IRC',rn:'S7-1200, CP 1243-8 IRC',rm:'S7-1200, CP 1243-8 IRC',rs:'S7-1200, CP 1243-8 IRC'};
+
+// ---------- Zustand ----------
+let tm,verbund=true,tempo=5,regen,A,B,Q,T,FL,MELD,mid,rem,angr,lwlNM,stromNW,sel='mitte',funk;
+function neuHyd(){const z={xN:0,xS:0};for(const k of KAS)z[k]={V:0,ent:0,entQ:0,qka:0,qin:0,qown:0,qtw:0,qr:0,dr:0};return z}
+function start(){
+ tm=9*60;regen=null;A=neuHyd();B=neuHyd();FL={};MELD=[];mid=0;rem=null;angr=null;lwlNM=true;stromNW='netz';
+ Q={};for(const k of KAS)Q[k]={nh4:.35+.55*tagf(tm)**2,o2:2,os:2,P:0,Pb:0};
+ for(const id in PW)Object.assign(PW[id],{L:.4,an:0,lauf:0,q:0,qin:0});
+ funk={};for(const id of FUNK)funk[id]={ok:true,puf:0,nach:0,snap:null};
+ T={zul:0,ent:0,ent0:0,kwh:0,bh:0,xN:0,xS:0};
+ for(const k of KAS)hydraulik(A,0,verbund),hydraulik(B,0,false);
+ meld('Meldung','Leitwarte','Übersicht gestartet: alle Stationen online, Verbundsteuerung '+(verbund?'ein':'aus'));
+ knoepfe();
+}
+
+// ---------- Regen: eine Zelle zieht von West nach Ost ----------
+const RX0=-260,RV=9,RY=200,RS=160,RI=20;          // Start x, px je Minute, Bahn y, Breite, Spitze mm/h
+const regenX=()=>regen?RX0+RV*(tm-regen.t0):null;
+function regenBei(cx,cy){if(!regen)return 0;const dx=cx-regenX(),dy=cy-RY;return RI*Math.exp(-(dx*dx+dy*dy)/(2*RS*RS))}
+const mitteKA=k=>[KA[k].x+KA[k].w/2,KA[k].y+KA[k].h/2];
+
+// ---------- Hydraulik (A mit Verbundsteuerung nach Einstellung, B immer ohne) ----------
+function hydraulik(z,dtH,mitVerbund){
+ for(const k of KAS){const c=KA[k],s=z[k],[cx,cy]=mitteKA(k);
+  s.qtw=c.ew*.15/24*(tagf(tm)+.25);s.qr=regenBei(cx,cy)*c.A*10;s.qown=s.qtw+s.qr}
+ let xN=0,xS=0;
+ if(mitVerbund){
+  const n=z.nord,m=z.mitte,su=z.sued;
+  xN=Math.min(900,Math.max(0,n.qown-KA.nord.qm)+(n.V>1?300:0),Math.max(0,KA.mitte.qm-m.qown));
+  const raumS=Math.max(0,KA.sued.qm-su.qown)+(su.V<.7*KA.sued.vb?400:0);
+  xS=Math.min(400,Math.max(0,m.qown+xN-KA.mitte.qm)+(m.V>1?200:0),raumS);
+  if(xN<5)xN=0;if(xS<5)xS=0;
+ }
+ z.xN=xN;z.xS=xS;
+ z.nord.qin=z.nord.qown-xN;z.mitte.qin=z.mitte.qown+xN-xS;z.sued.qin=z.sued.qown+xS;z.ost.qin=z.ost.qown;
+ for(const k of KAS){const c=KA[k],s=z[k];s.entQ=0;s.dr=0;
+  if(s.qin>c.qm){s.V+=(s.qin-c.qm)*dtH;s.qka=c.qm;if(s.V>c.vb){s.entQ=dtH>0?(s.V-c.vb)/dtH:0;s.V=c.vb}}
+  else{const d=dtH>0?Math.min(c.qm-s.qin,s.V/dtH):0;s.V-=d*dtH;s.qka=s.qin+d;s.dr=d}
+  if(s.V<.01)s.V=0;s.ent+=s.entQ*dtH}
+}
+
+// ---------- Belebung, Energie ----------
+function qualitaet(dtH){
+ for(const k of KAS){const c=KA[k],s=A[k],q=Q[k],f=tagf(tm);
+  const ziel=.35+.55*f*f+6*Math.max(0,s.qka/c.qm-.62)**1.5;
+  q.nh4+=(ziel-q.nh4)*Math.min(1,dtH/.6);
+  q.os=cl(.9+.7*q.nh4,1,2.5);q.o2+=(q.os-q.o2)*Math.min(1,dtH/.15);
+  q.Pb=c.pb*(.3+.7*f*q.os/2);q.P=q.Pb/.55;
+  q.bh=c.bhkw?Math.min(c.bhkw,470+30*Math.sin(tm/180)):0}
+}
+
+// ---------- Pumpwerke ----------
+function pumpen(dtH){
+ for(const id in PW){const p=PW[id];
+  if(p.ue){p.q=A[p.ue];p.lauf=p.q>1?Math.min(p.np,Math.ceil(p.q/p.q1-1e-9)):0;continue}
+  const s=A[p.ka];p.qin=p.ant*(s.qtw+.12*s.qr);
+  const verf=(id==='pnw'&&stromNW==='usv')?0:p.np;
+  if(p.L>.7&&p.an<1)p.an=1;if(p.L>.9&&p.an<2)p.an=2;if(p.L<.5&&p.an>1)p.an=1;if(p.L<.25)p.an=0;
+  p.lauf=Math.min(p.an,verf);p.q=p.lauf*p.q1;
+  p.L=cl(p.L+(p.qin-p.q)*dtH/p.v,0,1)}
+}
+
+// ---------- Netz: Puffer der Funkstationen ----------
+function netz(dmin){
+ for(const id of FUNK){const f=funk[id];
+  if(!f.ok){f.puf+=(id==='ost'?18:6)*dmin}
+  else if(f.puf>0){const n=Math.min(f.puf,700*dmin);f.puf-=n;f.nach+=n;
+   if(f.puf<=0){f.puf=0;meld('Meldung',FUNKNAME[id],fz(f.nach)+' Werte und Meldungen mit Zeitstempel nachgeladen, Archiv lückenlos');f.nach=0;f.snap=null}}}
+}
+
+// ---------- Meldungen ----------
+function meld(kl,q,t){const m={id:++mid,t:tm,kl,q,tx:t,quit:kl==='Meldung'};MELD.unshift(m);if(MELD.length>80)MELD.pop();mDirty=true;return m}
+function kante(key,an,aus,fan,faus){if(!FL[key]&&an){FL[key]=1;fan&&fan()}else if(FL[key]&&aus){FL[key]=0;faus&&faus()}}
+function ereignisse(dtH){
+ for(const k of KAS){const s=A[k],c=KA[k],b=c.becken;
+  kante('ent'+k,s.entQ>0,s.entQ<=0&&s.V<c.vb*.98,()=>{FL['e0'+k]=s.ent;meld('Alarm',b,'Entlastung in den Vorfluter')},
+   ()=>meld('Meldung',b,'Entlastung beendet, '+fz(s.ent-FL['e0'+k])+' m³ in den Vorfluter'));
+  kante('voll'+k,s.V>.9*c.vb,s.V<.6*c.vb,()=>meld('Warnung',b,'Füllstand über 90 %'),null);
+  kante('qm'+k,s.qin>c.qm*1.02,s.qin<c.qm*.9,()=>meld('Meldung',c.n,'Mischwasserzufluss erreicht ('+fz(c.qm)+' m³/h), '+b+' füllt sich'),null);
+  kante('nh4'+k,Q[k].nh4>5,Q[k].nh4<4,()=>meld('Warnung',c.n,'NH₄-N im Ablauf über 5 mg/l, Belüftung auf Maximum'),()=>meld('Meldung',c.n,'NH₄-N im Ablauf wieder unter 4 mg/l'))}
+ kante('xN',A.xN>0,A.xN<=0,()=>{FL.vN=T.xN;meld('Meldung','Verbundsteuerung','Überleitung Nord → Mitte gestartet: Mitte hat freie Kapazität')},
+  ()=>meld('Meldung','Verbundsteuerung','Überleitung Nord → Mitte beendet, '+fz(T.xN-FL.vN)+' m³ übergeleitet'));
+ kante('xS',A.xS>0,A.xS<=0,()=>{FL.vS=T.xS;meld('Meldung','Verbundsteuerung','Überleitung Mitte → Süd gestartet: Süd nimmt auf')},
+  ()=>meld('Meldung','Verbundsteuerung','Überleitung Mitte → Süd beendet, '+fz(T.xS-FL.vS)+' m³ übergeleitet'));
+ for(const id in PW){const p=PW[id];if(p.ue)continue;
+  kante('pl'+id,p.L>.95,p.L<.8,()=>meld('Alarm',p.kurz,'Pumpensumpf voll, Notüberlauf droht'),()=>meld('Meldung',p.kurz,'Füllstand Pumpensumpf wieder normal'))}
+ const n=istNacht(tm);
+ kante('nacht',n,!n,()=>(FL.nachtT=tm,meld('Meldung','Leitwarte','22:00 Leitwarte übergibt an die Bereitschaft (Tablet über VPN)')),()=>meld('Meldung','Leitwarte','06:00 Leitwarte übernimmt von der Bereitschaft'));
+ if(regen&&!regen.da&&regenX()>-60){regen.da=1;meld('Meldung','Niederschlagsradar','Regen erreicht den Verbund im Westen')}
+ if(regen&&regenX()>1260){meld('Meldung','Niederschlagsradar','Regenzelle hat den Verbund verlassen');regen=null;knoepfe()}
+ if(stromNW==='usv'&&tm-FL.stromT>3){stromNW='notstrom';meld('Meldung','PW Nord-West','Notstromaggregat läuft, Pumpen wieder verfügbar');knoepfe()}
+ if(rem&&rem.ph==='anfrage'&&tm-rem.t>(istNacht(tm)?6:2)){rem={ph:'aktiv',t:tm};
+  meld('Meldung','Fernzugang',(istNacht(tm)?'Freigabe durch Bereitschaft 1 per App':'Freigabe in der Leitwarte')+', Zwei-Faktor bestätigt, Sitzung auf 60 min begrenzt');knoepfe()}
+ if(rem&&rem.ph==='aktiv'&&tm-rem.t>60){meld('Meldung','Fernzugang','Fernwartung beendet, Sitzung aufgezeichnet und protokolliert');rem=null;knoepfe()}
+ if(angr&&!angr.ok&&tm-angr.t>2){angr.ok=1;meld('Meldung','Anomalieerkennung','Keine unbekannten Teilnehmer oder Verbindungen im Leitsystem')}
+ if(angr&&tm-angr.t>25){angr=null}
+}
+// Nachts: offene Alarme gehen nach 5 min an Bereitschaft 1 (App), nach 15 min an Bereitschaft 2 (Anruf);
+// die Zeit zaehlt ab der Uebergabe um 22:00, Warnungen und Meldungen werden nicht alarmiert
+function eskalation(){
+ if(!istNacht(tm))return;
+ const st=[[5,'b1','Bereitschaft 1 per App alarmiert'],[15,'b2','Nicht quittiert: Bereitschaft 2 wird angerufen']];
+ for(const [min,f,t] of st){
+  const neu=MELD.filter(m=>!m.quit&&(m.kl==='Alarm'||m.kl==='Sicherheit')&&!m[f]&&tm-Math.max(m.t,FL.nachtT||0)>min);
+  if(!neu.length)continue;neu.forEach(m=>m[f]=1);
+  const q=[...new Set(neu.map(m=>m.q))];
+  meld('Meldung','Alarmierung',t+': '+(neu.length>1?neu.length+' offene Alarme ('+q.join(', ')+')':neu[0].q+', '+neu[0].tx))}
+}
+function tagesbericht(){
+ const anteil=T.kwh>0?Math.min(100,T.bh/T.kwh*100):0;
+ meld('Meldung','Betriebstagebuch','Tageswerte gespeichert: Zulauf '+fz(T.zul)+' m³, Entlastung '+fz(T.ent)+' m³'+(verbund?' (ohne Verbundsteuerung '+fz(T.ent0)+' m³)':'')+', Strom '+fz(T.kwh)+' kWh, davon BHKW '+fz(anteil)+' %');
+ T={zul:0,ent:0,ent0:0,kwh:0,bh:0,xN:T.xN,xS:T.xS};
+ for(const z of [A,B])for(const k of KAS)z[k].ent=0;
+ for(const k of KAS)FL['e0'+k]=0;
+}
+
+// ---------- Schritt ----------
+function schritt(dmin){
+ const vor=tm;tm+=dmin;const dtH=dmin/60;
+ if(Math.floor(vor/1440)!==Math.floor(tm/1440))tagesbericht();
+ hydraulik(A,dtH,verbund);hydraulik(B,dtH,false);
+ qualitaet(dtH);pumpen(dtH);netz(dmin);
+ for(const k of KAS){T.zul+=A[k].qka*dtH;T.ent+=A[k].entQ*dtH;T.ent0+=B[k].entQ*dtH;T.kwh+=Q[k].P*dtH;T.bh+=Math.min(Q[k].bh,Q[k].P)*dtH}
+ T.xN+=A.xN*dtH;T.xS+=A.xS*dtH;
+ ereignisse(dtH);eskalation();
+}
+
+// ---------- Karte zeichnen ----------
+const svg=$('#karte');
+const defs=el('defs',{},svg);
+const rg=el('radialGradient',{id:'rg'},defs);
+el('stop',{offset:'0','stop-color':'#5a9cff','stop-opacity':'.5'},rg);el('stop',{offset:'.6','stop-color':'#3d7fe0','stop-opacity':'.22'},rg);el('stop',{offset:'1','stop-color':'#3d7fe0','stop-opacity':'0'},rg);
+const pat=el('pattern',{id:'rp',width:'14',height:'14',patternUnits:'userSpaceOnUse',patternTransform:'rotate(18)'},defs);
+el('path',{d:'M3 0V7M10 6V13',stroke:'#9cc4ff','stroke-width':'1.4','stroke-opacity':'.55'},pat);
+const L={};for(const k of ['bg','fluss','rohre','regen','punkte','lwl','knoten','info'])L[k]=el('g',{},svg);
+el('rect',{x:0,y:0,width:1000,height:600,fill:'#0b161b'},L.bg);
+for(let x=50;x<1000;x+=50)el('path',{d:`M${x} 0V600`,stroke:'#122027','stroke-width':1},L.bg);
+for(let y=50;y<600;y+=50)el('path',{d:`M0 ${y}H1000`,stroke:'#122027','stroke-width':1},L.bg);
+const nachtR=el('rect',{x:0,y:0,width:1000,height:600,class:'nacht'},L.bg);
+// Fluss
+const FLUSS='M-10,335 C120,305 220,365 340,358 S540,335 660,368 S860,420 1010,398';
+el('path',{d:FLUSS,class:'fl1'},L.fluss);el('path',{d:FLUSS,class:'fl2'},L.fluss);
+tx('Vorfluter',842,438,'tl',L.fluss);
+// Ablaeufe der Klaeranlagen (gereinigt)
+for(const d of ['M300,240 V358','M740,222 H762 V390','M390,460 V352','M960,240 V401'])el('path',{d,class:'abl'},L.rohre);
+// Kanaele und Ueberleitungen
+const ROHR={pnw:['M87,184 L150,200'],rn:['M124,282 L162,240'],pun:['M350,214 L418,214','M452,214 L520,214'],pus:['M600,240 L600,407','M586,434 L450,505'],rm:['M692,280 L692,240'],rs:['M194,402 L256,470'],pos:['M900,283 L900,240']};
+const FLU={};
+for(const id in ROHR){FLU[id]=[];for(const d of ROHR[id]){el('path',{d,class:'rohr'},L.rohre);FLU[id].push(el('path',{d,class:'fluss'},L.rohre))}}
+// Entlastungen in den Vorfluter (Becken; Ost hat sein Becken in der Anlage)
+const ENT={},PLUME={};
+for(const id in RUB){const r=RUB[id];ENT[r.ka]=el('path',{d:`M${r.ex},${r.ey1} V${r.ey2}`,class:'ent'},L.rohre);PLUME[r.ka]=el('ellipse',{cx:r.ex+14,cy:r.ey2+(r.ey2>r.ey1?4:-4),rx:30,ry:9,class:'wolke'},L.fluss)}
+ENT.ost=el('path',{d:'M820,240 V393',class:'ent'},L.rohre);PLUME.ost=el('ellipse',{cx:836,cy:396,rx:30,ry:9,class:'wolke'},L.fluss);
+// LWL-Ring
+const LWL={nm:{d:'M350,160 H520',m:[435,160]},ms:{d:'M530,240 L440,460',m:[485,350]},sn:{d:'M195,240 L290,460',m:[242,350]}};
+for(const id in LWL){const w=LWL[id];w.p=el('path',{d:w.d,class:'lwl'},L.lwl);const [mx,my]=w.m;w.x=el('path',{d:`M${mx-7},${my-7}L${mx+7},${my+7}M${mx+7},${my-7}L${mx-7},${my+7}`,class:'schnitt'},L.lwl)}
+tx('LWL-Ring',435,150,'tl',L.lwl,'middle');
+// Knoten
+const KN={};
+function antenne(id,x,y,p){const g=el('g',{class:'ant',transform:`translate(${x} ${y})`},p);
+ el('path',{d:'M0 0V14M-4 14H4'},g);el('path',{class:'w',d:'M-5 -3A7 7 0 0 0 -5 5M5 -3A7 7 0 0 1 5 5'},g);el('path',{class:'w w2',d:'M-9 -6A12 12 0 0 0 -9 8M9 -6A12 12 0 0 1 9 8'},g);
+ return g}
+function knoten(id,aria){const g=el('g',{class:'kn',tabindex:'0',role:'button','aria-label':aria,'data-id':id},L.knoten);
+ g.addEventListener('click',()=>waehle(id));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();waehle(id)}});return g}
+for(const k of KAS){const c=KA[k],g=knoten(k,c.n+', Bedienbild öffnen');
+ el('rect',{x:c.x,y:c.y,width:c.w,height:c.h,rx:5,class:'box'},g);
+ el('rect',{x:c.x+1,y:c.y+1,width:c.w-2,height:26,rx:4,class:'kopf'},g);
+ tx(c.n,c.x+10,c.y+19,'',g);
+ const sd=el('circle',{cx:c.x+c.w-12,cy:c.y+14,r:6,class:'sd'},g);
+ if(k==='mitte'){el('rect',{x:c.x+c.w-92,y:c.y+5,width:66,height:18,rx:9,class:'lt'},g);tx('Leitwarte',c.x+c.w-59,c.y+18,'',g,'middle')}
+ tx(c.k,c.x+c.w-10,c.y+c.h-8,'tk',g,'end');
+ const t1=tx('',c.x+10,c.y+47,'',g),t2=tx('',c.x+10,c.y+67,'t2',g),t3=tx('',c.x+10,c.y+87,'t2',g);
+ KN[k]={g,sd,t1,t2,t3};
+ if(c.lte)KN[k].ant=antenne(k,c.x+c.w-14,c.y-22,g)}
+for(const id in RUB){const r=RUB[id],g=knoten(id,r.n+', Bedienbild öffnen');
+ tx(r.kurz,r.x,r.y-7,'t2',g);
+ el('rect',{x:r.x,y:r.y,width:84,height:40,rx:3,class:'bk'},g);
+ const wa=el('rect',{x:r.x+2,y:r.y+38,width:80,height:0,class:'wa'},g);
+ const t=tx('',r.x+42,r.y+26,'',g,'middle');
+ KN[id]={g,wa,t,ant:antenne(id,r.x+96,r.y+6,g)}}
+for(const id in PW){const p=PW[id],g=knoten(id,p.n+', Bedienbild öffnen');
+ const c=el('circle',{cx:p.x,cy:p.y,r:17,class:'pu'},g);
+ el('path',{d:`M${p.x-8},${p.y+7} L${p.x},${p.y-9} L${p.x+8},${p.y+7}Z`,class:'psym'},g);
+ const lx=id==='pus'?p.x+26:p.x,an=id==='pus'?'start':'middle',ly=id==='pus'?p.y-2:p.y+34;
+ tx(p.kurz,lx,ly,'t2',g,an);const t=tx('',lx,ly+16,'tk',g,an);
+ KN[id]={g,c,t,ant:antenne(id,p.x+19,p.y-26,g)}}
+// Bereitschaft und Radar
+const BC=el('g',{},L.info);
+el('rect',{x:760,y:478,width:226,height:64,rx:5,class:'bc'},BC);
+el('rect',{x:774,y:492,width:26,height:36,rx:3,fill:'none',stroke:'#9fb0ba','stroke-width':1.6},BC);el('circle',{cx:787,cy:523,r:1.8,fill:'#9fb0ba'},BC);
+const bc1=tx('Bereitschaft',812,503,'',BC),bc2=tx('',812,522,'t2',BC),bc3=tx('',812,537,'tk',BC);
+const radar=tx('',500,124,'t2',L.info,'middle');
+// Regen
+const RG=el('g',{class:'regen',opacity:0},L.regen);
+el('circle',{cx:0,cy:RY,r:RS*1.7,fill:'url(#rg)'},RG);el('circle',{cx:0,cy:RY,r:RS*1.2,fill:'url(#rp)'},RG);
+// Datenpunkte auf dem LWL-Ring
+const WEGE={nord:[[350,160],[520,160]],nordUm:[[195,240],[290,460],[440,460],[530,240]],sued:[[440,460],[530,240]]};
+function wegLaenge(w){let s=0;for(let i=1;i<w.length;i++)s+=Math.hypot(w[i][0]-w[i-1][0],w[i][1]-w[i-1][1]);return s}
+function wegPunkt(w,d){for(let i=1;i<w.length;i++){const l=Math.hypot(w[i][0]-w[i-1][0],w[i][1]-w[i-1][1]);if(d<=l){const f=d/l;return [w[i-1][0]+(w[i][0]-w[i-1][0])*f,w[i-1][1]+(w[i][1]-w[i-1][1])*f]}d-=l}return w[w.length-1]}
+const PUNKTE=[];let naechster={nord:0,sued:.2};
+function punkte(dts){
+ if(!BEWEGUNG)return;
+ for(const q of ['nord','sued']){naechster[q]-=dts;if(naechster[q]<=0){naechster[q]=.45;const w=q==='nord'?(lwlNM?WEGE.nord:WEGE.nordUm):WEGE.sued;
+  PUNKTE.push({w,d:0,l:wegLaenge(w),c:el('circle',{r:3,class:'dp'},L.punkte)})}}
+ for(let i=PUNKTE.length-1;i>=0;i--){const p=PUNKTE[i];p.d+=150*dts;if(p.d>=p.l){p.c.remove();PUNKTE.splice(i,1);continue}
+  const [x,y]=wegPunkt(p.w,p.d);p.c.setAttribute('cx',x.toFixed(1));p.c.setAttribute('cy',y.toFixed(1))}
+}
+
+// ---------- Anzeige ----------
+const kls=(e,c,on)=>e.classList.toggle(c,!!on);
+function sichtbar(id){const f=funk[id];if(!f||f.ok)return null;return f.snap}
+function zeichne(){
+ const nacht=istNacht(tm);
+ kls(nachtR,'an',nacht);
+ // Regen
+ if(regen){const x=regenX();RG.setAttribute('transform',`translate(${x} 0)`);RG.setAttribute('opacity',cl(Math.min((x+260)/200,(1260-x)/200),0,1).toFixed(2))}else RG.setAttribute('opacity',0);
+ // LWL
+ kls(LWL.nm.p,'weg',!lwlNM);kls(LWL.nm.x,'an',!lwlNM);
+ // Fluesse
+ const lauf=(id,an,rueck)=>FLU[id].forEach(p=>{kls(p,'an',an&&!rueck);kls(p,'rueck',an&&rueck)});
+ lauf('pnw',PW.pnw.lauf>0);lauf('pos',PW.pos.lauf>0);lauf('pun',A.xN>0);lauf('pus',A.xS>0);
+ for(const id in RUB){const s=A[RUB[id].ka];lauf(id,s.qin>KA[RUB[id].ka].qm||s.dr>1,s.dr>1&&!(s.qin>KA[RUB[id].ka].qm))}
+ for(const k of KAS){kls(ENT[k],'an',A[k].entQ>0);PLUME[k].style.opacity=A[k].entQ>0?Math.min(.75,.25+A[k].entQ/4000):(A[k].ent>0?.12:0)}
+ // Funk
+ for(const id of FUNK){const f=funk[id],a=KN[id].ant;kls(a,'weg',!f.ok);kls(a,'nach',f.ok&&f.puf>0)}
+}
+function text(){
+ const nacht=istNacht(tm);
+ $('#uhr').textContent=uhr(tm);
+ const bes=$('#bes');bes.textContent=nacht?'Nacht: Bereitschaft übernimmt':'Leitwarte besetzt';kls(bes,'n',nacht);
+ $('#nacht').textContent=nacht?'Zum Tag springen':'Zur Nacht springen';
+ // Klaeranlagen
+ for(const k of KAS){const s=A[k],q=Q[k],c=KA[k],n=KN[k],alt=k==='ost'&&!funk.ost.ok;
+  if(alt){kls(n.g,'stale',1);n.sd.setAttribute('class','sd g');n.t3.textContent='Verbindung gestört';continue}
+  kls(n.g,'stale',0);
+  n.t1.textContent='Zulauf '+fz(s.qka)+' m³/h'+(s.qr>5?' · Regen':'');
+  n.t2.textContent='NH₄-N '+fz(q.nh4,1)+' mg/l · O₂ '+fz(q.o2,1)+' mg/l';
+  n.t3.textContent='Strom '+fz(q.P)+' kW'+(c.bhkw?' · BHKW '+fz(Math.min(100,q.bh/q.P*100))+' %':'')+(k==='ost'&&s.V>0?' · Becken '+fz(s.V/c.vb*100)+' %':'');
+  n.sd.setAttribute('class','sd'+(s.entQ>0||q.nh4>5?' a':(s.V>0||s.qin>c.qm?' w':'')))}
+ // Becken
+ for(const id in RUB){const r=RUB[id],s=A[r.ka],c=KA[r.ka],n=KN[id],f=s.V/c.vb,h=36*f;
+  n.wa.setAttribute('y',(r.y+38-h).toFixed(1));n.wa.setAttribute('height',h.toFixed(1));
+  n.t.textContent=s.entQ>0?'überläuft':fz(f*100)+' %'}
+ // Pumpwerke
+ for(const id in PW){const p=PW[id],n=KN[id],st=id==='pnw'&&stromNW==='usv';
+  n.c.setAttribute('class','pu'+(st?' st':p.lauf>0?' an':''));
+  n.t.textContent=st?'Netzausfall, USV':p.ue?(p.q>0?fz(p.q)+' m³/h':'bereit'):(id==='pnw'&&stromNW==='notstrom'?'Notstrom · ':p.lauf?p.lauf+' Pumpe'+(p.lauf>1?'n':'')+' · ':'aus · ')+fz(p.L*100)+' %'}
+ // Bereitschaft
+ const offen=MELD.filter(m=>!m.quit).length;
+ bc2.textContent=nacht?(offen?offen+' offen, über App alarmiert':'zu Hause, Tablet über VPN'):'Leitwarte besetzt';
+ bc3.textContent=rem?(rem.ph==='aktiv'?'Fernwartung aktiv bis '+uhr(rem.t+60):'Fernwartung angefragt'):'';
+ // Radar
+ if(regen){const x=regenX();radar.textContent=x<-60?'Niederschlagsradar: Starkregen von Westen, Ankunft in etwa '+fz((-60-x)/RV)+' min':'Niederschlagsradar: Regenzelle über dem Verbund, bis '+fz(RI)+' mm/h'}else radar.textContent='';
+ // Kennzahlen
+ const sum=f=>KAS.reduce((a,k)=>a+f(k),0);
+ $('#kzq').textContent=fz(sum(k=>A[k].qka))+' m³/h';
+ $('#kze').textContent=fz(T.ent)+' m³';
+ $('#kze0').textContent=verbund&&T.ent0-T.ent>1?'ohne Verbundsteuerung '+fz(T.ent0)+' m³':'';
+ $('#kzu').textContent=A.xN>0||A.xS>0?[A.xN>0?'Nord → Mitte '+fz(A.xN):'',A.xS>0?'Mitte → Süd '+fz(A.xS):''].filter(Boolean).join(', ')+' m³/h':'keine';
+ const P=sum(k=>Q[k].P),BH=Math.min(Q.mitte.bh,P);
+ $('#kzp').textContent=fz(P)+' kW, '+fz(BH/P*100)+' %';
+ const on=FUNK.filter(id=>funk[id].ok).length+3;
+ $('#kzn').textContent=on+' von 11'+(lwlNM?'':' · Ring umgeschaltet');
+ fp();netzplan();
+ if(mDirty)meldTab();
+}
+let mDirty=true;
+function meldTab(){mDirty=false;
+ const offen=MELD.filter(m=>!m.quit).length;$('#moffen').textContent=offen+' offen';
+ $('#mtab').innerHTML=MELD.slice(0,40).map(m=>`<tr class="${m.kl}${m.quit?'':' offen'}"><td>${uhr(m.t)}</td><td>${m.kl}</td><td>${m.q}</td><td>${m.tx}</td></tr>`).join('')}
+function zeile(a,b,c){return `<dt>${a}</dt><dd${c?` class="${c}"`:''}>${b}</dd>`}
+function verbText(id){
+ if(id==='mitte')return ['Zentrale: OS-Server, VPN-Server','gut'];
+ if(id==='nord')return lwlNM?['LWL direkt nach Mitte','gut']:['LWL-Ring umgeschaltet, Weg über Süd','war'];
+ if(id==='sued')return ['LWL, IEC 60870-5-104','gut'];
+ const f=funk[id];if(!f)return ['–',''];
+ if(!f.ok)return ['getrennt, Station arbeitet autark, puffert '+fz(f.puf)+' Werte','bos'];
+ if(f.puf>0)return ['wieder da, lädt nach ('+fz(f.puf)+' offen)','war'];
+ return ['online, VPN-Tunnel aktiv','gut']}
+function fp(){
+ let n,k,w=[],l=[],h='';
+ if(KA[sel]){const alt=sel==='ost'&&!funk.ost.ok,c=KA[sel],s=alt?funk.ost.snap.s:A[sel],q=alt?funk.ost.snap.q:Q[sel];n=c.n;k=c.k;
+  if(alt)h='Keine Verbindung: die Leitwarte zeigt die letzten Werte. Vor Ort regelt die S7-1500 mit ihren Sollwerten weiter und puffert alles mit Zeitstempel.';
+  w.push(zeile('Zulauf zur Anlage',fz(s.qka)+' m³/h'),zeile('davon Trockenwetter',fz(s.qtw)+' m³/h'),zeile('Mischwasser höchstens',fz(c.qm)+' m³/h'));
+  if(s.qr>5)w.push(zeile('Regenabfluss',fz(s.qr)+' m³/h','war'));
+  w.push(zeile(c.becken,fz(s.V)+' von '+fz(c.vb)+' m³',s.V>0?'war':''),
+   zeile('Entlastung heute',fz(s.ent)+' m³'+(verbund&&B[sel].ent-s.ent>1?' (ohne Verbund '+fz(B[sel].ent)+')':''),s.entQ>0?'bos':''),
+   zeile('NH₄-N Ablauf',fz(q.nh4,1)+' mg/l, Grenze 10',q.nh4>5?'war':'gut'),
+   zeile('O₂ Belebung',fz(q.o2,1)+' mg/l, Soll '+fz(q.os,1)),
+   zeile('Strom',fz(q.P)+' kW, Belüftung '+fz(q.Pb)+' kW'));
+  if(c.bhkw)w.push(zeile('BHKW aus Faulgas',fz(q.bh)+' kW'),zeile('Eigenversorgung',fz(Math.min(100,q.bh/q.P*100))+' %'+(q.bh>q.P?', Rest ins Netz':''),'gut'));
+  if(sel==='nord'&&A.xN>0)w.push(zeile('Überleitung nach Mitte',fz(A.xN)+' m³/h','war'));
+  if(sel==='mitte'&&(A.xN>0||A.xS>0))w.push(zeile('Überleitung',(A.xN>0?'aus Nord '+fz(A.xN):'')+(A.xS>0?' nach Süd '+fz(A.xS):'')+' m³/h','war'));
+  const [vt,vc]=verbText(sel);
+  l.push(zeile('Steuerung',c.st),zeile('Bedienung',c.bed),zeile('Anbindung',c.an),zeile('Verbindung',vt,vc));
+  if(!h)h=sel==='mitte'?'Die Belüftung regelt den Sauerstoff nach dem Ammonium im Ablauf (NH₄-geführt). Bei Regen sinkt die Aufenthaltszeit, das Ammonium steigt etwas.':'Sauerstoff nach Ammonium geführt; Regen über dem Mischwasserzufluss geht ins Becken, ist es voll, entlastet es in den Vorfluter.'}
+ else if(RUB[sel]){const r=RUB[sel],c=KA[r.ka],s=A[r.ka];n=r.n;k=r.k;
+  w.push(zeile('Füllstand',fz(s.V/c.vb*100)+' %',s.V>.9*c.vb?'bos':s.V>0?'war':''),zeile('Inhalt',fz(s.V)+' von '+fz(c.vb)+' m³'),
+   zeile('Zufluss ins Becken',fz(Math.max(0,s.qin-c.qm))+' m³/h'),zeile('Entleerung zur Anlage',fz(s.dr)+' m³/h'),
+   zeile('Entlastung jetzt',fz(s.entQ)+' m³/h',s.entQ>0?'bos':''),zeile('Entlastung heute',fz(s.ent)+' m³'));
+  const [vt,vc]=verbText(sel);
+  l.push(zeile('Steuerung','S7-1200 mit CP 1243-8 IRC'),zeile('Messung','Füllstand per Radar, Überlauf mit Durchfluss'),zeile('Anbindung','Mobilfunk mit VPN, IEC 60870-5-104'),zeile('Verbindung',vt,vc));
+  h='Entlastungen zählen für die Eigenkontrolle: Beginn, Dauer und Menge gehen mit Zeitstempel ins Archiv.'}
+ else if(PW[sel]){const p=PW[sel];n=p.n;k=p.k;
+  if(p.ue){w.push(zeile('Förderstrom',fz(p.q)+' m³/h',p.q>0?'war':''),zeile('Pumpen in Betrieb',p.lauf+' von '+p.np+' (je '+fz(p.q1)+' m³/h)'),
+    zeile('Freigabe',verbund?'Verbundsteuerung ein':'Verbundsteuerung aus',verbund?'gut':'war'),zeile('übergeleitet heute',fz(sel==='pun'?T.xN:T.xS)+' m³'));
+   h=sel==='pun'?'Pumpt Mischwasser aus dem Netz Nord nach Mitte, solange Mitte freie Kapazität hat.':'Pumpt Mischwasser von Mitte nach Süd, wenn Mitte voll ist und Süd aufnehmen kann.'}
+  else{const st=sel==='pnw'?stromNW:'netz';
+   w.push(zeile('Pumpen',[0,1].map(i=>'P'+(i+1)+(i<p.lauf?' läuft':' aus')).join(', '),p.lauf?'gut':''),zeile('Füllstand Sumpf',fz(p.L*100)+' %',p.L>.9?'bos':''),
+    zeile('Zufluss',fz(p.qin)+' m³/h'),zeile('Förderstrom',fz(p.q)+' m³/h'),
+    zeile('Energie',st==='netz'?'Netz':st==='usv'?'Netzausfall: USV hält Steuerung und Router':'Notstromaggregat',st==='netz'?'gut':'war'));
+   h='Ein bei 70 %, zweite Pumpe bei 90 %, aus bei 25 %. Grundlast wechselt zwischen den Pumpen.'}
+  const [vt,vc]=verbText(sel);
+  l.push(zeile('Steuerung','S7-1200 mit CP 1243-8 IRC'),zeile('Anbindung','Mobilfunk LTE mit VPN, IEC 60870-5-104'),zeile('Verbindung',vt,vc))}
+ $('#fpn').textContent=n;$('#fpk').textContent=k;$('#fpw').innerHTML=w.join('');$('#fpl').innerHTML=l.join('');$('#fph').textContent=h}
+function waehle(id){sel=id;for(const k in KN)kls(KN[k].g,'sel',k===id);text()}
+
+// ---------- Netzplan ----------
+const TPAS=$('#tp-as');const TPD={};
+FUNK.forEach((id,i)=>{const y=232+i*38;TPD[id]=el('circle',{cx:38,cy:y-4,r:5,class:'sd'},TPAS);
+ tx(FUNKNAME[id],50,y,'',TPAS);tx(FUNKSTEU[id],50,y+14,'s',TPAS)});
+function netzplan(){
+ kls($('#tp-nm'),'weg',!lwlNM);kls($('#tp-rt'),'an',!lwlNM);
+ for(const id of FUNK){const f=funk[id];TPD[id].setAttribute('class','sd'+(!f.ok?' a':f.puf>0?' w':''))}
+ kls($('#tp-rem'),'an',rem&&rem.ph==='aktiv');
+ const a=!!(angr&&tm-angr.t<10);kls($('#tp-ang'),'an',a);kls($('#tp-angt'),'an',a)}
+
+// ---------- Bedienung ----------
+function knoepfe(){
+ const set=(id,on,t)=>{const b=$(id);b.setAttribute('aria-pressed',on?'true':'false');b.textContent=t};
+ set('#e-regen',!!regen,regen?'Regen läuft …':'Starkregen');$('#e-regen').disabled=!!regen;
+ set('#e-lwl',!lwlNM,lwlNM?'Glasfaser Mitte–Nord trennen':'Glasfaser Mitte–Nord reparieren');
+ set('#e-lte',!funk.ost.ok,funk.ost.ok?'Mobilfunk Ost ausfallen lassen':'Mobilfunk Ost wiederherstellen');
+ set('#e-strom',stromNW!=='netz',stromNW==='netz'?'Stromausfall PW Nord-West':'Netz PW Nord-West wieder da');
+ $('#e-fern').disabled=!!rem;$('#e-fern').textContent=rem?(rem.ph==='aktiv'?'Fernwartung läuft':'Freigabe angefragt …'):'Fernwartung anfordern'}
+$('#e-regen').onclick=()=>{if(regen)return;regen={t0:tm};
+ meld('Meldung','Niederschlagsradar','Starkregen von Westen, Ankunft in etwa '+fz((-60-RX0)/RV)+' min'+(verbund?'; Verbundsteuerung bereitet Überleitungen vor':''));knoepfe();text()};
+$('#e-lwl').onclick=()=>{lwlNM=!lwlNM;
+ if(!lwlNM){meld('Alarm','Verbundnetz','LWL-Strecke Mitte–Nord gestört');meld('Meldung','Verbundnetz','Ring umgeschaltet in 0,2 s: Nord über Süd erreichbar, keine Werte verloren')}
+ else meld('Meldung','Verbundnetz','LWL-Strecke Mitte–Nord repariert, Ring wieder geschlossen');knoepfe();text()};
+$('#e-lte').onclick=()=>{const f=funk.ost;f.ok=!f.ok;
+ if(!f.ok){f.snap={s:{...A.ost},q:{...Q.ost}};meld('Warnung','Kläranlage Ost','Mobilfunkverbindung verloren: Station arbeitet autark und puffert')}
+ else meld('Meldung','Kläranlage Ost','Mobilfunk wieder da, VPN-Tunnel aufgebaut, Puffer wird nachgeladen');knoepfe();text()};
+$('#e-strom').onclick=()=>{if(stromNW==='netz'){stromNW='usv';FL.stromT=tm;meld('Alarm','PW Nord-West','Netzausfall: USV hält Steuerung und Router, Notstrom startet')}
+ else{stromNW='netz';meld('Meldung','PW Nord-West','Netz wieder da, Notstromaggregat aus')}knoepfe();text()};
+$('#e-angr').onclick=()=>{angr={t:tm};const n=20+Math.floor(Math.random()*60);
+ meld('Sicherheit','Firewall DMZ',n+' Verbindungsversuche aus dem Internet auf Port 102 (S7) abgewiesen, Quelle gesperrt');text()};
+$('#e-fern').onclick=()=>{if(rem)return;rem={ph:'anfrage',t:tm};
+ meld('Meldung','Fernzugang','Anfrage über VPN-Server: Servicetechniker, Ziel Engineering Station, Anlass Bausteinupdate');knoepfe();text()};
+$('#quit').onclick=()=>{const o=MELD.filter(m=>!m.quit);if(!o.length)return;o.forEach(m=>m.quit=true);
+ meld('Meldung',istNacht(tm)?'Bereitschaft':'Leitwarte',o.length+(o.length>1?' Meldungen':' Meldung')+' quittiert'+(istNacht(tm)?' von Bereitschaft 1 (Tablet über VPN)':' in der Leitwarte'));text()};
+$('#verbund').onchange=e=>{verbund=e.target.checked;meld('Meldung','Verbundsteuerung',verbund?'eingeschaltet':'ausgeschaltet: jede Anlage fährt für sich');text()};
+$('#tempo').onchange=e=>{tempo=+e.target.value};
+$('#nacht').onclick=()=>{const h=((tm/60)%24+24)%24,tag=Math.floor(tm/1440)*1440;
+ let ziel=istNacht(tm)?(h>=22?tag+1440+7*60:tag+7*60):tag+22*60+30;
+ while(tm<ziel)schritt(Math.min(2,ziel-tm));text()};
+$('#neu').onclick=()=>{for(const p of PUNKTE)p.c.remove();PUNKTE.length=0;verbund=$('#verbund').checked;start();waehle(sel)};
+
+// ---------- Lauf ----------
+start();waehle('mitte');
+let last=performance.now(),tt=0;
+function frame(now){const dts=Math.min(.1,(now-last)/1000);last=now;
+ let dm=dts*tempo;while(dm>1e-9){const h=Math.min(dm,.5);schritt(h);dm-=h}
+ zeichne();punkte(dts);tt+=dts;if(tt>.25){tt=0;text()}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+})();
+</script>
+<script>(function () {
+  if (!/(^|\.)slitek\.de$/.test(location.hostname)) return;
+  var gc = 'https://slitek.goatcounter.com';
+  new Image().src = gc + '/count?p=' + encodeURIComponent(location.pathname) +
+    (navigator.webdriver ? '&b=153' : '') + '&rnd=' + Math.random().toString(36).slice(2);
+  fetch(gc + '/counter/TOTAL.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    var e = document.getElementById('besucher');
+    var n = d && d.count ? String(d.count).replace(/[^0-9]/g, '') : '';
+    if (!e || !+n) return;                    // 0 Besucher zeigt die Seite nicht an
+    e.querySelector('b').textContent = n.replace(/\B(?=(\d{3})+$)/g, '.');
+    e.hidden = false;
+  }).catch(function () {});
+})();</script>
+</body>
+</html>
