@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Warum ging das Licht an? Ein Haus zum Schalten | Werkstatt SLITek</title>
-<meta name="description" content="Ein erfundenes Haus im Browser: Schalten Sie Lichter, spielen Sie einen Abend ab und sehen Sie im Kontaktplan, welcher Taster, Melder oder welche Uhr der Grund war.">
+<meta name="description" content="Ein erfundenes Haus im Browser: Schalten Sie Lichter, spielen Sie einen Abend ab und sehen Sie im Kontaktplan, welcher Taster, welche Kamera oder welche Uhr der Grund war.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="../../kopf.css">
 <link rel="stylesheet" href="../../stil.css">
@@ -19,20 +19,21 @@
 <section class="band hero"><div class="in">
  <p class="krume"><a href="../../werkstatt/">Werkstatt</a></p>
  <h1>Warum ging das Licht an?</h1>
- <p class="lead">Taster, Bewegungsmelder, Zeituhr: In einem Haus mit Steuerung hat jedes Licht mehrere Gründe. Dieses Haus sagt Ihnen, welcher es war.</p>
+ <p class="lead">Taster, Bewegungsmelder, Zeituhr, Kamera: In einem Haus mit Steuerung hat jedes Licht mehrere Gründe. Dieses Haus sagt Ihnen, welcher es war.</p>
  <div class="nn hausp">
   <div class="nn-kopf">
    <button type="button" class="haupt" id="hAb">Einen Abend abspielen</button>
    <button type="button" id="hAus">Alles aus</button>
    <button type="button" id="hEin">Alles ein</button>
    <button type="button" id="hUrl" aria-pressed="false">Urlaub: aus</button>
-   <select id="hZ" aria-label="Uhrzeit vorstellen"><option value="-1">Uhr vorstellen</option><option value="50400">auf 14:00</option><option value="70080">auf 19:28</option><option value="80880">auf 22:28</option></select>
+   <select id="hZ" aria-label="Uhrzeit vorstellen"><option value="-1">Uhr vorstellen</option><option value="50400">auf 14:00</option><option value="70080">auf 19:28</option><option value="80880">auf 22:28</option><option value="84600">auf 23:30</option></select>
    <span class="h-uhr" id="hU"></span>
   </div>
   <div class="h-g">
    <div>
-    <svg id="hBild" class="h-bild" viewBox="0 0 648 440" role="group" aria-label="Haus im Schnitt mit sechs Räumen und Haustür"></svg>
-    <p class="h-hin">Tippen Sie in ein Zimmer, das drückt den Taster. Im Flur und vor der Haustür schaltet ein Bewegungsmelder, aber nur im Dunkeln. Eine Sekunde hier sind 20 Sekunden im Haus.</p>
+    <svg id="hBild" class="h-bild" viewBox="0 0 760 440" role="group" aria-label="Haus im Schnitt mit sechs Räumen, Haustür und Garten"></svg>
+    <div class="h-dr" role="group" aria-label="Draußen"><button type="button" id="hKam" aria-pressed="true">Kameras: ein</button><button type="button" id="hFr">Jemand im Garten</button><button type="button" id="hKa">Katze an der Haustür</button><span id="hWa"></span></div>
+    <p class="h-hin">Tippen Sie in ein Zimmer, das drückt den Taster. Im Flur schaltet ein Bewegungsmelder, draußen schalten zwei Kameras, aber nur im Dunkeln. Eine Sekunde hier sind 20 Sekunden im Haus, und nur 5, solange draußen jemand ist.</p>
    </div>
    <div><h3>Was zuletzt geschah</h3><ol class="h-log" id="hLog"></ol></div>
   </div>
@@ -49,16 +50,23 @@
  <h2>So findet das Haus den Grund</h2>
  <div class="drei">
   <div><h3>Beobachten</h3><p>Die Steuerung merkt sich vor und nach dem Schalten alle Signale. Meist haben sich mehrere zugleich geändert.</p></div>
-  <div><h3>Verstehen</h3><p>Für jedes geänderte Signal fragt sie: Hätte das Licht auch ohne diese Änderung geschaltet? Bei Nein ist es der Grund. Dann geht es dort weiter, bis zu einem Taster, einem Melder oder der Uhr.</p></div>
-  <div><h3>Steuern</h3><p>Wer den Grund kennt, ändert die richtige Stelle: den Nachlauf verlängern, den Melder drehen oder die Zeituhr verstellen.</p></div>
+  <div><h3>Verstehen</h3><p>Für jedes geänderte Signal fragt sie: Hätte das Licht auch ohne diese Änderung geschaltet? Bei Nein ist es der Grund. Dann geht es dort weiter, bis zu einem Taster, einem Melder, einer Kamera oder der Uhr.</p></div>
+  <div><h3>Steuern</h3><p>Wer den Grund kennt, ändert die richtige Stelle: den Nachlauf verlängern, die Kamera drehen oder die Zeituhr verstellen.</p></div>
  </div>
 </div></section>
 <section class="band alt"><div class="in ich">
  <div>
-  <h2>Wer war um 23:40 vor der Tür?</h2>
-  <p>Am Ende des Abends geht das Licht vor der Haustür noch einmal an. Die Steuerung findet den Bewegungsmelder und hört dort auf. Dass es die Katze war, sieht nur, wer hinschaut.</p>
-  <p>Dafür bräuchte man eine Kamera und ein Netz, das Bilder erkennt. <a href="../../werkstatt/neuronales-netz/">Wie so ein Netz lernt, sehen Sie nebenan an zwei Schaltern.</a></p>
+  <h2>23:40 Uhr: nur die Katze</h2>
+  <p>Ein Bewegungsmelder macht für jeden Licht, auch für die Katze. Die Kamera erkennt, dass es ein Tier ist, und es bleibt dunkel. Schalten Sie die Kameras aus und spielen Sie den Abend noch einmal ab, dann sehen Sie den Unterschied.</p>
+  <p>Mensch oder Tier, das entscheidet in solchen Kameras meist ein neuronales Netz. <a href="../../werkstatt/neuronales-netz/">Wie so ein Netz lernt, sehen Sie nebenan an zwei Schaltern.</a></p>
  </div>
+ <div>
+  <h2>2:13 Uhr: jemand im Garten</h2>
+  <p>Zuerst geht nur das Licht an. Wer bloß vorbeigeht, merkt sonst nichts. Bleibt jemand länger als 20 Sekunden, wird es im Haus hell, und aus dem Lautsprecher bellt ein Hund. Das gilt nachts von 23 bis 6 Uhr, im Urlaub auch am Tag.</p>
+  <p>Echte Kameras dürfen grundsätzlich nur das eigene Grundstück aufnehmen, nicht den Gehweg und nicht den Garten der Nachbarn.</p>
+ </div>
+</div></section>
+<section class="band"><div class="in">
  <div>
   <h2>So geht das in einer Anlage</h2>
   <p>Dort heißt die Frage: Warum steht die Strecke? Gesucht wird genauso, nur kostet jede Minute mehr. <a href="../../foerdertechnik/#warum">In der Fördertechnik können Sie es ausprobieren.</a></p>
