@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ein neuronales Netz lernt die Wechselschaltung | Werkstatt SLITek</title>
+<meta name="description" content="Zwei Schalter, eine Lampe, vier Beispiele: Sehen Sie im Browser zu, wie ein kleines neuronales Netz aus seinen Fehlern lernt, mit allen Zahlen und zum Zurückspulen.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../../kopf.css">
+<link rel="stylesheet" href="../../stil.css">
+<link rel="stylesheet" href="../../werkstatt.css">
+</head>
+<body class=werk>
+<div class="testband">Testversion der neuen Website. Veröffentlicht ist <a href="https://slitek.de/">slitek.de</a>.</div>
+<div class="kopf" role="banner"><div class="kopf-in"><a class="kl" href="../../" aria-label="SLITek, zur Startseite"><svg viewBox="0 0 520 100" aria-hidden="true"><defs><clipPath id="kkarm"><rect x="300" y="28" width="90" height="72"/></clipPath></defs><rect width="100" height="100" rx="22" fill="#0b7c84"/><g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g><g transform="translate(128 0)" fill="none" stroke-width="14"><g style="stroke:var(--k-ink)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g><g style="stroke:var(--k-pet)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#kkarm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g></g></svg></a>
+<button class="kb" type="button" aria-expanded="false" aria-controls="kn">Menü</button>
+<div class="kn" id="kn" role="navigation" aria-label="Hauptmenü"><details class="kd"><summary>Leistungen</summary><div class="km"><a href="../../leistungen/">Alle Leistungen</a><a href="../../leistungen/pcs7/">PCS 7 und WinCC</a><a href="../../leistungen/tia-portal/">TIA Portal und S7</a><a href="../../leistungen/foerdertechnik/">Fördertechnik</a><a href="../../leistungen/s5-auf-s7/">Umbau S5 auf S7</a><a href="../../retrofit/">Ablauf eines Retrofits</a></div></details><details class="kd"><summary>Anlagen</summary><div class="km"><a href="../../#anlagen">Alle im Überblick</a><a href="../../zuckerfabrik/">Zuckerfabrik</a><a href="../../muellverbrennung/">Müllverbrennung</a><a href="../../gasverdichter/">Gasverdichterstation</a><a href="../../biogas/">Biogasanlage</a><a href="../../pharma/">Pharmaanlage</a><a href="../../compound/">Compoundieranlage</a><a href="../../foerdertechnik/">Fördertechnik</a><a href="../../klaerwerke/">Klärwerksverbund</a><a href="../../videos/">Alle Videos</a></div></details><a href="../../projekte/">Projekte</a><a href="../../planer/">PCS 7-Planer</a><a href="../../vm-pcs7/">VM_PCS7</a><a href="../../wissen/">Wissen</a><a href="../../#ueber">Über mich</a><a class="kc" href="../../#kontakt">Kontakt</a></div></div></div>
+<main>
+<section class="band hero"><div class="in">
+ <p class="krume"><a href="../../werkstatt/">Werkstatt</a></p>
+ <h1>Ein Netz lernt die Wechselschaltung</h1>
+ <p class="lead">Zwei Schalter, eine Lampe, wie im Treppenhaus. Niemand sagt dem Netz die Regel. Es bekommt vier Beispiele und verbessert sich an seinen Fehlern.</p>
+ <div class="nn">
+  <div class="nn-kopf">
+   <button type="button" class="haupt" id="nL">Lernen</button>
+   <button type="button" id="n1">Ein Durchgang</button>
+   <select id="nV" aria-label="Tempo"><option value="0">langsam</option><option value="1" selected>normal</option><option value="2">schnell</option></select>
+   <select id="nS" aria-label="Startwerte"><option value="standard">Startwerte wie im Beispiel</option><option value="zufall">Startwerte gewürfelt</option><option value="gleich">Startwerte alle gleich</option></select>
+   <button type="button" id="nN">Neu würfeln</button>
+  </div>
+  <p class="nn-t" id="nT" aria-live="off"></p>
+  <div class="nn-g">
+   <div>
+    <svg class="nn-net" id="nNet" viewBox="0 0 474 400" role="group" aria-label="Netz mit zwei Schaltern, drei Neuronen und einer Lampe"></svg>
+    <p class="nn-f" id="nF"></p>
+   </div>
+   <div>
+    <h3>Die vier Beispiele</h3>
+    <div class="nn-b" id="nFall"></div>
+    <div class="nn-e"><div class="ebene"><canvas id="nEb" width="48" height="48"></canvas><span style="left:14px;bottom:14px"></span><span class="an1" style="left:14px;top:14px"></span><span class="an1" style="right:14px;bottom:14px"></span><span style="right:14px;top:14px"></span></div>
+     <p>Die Helligkeit der Lampe für alle Zwischenstellungen: Schalter 1 nach rechts, Schalter 2 nach oben. Bei den gelben Punkten soll sie brennen, bei den weißen nicht.</p></div>
+   </div>
+  </div>
+  <div class="nn-z">
+   <p><span id="nD"></span><span id="nE"></span></p>
+   <svg id="nK" viewBox="0 0 1000 92" preserveAspectRatio="none" role="img" aria-label="Fehler über die Durchgänge"></svg>
+   <input type="range" id="nZ" min="0" max="600" value="0" aria-label="Zu einem Durchgang zurückspulen">
+  </div>
+ </div>
+ <p class="unterfp" style="color:#c4aca3">Tippen Sie auf einen Schalter, ein Neuron oder die Lampe. Grüne Linien verstärken, rote bremsen, dicke zählen mehr. Mit dem Schieber unter der Kurve spulen Sie zurück.</p>
+</div></section>
+<section class="band"><div class="in">
+ <h2>Was beim Lernen passiert</h2>
+ <div class="drei">
+  <div><h3>Beobachten</h3><p>Das Netz rechnet ein Beispiel durch und vergleicht die Lampe mit dem, was herauskommen soll. Die Abweichung ist der Fehler.</p></div>
+  <div><h3>Verstehen</h3><p>Dann rechnet es rückwärts: Welche der 13 Zahlen hat wie viel zum Fehler beigetragen? Eine dicke Linie trägt mehr Schuld als eine dünne.</p></div>
+  <div><h3>Steuern</h3><p>Jede Zahl wird ein kleines Stück in die Richtung verstellt, die den Fehler verringert. Danach kommt das nächste Beispiel, einige hundert Mal.</p></div>
+ </div>
+</div></section>
+<section class="band alt"><div class="in altneu gl">
+ <div>
+  <h2>Dasselbe, einfach programmiert</h2>
+  <p>In einer Steuerung reichen dafür vier Kontakte. Das ist schnell geschrieben, jeder Elektriker kann es lesen, und es stimmt beim ersten Mal. Den 13 Zahlen im Netz sieht man die Regel nicht an.</p>
+  <p>Ein Netz lohnt sich dort, wo niemand die Regel aufschreiben kann: bei Bildern, Geräuschen oder Sprache. Wo man sie kennt, ist der Kontaktplan besser.</p>
+ </div>
+ <div>
+  <div class="kp" style="margin-top:6px"><svg id="nP" role="group" aria-label="Wechselschaltung als Kontaktplan, die Schalter lassen sich umschalten"></svg></div>
+  <p id="nPT" style="margin:12px 0 0;font-weight:600" aria-live="polite"></p>
+ </div>
+</div></section>
+<section class="band"><div class="in text" style="margin-inline:auto;max-width:1240px">
+ <h2>Warum gerade diese Aufgabe berühmt ist</h2>
+ <p>1969 zeigten Marvin Minsky und Seymour Papert, dass ein Netz ohne Zwischenschicht die Wechselschaltung nie lernen kann, egal wie lange man wartet. Mit Zwischenschicht geht es, aber dafür fehlte lange ein brauchbares Lernverfahren. Bekannt wurde es 1986 durch David Rumelhart, Geoffrey Hinton und Ronald Williams. Dieselbe Rückwärtsrechnung steckt heute in den großen Sprachmodellen.</p>
+ <h2>So geht das in einer Anlage</h2>
+ <p>Auch ein Regler lebt vom Fehler: Er vergleicht Soll und Ist und verstellt das Ventil, bis die Abweichung weg ist. Den Unterschied macht, was verstellt wird. Der Regler ändert die Stellung, das Netz ändert sich selbst. <a href="../../">Den Regler können Sie auf der Startseite verstellen.</a></p>
+</div></section>
+<link rel="stylesheet" href="../../kontaktplan.css">
+<script src="../../kontaktplan.js"></script>
+<script src="../../netz.js"></script>
+</main>
+<footer class="band foot"><div class="in row"><div><p><b>SLITek</b><br>Automatisierung und Retrofit</p><p><a href="../../werkstatt/">Werkstatt</a></p></div><div><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="/datenschutz/">Datenschutzerklärung</a></p></div><div style="max-width:46ch"><p>SIMATIC, PCS 7, WinCC und TIA Portal sind Marken der Siemens AG. Die Beispielanlagen sind vereinfachte Simulationen mit typischen Größenordnungen, keine Daten realer Anlagen.</p></div></div></footer>
+<script src="../../kopf.js"></script>
+</body>
+</html>

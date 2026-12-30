@@ -1,9 +1,9 @@
 /* Kontaktplan mit Strompfad, nach dem Vorbild des Kop. Ein Netzwerk ist eine Reihe von Operanden:
    'I0.1' Schliesser, '!I0.1' Oeffner, {p:[[...],[...]]} parallele Zweige; netz.c ist die Spule.
-   kontaktplan(svg,netz,{wert:k=>bool, name:k=>'Zeile 1|Zeile 2', adr:k=>text, tipp:k=>..., fest:k=>bool}) zeichnet einmal und gibt
+   kontaktplan(svg,netz,{wert:k=>bool, name:k=>'Zeile 1|Zeile 2', adr:k=>text, tipp:k=>..., fest:k=>bool, breite:126}) zeichnet einmal und gibt
    {strom(grund)} zurueck: rechnet den Strom neu, grund = Operand, der sperrt (orange). */
 function kontaktplan(svg,netz,o){
- const W=126,H=96,X0=12,Y0=62,adr=o.adr||(k=>k);let s='',nr=0;
+ const W=o.breite||126,H=96,X0=12,Y0=62,adr=o.adr||(k=>k);let s='',nr=0;
  const teil=l=>l.map(e=>typeof e=='string'?{k:e.replace('!',''),neg:e[0]=='!',i:nr++}:{i:nr++,p:e.p.map(teil)});
  const L=teil(netz.s);
  const br=l=>l.reduce((b,e)=>b+(e.p?Math.max(...e.p.map(br))+30:W),0),ho=l=>Math.max(1,...l.map(e=>e.p?e.p.reduce((h,z)=>h+ho(z),0):1));
