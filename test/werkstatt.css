@@ -43,3 +43,35 @@
 .nn-z p{display:flex;justify-content:space-between;gap:12px;margin:0 0 6px;font-size:15px;color:#dccbc4;max-width:none}
 @media(max-width:900px){.nn-g{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.nn{margin-inline:-8px;padding:14px 12px 16px}.nn .fall{grid-template-columns:4.7em 4.2em minmax(0,1fr) 4.7em;gap:7px;padding:0 8px}.nn-e{grid-template-columns:140px minmax(0,1fr)}.ebene{width:140px;height:140px}.nn-kopf button{flex:1 1 auto}}
+/* Haus (haus.js) */
+.nn button[aria-pressed=true]{border-color:#f0a184}
+.h-uhr{margin-left:auto;font:600 25px/1 var(--h);font-variant-numeric:tabular-nums}
+.h-g{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px 28px;margin:16px 0 0;align-items:start}
+.h-bild{border-radius:6px;overflow:hidden}
+.h-hin{margin:10px 0 0;font-size:15px;line-height:1.5;color:#c4aca3;max-width:80ch}
+.h-him{fill:#8fb3c4;transition:fill 1.2s}.nacht .h-him{fill:#141a2b}.h-st{fill:#e8e4d8;opacity:0;transition:opacity 1.2s}.nacht .h-st{opacity:.8}
+.h-mond{fill:#ffe9a8;transition:fill 1.2s}.nacht .h-mond{fill:#d9dbe2}.h-bod{fill:#5f6f45;transition:fill 1.2s}.nacht .h-bod{fill:#26301f}
+.h-dach{fill:#8a3c25}.h-wand{fill:#d8c7bb;transition:fill 1.2s}.nacht .h-wand{fill:#6f5c52}
+.h-r{fill:#4a3a33;transition:fill 1.2s}.nacht .h-r{fill:#2a201c}.h-fl{fill:transparent}
+.h-gl{opacity:0;transition:opacity .35s}.zi.an .h-gl{opacity:1}
+.h-m,.h-s{fill:none;stroke:#8f7a70;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;transition:stroke .35s}.zi.an .h-m,.zi.an .h-s{stroke:#5e2f14}
+.h-sch{fill:#8f7a70}.zi.an .h-sch{fill:#5e2f14}.h-b{fill:#5b4a43}.zi.an .h-b{fill:#fff6d8}
+.h-ra{fill:none;stroke:transparent;stroke-width:3}.zi.blick .h-ra{stroke:#e9c46a}.zi:hover .h-ra{stroke:#f1e8e4}
+.zi{cursor:pointer}.zi text{font:600 18px "Segoe UI",system-ui,sans-serif;fill:#e6d8d1}.zi.an text{fill:#2a130a}
+.zi[data-r=aussen] text{fill:#15202b}.nacht .zi[data-r=aussen] text{fill:#e6d8d1}.zi[data-r=aussen].blick .h-fl,.zi[data-r=aussen]:hover .h-fl{stroke:#e9c46a;stroke-width:3}
+.zi:focus-visible{outline:none}.zi:focus-visible .h-ra,.zi:focus-visible .h-fl{stroke:#fff;stroke-width:4}
+.h-p{fill:#f1e8e4;stroke:#1d1512;stroke-width:2.5;opacity:0;transition:transform .7s,opacity .4s;pointer-events:none}
+.h-k{fill:#15100e;stroke:#e9c46a;stroke-width:1.6;opacity:0;transition:transform .8s,opacity .4s;pointer-events:none}
+.h-log{list-style:none;margin:0;padding:0;max-width:none;display:grid;gap:5px;max-height:392px;overflow-y:auto}
+.h-log li{margin:0}.nn .h-log button{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:8px;width:100%;padding:7px 10px;text-align:left;font-weight:400;font-size:15px;line-height:1.35;border-color:#4d3a32;background:#241a16}
+.nn .h-log button[aria-pressed=true]{border-color:#f0a184;background:#35261f}.h-log b{font-variant-numeric:tabular-nums}.h-log small{display:block;font-size:14px;color:#c4aca3}
+.h-w{margin:18px 0 0;padding:16px 0 0;border-top:1px solid #4d3a32}
+.h-satz{margin:0 0 10px;font-size:18px;line-height:1.5;max-width:80ch;min-height:1.5em}.h-satz b{color:#f5b45c;font-weight:600}
+.h-netz{margin:0 0 8px;font-size:15px;color:#c4aca3}
+.ket{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 12px;min-height:46px}.ket span{font-weight:600}.ket i{font-style:normal;color:#c4aca3}
+.nn .ket button{padding:4px 12px;text-align:left;font-size:15px;line-height:1.25;background:#2a1f1b}.ket small{display:block;font:12.5px Consolas,"Cascadia Mono",monospace;color:#c4aca3}
+.nn .ket button[aria-pressed=true]{border-color:#f1e8e4}.nn .ket button.letzt{border-color:#f0a03c;background:#33240f}.nn .ket button.letzt[aria-pressed=true]{box-shadow:inset 0 0 0 1px #f0a03c}
+/* schmal: Haus, dann der Grund, dann die Liste */
+@media(max-width:900px){.nn.hausp{display:flex;flex-direction:column}.h-g{display:contents}.h-g>div:first-child{margin-top:14px}.h-g>div:last-child{order:3;margin-top:20px}.h-w{order:2}.h-log{max-height:300px}}
+@media(max-width:560px){.zi text{font-size:20px}.h-uhr{margin:0 auto 0 4px}}
+@media(prefers-reduced-motion:reduce){.h-p,.h-k,.h-gl{transition:none}}

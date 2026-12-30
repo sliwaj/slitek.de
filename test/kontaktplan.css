@@ -3,6 +3,7 @@
 .kp svg{display:block;width:100%;min-width:640px;height:auto;margin:0 auto}
 .kp-kw,.kp-kb,.kp-ks1{fill:none;stroke:#566b75;stroke-width:2}.kp-ks1{stroke:#9fb0ba;stroke-width:2.5}.kp-kb{stroke:#9fb0ba;stroke-width:2.2}
 .kp-kw.an{stroke:#35d06a;stroke-width:3}.kp-kk.zu .kp-kb,.kp-kb.an{stroke:#35d06a}
-.kp-kn1{font:600 12.5px "Segoe UI",system-ui,sans-serif;fill:#dfe8ec}.kp-ka1{font:12px Consolas,"Cascadia Mono",monospace;fill:#8fa6b0}
+.kp-kn1{font:600 12.5px "Segoe UI",system-ui,sans-serif;fill:#dfe8ec}.kp-p{font:700 13px "Segoe UI",system-ui,sans-serif;fill:#9fb0ba}.zu .kp-p{fill:#35d06a}
+.kp-ka1{font:12px Consolas,"Cascadia Mono",monospace;fill:#8fa6b0}
 .kp-kh{fill:transparent;stroke:none}.kp-kk.grund .kp-kh{fill:#3a2810;stroke:#f0a03c;stroke-width:2}.kp-kk.grund .kp-kb{stroke:#f0a03c}
 .kp-kk[role=button]{cursor:pointer}.kp-kk[role=button]:hover .kp-kh{fill:#16282f}.kp-kk[role=button]:focus-visible{outline:none}.kp-kk[role=button]:focus-visible .kp-kh{stroke:#e9c46a;stroke-width:2.5}
