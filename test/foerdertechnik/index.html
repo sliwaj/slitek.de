@@ -27,7 +27,7 @@ h2{font-size:clamp(28px,3.2vw,40px);margin-bottom:14px;max-width:30ch}
 h3{font-size:20px;letter-spacing:0;margin-bottom:10px}
 p{margin:0 0 12px;max-width:68ch}
 a{color:var(--pet)}
-button{font:500 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1.5px solid var(--pet);background:transparent;color:inherit;cursor:pointer}
+button{font:500 16px "Segoe UI",system-ui,Arial,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1.5px solid var(--pet);background:transparent;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible,.st:focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:14px}
 .top .logo{height:38px;width:auto;display:block}
@@ -160,7 +160,29 @@ dialog::backdrop{background:rgba(4,10,14,.72)}
 .lift{transition:transform .25s linear}
 .fs .lbl,.fs .val{paint-order:stroke;stroke:#0f161b;stroke-width:5px;stroke-linejoin:round}
 .ic .ro{fill:#14262e}.leg{font-size:13px;color:#86a3ad;margin:6px 0 4px}
+.warum{margin:18px 0 0;padding:16px 18px 18px;background:#101f26;border:1px solid #2a3f48;border-radius:6px}
+.wk{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}.wk h3{margin:0;color:#fff}
+.wk label{display:flex;align-items:center;gap:10px;color:#b9c8d0;font-size:15px}
+.wk select{font:inherit;min-height:44px;padding:0 10px;border-radius:4px;border:1px solid #5f7f8a;background:#16282f;color:#eef3f5}
+#wS{margin:10px 0 12px;max-width:80ch;color:#eef3f5;font-size:17px;line-height:1.5}#wS b{color:#f5b45c;font-weight:600}
+.kette{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 12px;color:#8fa6b0}
+.warum button,.warum select{font-family:inherit}
+.kette button{min-height:44px;padding:4px 12px;text-align:left;font-size:15px;line-height:1.25;border-color:#4b6570;background:#16282f;color:#dfe8ec}
+.kette button small{display:block;font:12.5px Consolas,"Cascadia Mono",monospace;color:#9fb0ba}
+.kette button[aria-pressed=true]{border-color:#3cc4c4;box-shadow:inset 0 0 0 1px #3cc4c4}
+.kette button.letzt{border-color:#f0a03c;background:#33240f}.kette button.letzt[aria-pressed=true]{box-shadow:inset 0 0 0 1px #f0a03c}
+#wN{margin:0 0 8px;color:#9fb0ba;font-size:15px;max-width:none}
+.wt{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.warum .small{margin:12px 0 0}
 @media(prefers-reduced-motion:reduce){.wg,.fz,.lift{transition:none}}
+/* Kontaktplan (kontaktplan.js): Gruen fuehrt Strom, orange umrandet ist der Kontakt, der sperrt */
+.kp{background:#0b161c;border:1px solid #24363f;border-radius:6px;overflow-x:auto;padding:6px 8px}
+.kp svg{display:block;width:100%;min-width:640px;height:auto;margin:0 auto}
+.kp-kw,.kp-kb,.kp-ks1{fill:none;stroke:#566b75;stroke-width:2}.kp-ks1{stroke:#9fb0ba;stroke-width:2.5}.kp-kb{stroke:#9fb0ba;stroke-width:2.2}
+.kp-kw.an{stroke:#35d06a;stroke-width:3}.kp-kk.zu .kp-kb,.kp-kb.an{stroke:#35d06a}
+.kp-kn1{font:600 12.5px "Segoe UI",system-ui,sans-serif;fill:#dfe8ec}.kp-ka1{font:12px Consolas,"Cascadia Mono",monospace;fill:#8fa6b0}
+.kp-kh{fill:transparent;stroke:none}.kp-kk.grund .kp-kh{fill:#3a2810;stroke:#f0a03c;stroke-width:2}.kp-kk.grund .kp-kb{stroke:#f0a03c}
+.kp-kk[role=button]{cursor:pointer}.kp-kk[role=button]:hover .kp-kh{fill:#16282f}.kp-kk[role=button]:focus-visible{outline:none}.kp-kk[role=button]:focus-visible .kp-kh{stroke:#e9c46a;stroke-width:2.5}
 h1,h2{font-stretch:semi-condensed;letter-spacing:0}
 </style>
 <meta name="robots" content="noindex,nofollow">
@@ -204,6 +226,15 @@ h1,h2{font-stretch:semi-condensed;letter-spacing:0}
    <div class="fs"><svg id="fs" viewBox="0 18 1200 648" role="group" aria-label="Anlagenbild der Fördertechnik"></svg></div>
    <p class="wisch">Das Anlagenbild lässt sich seitlich verschieben.</p>
    <p id="msg" aria-live="polite"></p>
+   <div class="warum" id="warum" role="group" aria-labelledby="wT">
+    <div class="wk"><h3 id="wT">Warum steht das?</h3><label for="wA">Beobachtet <select id="wA"><option value="T">Hochzeit</option><option value="N10">Karossenspeicher</option><option value="N50">Auslauf</option></select></label></div>
+    <p id="wS" aria-live="polite"></p>
+    <div class="kette" id="wK"></div>
+    <p id="wN"></p>
+    <div class="kp"><svg id="wP" role="img" aria-label="Kontaktplan mit Strompfad"></svg></div>
+    <div class="wt" id="wF"></div>
+    <p class="small">Grüne Leitungen führen Strom, grüne Kontakte sind geschlossen, orange umrandet ist der Kontakt, der sperrt. Die Suche rechnet das Programm rückwärts: von der Spule zum offenen Kontakt und von dort weiter zu der Bewegung, die ihn schließen müsste.</p>
+   </div>
   </div>
   <div class="tray">
    <div class="trh"><h3>Stationen bauen</h3><div class="ctl"><button id="bTip">Tipp</button><button id="bAll" class="go">Alles bauen</button><button id="bNeu">Neu</button></div></div>
@@ -595,6 +626,162 @@ function zeichne(){
 }
 setInterval(zeichne,250);
 
+/* Kontaktplan mit Strompfad, nach dem Vorbild des Kop. Ein Netzwerk ist eine Reihe von Operanden:
+   'I0.1' Schliesser, '!I0.1' Oeffner, {p:[[...],[...]]} parallele Zweige; netz.c ist die Spule.
+   kontaktplan(svg,netz,{wert:k=>bool, name:k=>'Zeile 1|Zeile 2', adr:k=>text, tipp:k=>..., fest:k=>bool}) zeichnet einmal und gibt
+   {strom(grund)} zurueck: rechnet den Strom neu, grund = Operand, der sperrt (orange). */
+function kontaktplan(svg,netz,o){
+ const W=126,H=96,X0=12,Y0=62,adr=o.adr||(k=>k);let s='',nr=0;
+ const teil=l=>l.map(e=>typeof e=='string'?{k:e.replace('!',''),neg:e[0]=='!',i:nr++}:{i:nr++,p:e.p.map(teil)});
+ const L=teil(netz.s);
+ const br=l=>l.reduce((b,e)=>b+(e.p?Math.max(...e.p.map(br))+30:W),0),ho=l=>Math.max(1,...l.map(e=>e.p?e.p.reduce((h,z)=>h+ho(z),0):1));
+ const d=(id,p)=>`<path class="kp-kw" data-w="${id}" d="${p}"/>`;
+ const txt=(k,x,y)=>{const z=o.name(k).split('|');return z.map((t,i)=>`<text class="kp-kn1" x="${x}" y="${y-(z.length-i)*15-8}" text-anchor="middle">${t}</text>`).join('')+`<text class="kp-ka1" x="${x}" y="${y+30}" text-anchor="middle">${adr(k)}</text>`};
+ const reihe=(l,x,y)=>{for(const e of l){
+  if(e.p){const b=br([e]);let r=y;e.p.forEach((z,j)=>{s+=d(e.i+'l'+j,`M${x} ${r}H${x+15}`);const n=reihe(z,x+15,r);s+=d(e.i+'r'+j,`M${n} ${r}H${x+b}`);e.u=r;r+=ho(z)*H});
+   s+=d(e.i+'a',`M${x} ${y}V${e.u}`)+d(e.i+'b',`M${x+b} ${y}V${e.u}`);x+=b}
+  else{const m=x+W/2;
+   s+=`<g class="kp-kk" data-k="${e.i}"${o.tipp&&!(o.fest&&o.fest(e.k))?` role="button" tabindex="0" aria-label="${o.name(e.k).replace('|',' ')} umschalten"`:''}><rect class="kp-kh" x="${x+4}" y="${y-54}" width="${W-8}" height="90" rx="5"/>`+d(e.i+'a',`M${x} ${y}H${m-9}`)+`<path class="kp-kb" d="M${m-9} ${y-13}V${y+13}M${m+9} ${y-13}V${y+13}${e.neg?`M${m-13} ${y+12}L${m+13} ${y-12}`:''}"/>`+d(e.i+'b',`M${m+9} ${y}H${x+W}`)+txt(e.k,m,y)+'</g>';x+=W}}
+  return x};
+ const xe=reihe(L,X0,Y0),B=xe+118,hh=Y0+(ho(L)-1)*H+44;
+ s+=d('e',`M${xe} ${Y0}H${xe+36}M${xe+66} ${Y0}H${B}`)+`<path class="kp-kb" data-s="1" d="M${xe+44} ${Y0-13}Q${xe+28} ${Y0} ${xe+44} ${Y0+13}M${xe+58} ${Y0-13}Q${xe+74} ${Y0} ${xe+58} ${Y0+13}"/>`+txt(netz.c,xe+51,Y0);
+ svg.setAttribute('viewBox',`0 0 ${B+12} ${hh}`);svg.style.maxWidth=(B+12)*1.12+'px';
+ svg.innerHTML=`<path class="kp-ks1" d="M${X0} 14V${hh-8}M${B} 14V${hh-8}"/>`+s;
+ const w={},kk={};svg.querySelectorAll('[data-w]').forEach(e=>w[e.dataset.w]=e);svg.querySelectorAll('[data-k]').forEach(e=>kk[e.dataset.k]=e);
+ const an=(id,v)=>w[id].classList.toggle('an',!!v);
+ const flie=(l,p,g)=>{for(const e of l){
+  if(e.p){an(e.i+'a',p);let q=false;e.p.forEach((z,j)=>{an(e.i+'l'+j,p);const r=flie(z,p,g);an(e.i+'r'+j,r);q=q||r});an(e.i+'b',q);p=q}
+  else{const c=!!o.wert(e.k)!==e.neg;an(e.i+'a',p);p=p&&c;an(e.i+'b',p);const G=kk[e.i].classList;G.toggle('zu',c);G.toggle('grund',g===e.k&&!c)}}
+  return p};
+ if(o.tipp)for(const e of (function f(l){return l.flatMap(e=>e.p?e.p.flatMap(f):[e])})(L)){if(o.fest&&o.fest(e.k))continue;const g=kk[e.i],t=()=>o.tipp(e.k);g.addEventListener('click',t);g.addEventListener('keydown',v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();t()}})}
+ /* auf schmalen Schirmen den Kontakt x in die Mitte schieben */
+ const zeige=()=>{const q=svg.parentElement,g=svg.querySelector('.grund');if(!g){q.scrollLeft=0;return}const a=g.getBoundingClientRect(),b=q.getBoundingClientRect();q.scrollLeft+=a.left+a.width/2-b.left-b.width/2};
+ return {zeige,strom(g){const p=flie(L,true,g);an('e',p);svg.querySelector('[data-s]').classList.toggle('an',p);return p}};
+}
+
+/* Kontaktplan und Diagnose: dieselbe Idee wie im Kop. Die Eingaenge kommen aus der Simulation, die Spulen rechnet das
+   Programm in NETZE. t0/t1: Text, wenn der Kontakt bei 0 bzw. 1 sperrt. netz: Merker, dessen Spule woanders steht.
+   w0/w1: Bewegung, die den Geber schalten muesste. halt: Selbsthaltung waehrend der Fahrt, keine Ursache. */
+const sth=i=>!!ka.find(b=>b.p==i&&b.f>=1),fhr=i=>!!ka.find(b=>b.p==i&&b.f<1);
+const OP={
+ 'I0.0':{n:'Netzspannung|vorhanden',f:()=>!fault.strom,t0:'Netzspannung fehlt',k:'strom'},
+ 'I0.1':{n:'Not-Halt-Kreis|geschlossen',f:()=>!fault.sicher,t0:'Not-Halt gedrückt',k:'sicher'},
+ 'M10.0':{n:'Freigabe|Anlage',f:()=>rechne('N1'),t0:'Freigabe der Anlage fehlt',netz:'N1'},
+ 'I1.0':{n:'A10|bereit',f:()=>!fault.speicher,t0:'Regalbediengerät A10 nicht bereit',k:'speicher'},
+ 'I9.0':{n:'Leitrechner|antwortet',f:()=>!fault.leit,t0:'Leitrechner antwortet nicht',k:'leit'},
+ 'I9.1':{n:'Takt|abgelaufen',f:()=>abr<=0,t0:'Nächster Takt noch nicht abgelaufen',normal:1},
+ 'I1.1':{n:'Karosse am|Speicher',f:()=>sth(0),t0:'Keine Karosse am Speicher',t1:'Platz am Speicher belegt',w0:'N10',w1:'N15'},
+ 'I1.2':{n:'Skid fährt|aus',f:()=>fhr(0),halt:1},
+ 'I1.4':{n:'Umrichter A15|bereit',f:()=>!fault.rolle,t0:'Umrichter A15 der Rollenbahn nicht bereit',k:'rolle'},
+ 'I1.5':{n:'Rollenbahn|belegt',f:()=>sth(1),t0:'Keine Karosse auf der Rollenbahn',t1:'Rollenbahn belegt',w0:'N15',w1:'N20'},
+ 'I1.6':{n:'Skid fährt|ein',f:()=>fhr(1),halt:1},
+ 'I2.0':{n:'Umrichter A20|bereit',f:()=>!fault.heber,t0:'Umrichter A20 des Hebers nicht bereit',k:'heber'},
+ 'I2.1':{n:'Heber|belegt',f:()=>sth(2),t0:'Keine Karosse auf dem Heber',t1:'Heber belegt',w0:'N20',w1:'N25'},
+ 'I2.2':{n:'Plattform|oben',f:()=>hb<=.02,t0:'Plattform des Hebers nicht oben',w0:()=>'laeuft'},
+ 'I2.3':{n:'Skid fährt|ein',f:()=>fhr(2),halt:1},
+ 'I2.5':{n:'Umrichter A25|bereit',f:()=>!fault.dreh,t0:'Umrichter A25 des Drehtischs nicht bereit',k:'dreh'},
+ 'I2.6':{n:'Drehtisch|belegt',f:()=>sth(3),t0:'Keine Karosse auf dem Drehtisch',t1:'Drehtisch belegt',w0:'N25',w1:'N30'},
+ 'I2.7':{n:'Skid kommt|vom Heber',f:()=>fhr(3),halt:1},
+ 'I3.0':{n:'Umrichter A30|bereit',f:()=>!fault.puffer,t0:'Umrichter A30 der Pufferstrecke nicht bereit',k:'puffer'},
+ 'I3.1':{n:'Puffereinlauf|belegt',f:()=>sth(4),t0:'Puffereinlauf leer',t1:'Puffer voll',w0:'N30',w1:()=>platz(5)?'N40':'laeuft'},
+ 'I3.2':{n:'Skid fährt|ein',f:()=>fhr(4),halt:1},
+ 'I3.6':{n:'Karosse am|Pufferende',f:()=>sth(6),t0:'Keine Karosse im Puffer',t1:'Pufferende belegt',w0:()=>PB()?'laeuft':'N30',w1:'N40'},
+ 'I4.0':{n:'Station A40|bereit',f:()=>!fault.hochzeit,t0:'Station Hochzeit nicht bereit',k:'hochzeit'},
+ 'I4.1':{n:'Karosse in|Position',f:()=>sth(7),t0:'Keine Karosse in der Hochzeit',t1:'Hochzeit belegt',w0:'N40',w1:'N50'},
+ 'I4.2':{n:'Skid fährt|ein',f:()=>fhr(7),halt:1},
+ 'I4.4':{n:'Hubtisch|bereit',f:()=>!fault.hub,t0:'Hubtisch nicht bereit',k:'hub'},
+ 'I4.5':{n:'Hubtisch|unten',f:()=>hub<=0,t0:'Hubtisch nicht unten',w0:'N46'},
+ 'I4.6':{n:'Triebsatz in|Position',f:()=>fz.some(z=>z.s=='dock'&&z.f>=1),t0:'Kein Triebsatz in Position',w0:'N45'},
+ 'I4.7':{n:'Übergabepunkt|erreicht',f:()=>hub>=1,t0:'Übergabepunkt nicht erreicht',w0:'N46'},
+ 'M45.0':{n:'Gleichlauf|in Grenze',f:()=>(V.sy||0)<=S.sy_g,t0:'Scheren laufen weiter auseinander als erlaubt'},
+ 'M40.4':{n:'Schritt 4|oder 7 aktiv',f:()=>fe.s==3||fe.s==6,t0:'Schritt noch nicht aktiv',w0:()=>'laeuft'},
+ 'M40.5':{n:'Schritt 5|aktiv',f:()=>fe.s==4,t0:'Schritt 5 noch nicht aktiv',w0:()=>'laeuft'},
+ 'M40.8':{n:'Schritt 8|aktiv',f:()=>fe.s==7,t0:'Hochzeit noch nicht fertig',netz:'T'},
+ 'M40.0':{n:'Weiter-|schalten'},
+ 'I5.0':{n:'Schraubgerät|bereit',f:()=>!fault.schraub,t0:'Schraubgerät nicht bereit',k:'schraub'},
+ 'I5.1':{n:'Alle Schrauben|fertig',f:()=>fe.s==4&&fe.t>=FD[4],t0:'Schrauben noch nicht fertig',w0:'N48'},
+ 'I5.2':{n:'Momente|in Ordnung',f:()=>fe.s==5&&fe.t>=FD[5],t0:'Momente noch nicht geprüft',w0:()=>'laeuft'},
+ 'I6.0':{n:'Handhabung A60|bereit',f:()=>!fault.vormont,t0:'Handhabungsgerät der Vormontage nicht bereit',k:'vormont'},
+ 'I6.1':{n:'Beladenes|FTF wartet',f:()=>war()>0,t0:'Kein beladenes Fahrzeug wartet',w0:'N62'},
+ 'I6.2':{n:'Andockplatz|belegt',f:()=>fz.some(z=>z.s=='dock'&&z.f>=1),t1:'Andockplatz belegt',w1:()=>'laeuft'},
+ 'I6.3':{n:'FTF fährt|auf den Tisch',f:()=>fz.some(z=>z.s=='dock'&&z.f<1),halt:1},
+ 'I6.5':{n:'Schutzfelder|frei',f:()=>!fault.ftf,t0:'Schutzfeld eines Fahrzeugs belegt',k:'ftf'},
+ 'I6.6':{n:'Beladenes FTF|unterwegs',f:()=>fz.some(z=>z.s=='hin'),t0:'Kein beladenes Fahrzeug unterwegs',w0:'N60'},
+ 'I6.7':{n:'Leeres FTF am|Ladeplatz',f:()=>fz.some(z=>z.s=='lad'),t0:'Kein Fahrzeug am Ladeplatz',w0:()=>'laeuft'},
+ 'I7.0':{n:'Umrichter A50|bereit',f:()=>!fault.auslauf,t0:'Umrichter A50 des Auslaufs nicht bereit',k:'auslauf'},
+ 'I7.1':{n:'Auslauf|belegt',f:()=>sth(8),t1:'Auslauf belegt',w1:()=>'laeuft'},
+ 'I7.2':{n:'Skid fährt|ein',f:()=>fhr(8),halt:1},
+ 'Q1.0':{n:'Karosse|auslagern'},'Q1.4':{n:'A15|einfahren'},'Q2.0':{n:'A20|einfahren'},'Q2.5':{n:'A25|einfahren'},'Q3.0':{n:'A30|einfahren'},'Q4.0':{n:'A40|einfahren'},
+ 'Q4.5':{n:'Hubtisch|fahren'},'Q5.0':{n:'Schrauber|Start'},'Q6.0':{n:'FTF|andocken'},'Q6.1':{n:'FTF|Hinfahrt'},'Q6.2':{n:'Triebsatz|aufsetzen'},'Q7.0':{n:'A50|einfahren'}
+};
+const NETZE={
+ N1:{nr:1,t:'Freigabe der Anlage',c:'M10.0',s:['I0.0','I0.1']},
+ N10:{nr:2,t:'A10 Karosse auslagern',c:'Q1.0',s:['M10.0','I1.0','I9.0',{p:[['I9.1','!I1.1'],['I1.2']]}]},
+ N15:{nr:3,t:'A15 Rollenbahn: Skid übernehmen',c:'Q1.4',s:['M10.0','I1.4',{p:[['I1.0','I9.0','I1.1','!I1.5'],['I1.6']]}]},
+ N20:{nr:4,t:'A20 Heber: Skid übernehmen',c:'Q2.0',s:['M10.0','I2.0',{p:[['I1.4','I1.5','!I2.1','I2.2'],['I2.3']]}]},
+ N25:{nr:5,t:'A25 Drehtisch: Skid übernehmen',c:'Q2.5',s:['M10.0','I2.5',{p:[['I2.0','I2.1','!I2.6'],['I2.7']]}]},
+ N30:{nr:6,t:'A30 Puffer: Skid übernehmen',c:'Q3.0',s:['M10.0','I3.0',{p:[['I2.5','I2.6','!I3.1'],['I3.2']]}]},
+ N40:{nr:7,t:'A40 Hochzeit: Karosse einfahren',c:'Q4.0',s:['M10.0','I4.0','I4.4',{p:[['I3.0','I3.6','!I4.1'],['I4.2']]}]},
+ N45:{nr:8,t:'A45 Fahrzeug andocken',c:'Q6.0',s:['M10.0','I6.5',{p:[['I4.4','I6.1','!I6.2'],['I6.3']]}]},
+ N46:{nr:9,t:'A45 Hubtisch fahren',c:'Q4.5',s:['M10.0','I4.4','M45.0','M40.4']},
+ N48:{nr:10,t:'A48 Schrauber starten',c:'Q5.0',s:['M10.0','I5.0','M40.5']},
+ N50:{nr:11,t:'A50 Auslauf: Skid übernehmen',c:'Q7.0',s:['M10.0','I7.0',{p:[['I4.0','I4.4','M40.8','!I7.1'],['I7.2']]}]},
+ N60:{nr:12,t:'A60 Triebsatz auf das Fahrzeug setzen',c:'Q6.2',s:['M10.0','I6.5','I6.0','I6.7']},
+ N62:{nr:13,t:'A65 Fahrauftrag zur Hochzeit',c:'Q6.1',s:['M10.0','I6.5','I6.6']}
+};
+const TB_=[[{p:[['I4.1'],['I4.2']]}],['I4.1'],['I4.6'],['M45.0','I4.7'],['I5.1'],['I5.2'],['I4.5'],['!I4.1']];
+for(let i=0;i<8;i++)NETZE['T'+i]={nr:14,t:`A40 Schrittkette, Transition T${i+1}: ${KT[i]}`,c:'M40.0',s:['M10.0','I4.0','I4.4',...TB_[i]]};
+const netz=n=>n=='T'?'T'+fe.s:n;
+/* Strom durch eine Reihe; kipp: dieser eine Kontakt zaehlt, als waere er umgeschaltet */
+const reihe=(l,kipp)=>l.every(e=>typeof e=='string'?(!!OP[e.replace('!','')].f()!==(e[0]=='!'))!==(e===kipp):e.p.some(z=>reihe(z,kipp)));
+const rechne=(n,kipp)=>reihe(NETZE[netz(n)].s,kipp);
+const kontakte=l=>l.flatMap(e=>typeof e=='string'?[e]:e.p.flatMap(kontakte));
+/* Welcher Kontakt sperrt? Zuerst einer, der allein genuegt; sonst der erste offene. Dann weiter zu seiner Spule oder Bewegung. */
+function diagnose(n){
+ const weg=[],da=new Set();let art='';
+ for(;;){
+  n=netz(n);if(da.has(n)||rechne(n))return {weg,ende:'laeuft'};da.add(n);
+  const o=k=>OP[k.replace('!','')],K=kontakte(NETZE[n].s).filter(k=>!o(k).halt),zu=k=>!!o(k).f()!==(k[0]=='!');
+  const u=K.find(k=>!zu(k)&&rechne(n,k))||K.find(k=>!zu(k));if(!u)return {weg,ende:'laeuft'};
+  const q=o(u),neg=u[0]=='!';weg.push({n,k:u.replace('!',''),t:neg?q.t1:q.t0,art});
+  let z=q.netz||(neg?q.w1:q.w0);if(typeof z=='function')z=z();
+  if(!z)return {weg,ende:q.normal?'laeuft':'stoer',k:q.k};
+  if(z=='laeuft')return {weg,ende:'laeuft'};
+  art=q.netz?'Programm':'Bewegung';n=z}
+}
+const WER={T:['Die Hochzeit','N40'],N10:['Der Karossenspeicher','N10'],N50:['Der Auslauf','N50']};
+const PROBE=[['ftf','Schutzfeld belegen'],['schraub','Schraubgerät ausschalten'],['rolle','Rollenbahn ausschalten'],['sicher','Not-Halt drücken']];
+let wSig='',wNeu='',wZahl=0,wPlan=null,wD=null,wI=0,wNetz='',wSicht='';
+function wZeig(){
+ const w=wD&&wD.weg[wI],n=w?w.n:WER[$('#wA').value][1],neu=n+(w?w.k:'');
+ if(n!=wNetz){wNetz=n;const N=NETZE[n];$('#wN').textContent=`Netzwerk ${N.nr}: ${N.t}`;
+  wPlan=kontaktplan($('#wP'),N,{wert:k=>OP[k].f(),name:k=>OP[k].n,adr:k=>'%'+k})}
+ document.querySelectorAll('#wK button').forEach((b,i)=>b.setAttribute('aria-pressed',i==wI));
+ wPlan.strom(w?w.k:'');if(neu!=wSicht){wSicht=neu;wPlan.zeige()}
+}
+function warum(sofort){
+ const a=$('#wA').value,wer=WER[a][0],alle=built.length==ST.length,st=ST.some(s=>fault[s.k]);
+ let d=alle?diagnose(a):{weg:[],ende:'bau'};
+ if(d.ende=='laeuft'&&alle&&!st&&kapF()<R*.98)d={weg:[],ende:'eng'};
+ const sig=[a,d.ende,st,d.ende=='eng'?G+'/'+R:'',...(d.ende=='stoer'?d.weg.map(w=>w.n+w.k):[])].join(' ');
+ if(sig!=wSig){wZahl=sig==wNeu?wZahl+1:0;wNeu=sig;
+  if(wZahl>=2||sofort||!wSig){wSig=sig;wD=d.ende=='stoer'?d:null;wI=wD?d.weg.length-1:0;
+   const l=wD&&d.weg[wI];
+   $('#wS').innerHTML=d.ende=='bau'?'Die Diagnose läuft, sobald alle Stationen gebaut sind.'
+    :d.ende=='eng'?`${wer} wartet immer wieder auf Triebsätze. <b>Engpass: ${G} Fahrzeuge bringen rund ${de(kapF())} Triebsätze je Stunde, gebraucht werden ${de(R)}.</b> Das ist keine Störung, die Flotte ist zu klein.`
+    :wD?`${wer} steht${wI?`: ${d.weg[0].t}`:''}. <b>Ursache: ${l.t} (%${l.k}).</b>`
+    :st?`${wer} arbeitet noch. Die Störung ist hier noch nicht angekommen.`:`${wer} arbeitet. Lösen Sie eine Störung aus, dann steht hier die Ursache.`;
+   $('#wK').innerHTML=wD?d.weg.map((w,i)=>`${i?'<span aria-hidden="true">←</span>':''}<button type="button" data-i="${i}" class="${i==wI?'letzt':''}" title="${w.art?w.art+': ':''}${NETZE[w.n].t}">${w.t}<small>%${w.k}, Netzwerk ${NETZE[w.n].nr}</small></button>`).join(''):'';
+   $('#wF').innerHTML=st?'<button type="button" data-q="1" class="go">Störung quittieren</button>':alle?PROBE.map(([k,t])=>`<button type="button" data-f="${k}">${t}</button>`).join(''):''}}
+ else wNeu='';
+ wZeig();
+}
+$('#wK').addEventListener('click',e=>{const b=e.target.closest('button');if(b){wI=+b.dataset.i;wZeig()}});
+$('#wA').addEventListener('change',()=>warum(1));
+$('#wF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.q)for(const k in fault)delete fault[k];else fault[b.dataset.f]=1;
+ zustand();lagetext();upd();warum(1);const f=$('#wF button');if(f)f.focus({preventScroll:true})});
+
 const fs=$('#fs');
 function drawFS(nk){
  let p='',g='';
@@ -652,7 +839,7 @@ function upd(){
  else if(R>kapH()*.99){tx=`Engpass Hochzeit: Die Schrittkette braucht 49 Sekunden, mehr als ${de(kapH())} Karossen je Stunde gehen nicht. Der Puffer läuft voll.`;err=true}
  else tx=`Läuft im Takt. ${G} Fahrzeuge schaffen ${de(kapF())} Triebsätze je Stunde, die Hochzeit ${de(kapH())} Karossen.`;
  h.textContent=tx;h.classList.toggle('err',err);
- updD();
+ warum();updD();
 }
 function status(t,err){const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err)}
 function lagetext(){
@@ -807,7 +994,7 @@ const TOUR=[
  {t:'Normalbetrieb',x:'Karossen kommen auf Skids von links oben, die Triebsätze auf fahrerlosen Fahrzeugen von unten. An der Hochzeit treffen sie sich.',w:()=>`${de(V.kph)} Karossen/h`,z:['hochzeit'],s:9,vor:()=>{for(let i=0;i<400;i++)tick(.25)}},
  {t:'Die Transportfahrzeuge stehen',x:'Ein Laserscanner hat ausgelöst und der Fahrweg ist gesperrt. Kein Triebsatz kommt mehr an.',w:()=>`${lad()} beladen unterwegs`,z:['ftf'],tu:()=>{fault.ftf=1},s:8},
  {t:'Die Hochzeit wartet',x:'Die Karosse steht bereit, die Schrittkette bleibt in „Triebsatz einfahren“.',w:()=>KS[fe.s],z:['hochzeit','hub'],s:7,max:24,v:1,bis:()=>fe.s==2},
- {t:'Davor staut es sich',x:'Die Pufferstrecke läuft voll, dann halten Drehtisch und Heber. Der Stau wandert rückwärts bis zum Speicher.',w:()=>`Puffer ${PB()} von 3`,z:['puffer','dreh','heber'],s:8,max:26,v:2,bis:()=>PB()>=3&&!!stau.heber},
+ {t:'Davor staut es sich',x:'Die Pufferstrecke läuft voll, dann halten Drehtisch und Heber. Der Stau wandert rückwärts bis zum Speicher. Unter dem Anlagenbild nennt „Warum steht das?“ die Ursache im Programm.',w:()=>`Puffer ${PB()} von 3`,z:['puffer','dreh','heber'],s:8,max:26,v:2,bis:()=>PB()>=3&&!!stau.heber},
  {t:'Quittieren',x:'Der Fahrweg ist frei, die Fahrzeuge fahren weiter und der Stau löst sich von vorn auf.',w:()=>`${lad()} beladen unterwegs`,z:['ftf','hochzeit'],tu:()=>{delete fault.ftf},s:10,v:1},
  {t:'Aufholen',x:'Die Station fährt jetzt so schnell, wie sie kann. Stellen Sie danach links die Zahl der Fahrzeuge um: Mit zu wenigen wird die Fahrzeugflotte zum Engpass.',w:()=>`${de(V.kph)} Karossen/h`,z:['hochzeit'],s:10,v:1}
 ];

@@ -44,7 +44,70 @@
   </dl>
  </div>
 </div></section>
-<section class="band alt"><div class="in">
+<section class="band alt" id="altes-programm"><div class="in">
+ <h2>Das alte Programm lesen, auch ohne die alte Software</h2>
+ <p>Oft gibt es noch die Projektdatei, aber keinen Rechner mehr, auf dem STEP 5 läuft. Mit eigenen Werkzeugen lese ich die Datei direkt und mache daraus lesbare Pläne mit Ihren Symbolen und Kommentaren.</p>
+ <link rel="stylesheet" href="../../kontaktplan.css">
+ <div class="altneu">
+  <div>
+   <h3>So steht es in der S5</h3>
+<pre><code>PB 12              Segment 3
+     :U(
+     :O  E   4.0
+     :O  A   2.0
+     :)
+     :U  E   4.1
+     :U  E   4.2
+     :UN E   4.3
+     :=  A   2.0
+     :***</code></pre>
+  </div>
+  <div>
+   <h3>So bekommen Sie es zu sehen</h3>
+   <div class="kp"><svg id="s5P" role="group" aria-label="Kontaktplan der Pumpe, die Eingänge lassen sich umschalten"></svg></div>
+   <p id="s5T" aria-live="polite"></p>
+  </div>
+ </div>
+ <p class="kfuss">Tippen Sie auf einen Eingang, um ihn umzuschalten. Das Programm ist ein eigenes Beispiel, keine Kundenanlage.</p>
+ <div class="ich">
+  <div>
+   <h3>Was Sie davon haben</h3>
+   <ul>
+    <li>Alle Bausteine und Netzwerke mit Symbolen und Kommentaren</li>
+    <li>Zu jedem Signal die Stellen, an denen es gelesen oder geschrieben wird</li>
+    <li>Was sich nicht als Kontaktplan zeichnen lässt, etwa Sprünge und Rechnungen, als Anweisungsliste</li>
+    <li>Eine Grundlage für das Angebot, bevor jemand an der Anlage war</li>
+   </ul>
+  </div>
+  <div>
+   <h3>Was ich lesen kann</h3>
+   <dl class="fakt">
+    <dt>Direkt aus dem Projekt</dt><dd>STEP 5, STEP 7 V5, Modsoft für Modicon 984, CFC-Pläne aus PCS 7 V6 und Bilder aus InTouch.</dd>
+    <dt>Mit einem Export</dt><dd>Concept, Unity Pro, TIA Portal und WinCC V7. Hier muss die Originalsoftware das Projekt einmal ausgeben.</dd>
+    <dt>Nicht</dt><dd>Bausteine mit Kennwortschutz. Fehlt die Projektdatei ganz, muss das Programm zuerst aus der Steuerung gesichert werden.</dd>
+   </dl>
+  </div>
+ </div>
+ <script src="../../kontaktplan.js"></script>
+ <script>
+ {
+ const w={'E 4.0':false,'A 2.0':true,'E 4.1':true,'E 4.2':true,'E 4.3':false};
+ const n={'E 4.0':'Taster|Ein','A 2.0':'Pumpe P1|läuft','E 4.1':'Taster Aus|nicht gedrückt','E 4.2':'Motorschutz|in Ordnung','E 4.3':'Behälter|leer'};
+ const T=document.getElementById('s5T');
+ const p=kontaktplan(document.getElementById('s5P'),{c:'A 2.0',s:[{p:[['E 4.0'],['A 2.0']]},'E 4.1','E 4.2','!E 4.3']},
+  {wert:k=>w[k],name:k=>n[k],tipp:k=>{w[k]=!w[k];rechne()},fest:k=>k=='A 2.0'});
+ function rechne(){
+  const zu=w['E 4.1']&&w['E 4.2']&&!w['E 4.3'],g=!w['E 4.2']?'E 4.2':w['E 4.3']?'E 4.3':!w['E 4.1']?'E 4.1':'';
+  w['A 2.0']=(w['E 4.0']||w['A 2.0'])&&zu;p.strom(g);
+  T.textContent=w['A 2.0']?(w['E 4.0']?'Die Pumpe läuft, der Taster Ein ist gedrückt.':'Die Pumpe läuft und hält sich selbst.')
+   :g=='E 4.2'?'Die Pumpe steht: Der Motorschutz hat ausgelöst.':g=='E 4.3'?'Die Pumpe steht: Der Behälter ist leer.':g?'Die Pumpe steht: Der Taster Aus ist gedrückt.'
+   :'Alles in Ordnung, trotzdem steht die Pumpe. Die Selbsthaltung ist abgefallen, sie braucht den Taster Ein.';
+ }
+ rechne();
+ }
+ </script>
+</div></section>
+<section class="band"><div class="in">
  <h2>Projekte dazu</h2>
  <div class="tab"><table><thead><tr><th>Jahr</th><th>Branche</th><th>Aufgabe und Technik</th></tr></thead><tbody><tr><td>2010</td><td>Zucker</td><td><b>Pelletpressen: S5 gegen S7 getauscht und an PCS 7 angebunden</b><br><span class="t">SIMATIC S5, S7-416, PCS 7</span></td></tr></tbody></table></div>
 </div></section>
