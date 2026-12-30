@@ -75,3 +75,30 @@
 @media(max-width:900px){.nn.hausp{display:flex;flex-direction:column}.h-g{display:contents}.h-g>div:first-child{margin-top:14px}.h-g>div:last-child{order:3;margin-top:20px}.h-w{order:2}.h-log{max-height:300px}}
 @media(max-width:560px){.zi text{font-size:20px}.h-uhr{margin:0 auto 0 4px}}
 @media(prefers-reduced-motion:reduce){.h-p,.h-k,.h-gl{transition:none}}
+/* Kali (kali.js): gruen = gesundes Hinterbein, orange = Prothese */
+.k-auf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:24px 56px;align-items:center}.k-auf img{display:block;width:100%;height:auto;border-radius:8px}
+.nn h2{font-size:26px;margin:0 0 14px;color:#f1e8e4}
+.k-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px 30px;align-items:start}
+.k-g video{display:block;width:100%;height:auto;border-radius:6px;background:#2a1f1b;cursor:pointer}
+.k-paar{display:inline-flex;gap:8px}.k-t{margin:16px 0 18px;font-size:18px;font-variant-numeric:tabular-nums}
+.k-folge{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 12px}
+.k-folge ul{list-style:none;margin:0;padding:0;max-width:none;display:grid;grid-template-rows:repeat(4,36px)}
+.k-folge li{display:flex;align-items:center;margin:0;font-size:15px;line-height:1.2;color:#a58f85}.k-folge li::before{content:"";flex:none;width:12px;height:12px;margin-right:8px;border-radius:50%;border:2px solid #6b554b}
+.k-folge li.an{color:#fff}.k-folge li.an::before{background:#d9c6bd;border-color:#d9c6bd}.k-folge li.hl.an::before{background:#5dcaa5;border-color:#5dcaa5}.k-folge li.hr.an::before{background:#f0a03c;border-color:#f0a03c}
+.nn .k-folge svg{height:144px;cursor:pointer;touch-action:pan-y}.k-luft{fill:#2a1f1b}.k-st{fill:#a99388}.hl .k-st{fill:#5dcaa5}.hr .k-st{fill:#f0a03c}.k-zeiger{fill:#fff}
+.k-folge input{display:block;width:calc(100% + 16px);height:44px;margin:0 -8px;accent-color:#f0a184}
+.k-erg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0 0}.k-erg div{padding:10px 14px;border-left:4px solid #5dcaa5;background:#241a16}.k-erg .hr{border-color:#f0a03c}
+.k-erg dt{font-size:15px;color:#dccbc4}.k-erg dd{margin:2px 0 0;font:600 25px/1.2 var(--h);color:#fff}
+.k-str{margin:22px 0 0;overflow-x:auto;border-radius:6px;background:#1d1512;padding:10px}.k-str img{display:block;width:100%;min-width:1000px;height:auto}
+.k-leg{display:flex;flex-wrap:wrap;gap:6px 28px;margin:12px 0 22px;max-width:none}.k-leg span::before{content:"";display:inline-block;width:22px;height:7px;margin-right:9px;vertical-align:middle;background:#3fae89}.k-leg .hr::before{background:#e8942b}
+.nn .k-m{margin:14px auto 0;max-width:900px}.k-hund{fill:#eadfd8}.k-rute{fill:none;stroke:#eadfd8;stroke-width:11;stroke-linecap:round}
+.k-fl{fill:#b8860b2e;stroke:#c08a1c;stroke-width:2.5;stroke-dasharray:6 6}.k-fl.kippt{fill:#e0523c40;stroke:#e0523c}
+.k-fu circle{fill:#a99388;fill-opacity:.82;stroke:#1d1512;stroke-width:2}.k-fu.pr circle{fill:#f0a03c}.k-fu:nth-of-type(3) circle{fill:#5dcaa5}
+.k-fu text{text-anchor:middle;fill:#f1e8e4}.k-pz{font:600 25px var(--h)}.k-nm{font:400 16px "Segoe UI",system-ui,sans-serif}
+.k-sp{cursor:grab;touch-action:none}.k-sp:active{cursor:grabbing}.k-griff{fill:transparent}.k-gold{fill:#e9c46a;stroke:#1d1512;stroke-width:3}.k-kreuz{fill:none;stroke:#1d1512;stroke-width:2.5}
+.k-sp:focus-visible{outline:none}.k-sp:focus-visible .k-griff{stroke:#fff;stroke-width:3}
+.k-satz{margin:12px 0 0;font-size:18px;line-height:1.5;min-height:3em;max-width:80ch}.k-satz b{color:#f5b45c}
+.k-pfz{display:flex;align-items:center;gap:10px;font-size:16px}.k-pfz b{font-weight:600}.k-pfz[hidden]{display:none}.k-pfz input{width:130px;height:44px;accent-color:#5dcaa5}
+.k-weg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 24px;margin:24px 0 0}.k-weg figure{margin:0}.k-weg img{display:block;width:100%;height:auto;border-radius:6px}.k-weg figcaption{margin:10px 0 0;font-size:16px;line-height:1.5}.k-weg b{display:block}
+@media(max-width:900px){.k-auf,.k-g{grid-template-columns:minmax(0,1fr)}.k-auf img{max-width:420px}.k-weg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.k-folge li{font-size:14px}.k-erg div{padding:10px}.k-erg dd{font-size:18px}.k-pfz{flex-wrap:wrap}.k-pfz b{flex:1 1 100%}.k-pfz input{flex:1 1 auto}.k-weg{gap:22px 14px}.k-pz{font-size:38px}.k-nm{font-size:29px}.k-paar{flex:1 1 100%}}
