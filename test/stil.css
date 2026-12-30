@@ -1,0 +1,115 @@
+/* Neue Seiten von slitek.de.
+   VOICE  sachlich, erste Person, wie ein Ingenieur im Erstgespraech
+   IDEA   der Besucher regelt sofort selbst: oben ein Bedienfenster mit echtem PI-Regler statt eines Werbebilds
+   COLOUR Weiss bzw. Nachtblau, Petrol aus dem Logo; im Bedienfenster Sollwert blau, Istwert gruen, Stellwert orange wie im Leitsystem
+   TYPE   Bahnschrift (DIN 1451, auf Windows vorhanden), sonst DIN Alternate/Roboto Condensed; Text Segoe UI
+   LAYOUT linksbuendig, breite Zeilen mit Linien statt Karten; dunkle Baender nur dort, wo etwas laeuft */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1418);--ink:light-dark(#15202b,#e4ecef);--mut:light-dark(#4a5a66,#9fb0ba);
+--line:light-dark(#d3dce1,#26363e);--alt:light-dark(#f1f5f6,#111d23);--pet:light-dark(#0b7c84,#3cc4c4);
+--hero:light-dark(#0f1d24,#071014);--h:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.58 "Segoe UI",system-ui,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,76px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--alt)}
+h1,h2,h3{font-family:var(--h);font-stretch:semi-condensed;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,4.6vw,58px);max-width:19ch}
+h2{font-size:clamp(28px,3.2vw,40px);margin-bottom:14px;max-width:26ch}
+h3{font-size:23px;margin-bottom:6px}
+p{margin:0 0 14px;max-width:66ch}
+ul,ol{max-width:66ch;padding-left:22px;margin:0 0 16px}li{margin-bottom:6px}
+a{color:var(--pet)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
+code,kbd{font:15px Consolas,"Cascadia Mono",monospace;background:var(--alt);padding:1px 5px;border-radius:3px}
+.alt code{background:var(--bg)}
+pre{font:15px/1.5 Consolas,"Cascadia Mono",monospace;background:#0f1d24;color:#dfe8ec;padding:16px 18px;border-radius:6px;overflow-x:auto;margin:0 0 18px}
+pre code{background:none;padding:0;font:inherit}
+.tasten{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 0}
+.btn,.btn2{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:4px;font-weight:600;text-decoration:none}
+.btn{background:#0b7c84;color:#fff}.btn:hover{background:#0a6b72}
+.btn2{color:var(--pet);box-shadow:inset 0 0 0 1.5px var(--pet)}.btn2:hover{background:var(--alt)}
+.hero{background:var(--hero);color:#eef3f5}
+.hero .lead{color:#c3d1d8;font-size:19px;line-height:1.55;margin:18px 0 0;max-width:52ch}
+.hero .btn{background:#3cc4c4;color:#06141a}.hero .btn:hover{background:#5bd2d2}
+.hero .btn2{color:#eef3f5;box-shadow:inset 0 0 0 1.5px #5f7f8a}.hero .btn2:hover{background:#16282f}
+.hero a:not([class]){color:#7fdada}
+.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:36px 64px;align-items:center}
+/* Bedienfenster mit Regler */
+.fp{background:#dfe5e8;color:#15202b;border-radius:6px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.45);font-size:15px}
+.fpk{display:flex;justify-content:space-between;gap:12px;background:#1f3d4c;color:#fff;padding:9px 14px;font-weight:600}
+.fpk span:last-child{font-weight:400;color:#b9d0da}
+.fpb{padding:14px 14px 12px;display:grid;gap:12px}
+.fpw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fpw div{background:#f7f9fa;border:1px solid #b9c6cc;border-top:3px solid var(--c);border-radius:3px;padding:7px 10px}
+.fpw dt{font-size:14px;color:#43525c}.fpw dd{margin:0;font:600 25px/1.15 var(--h);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fpw{margin:0}
+.fp svg{display:block;width:100%;height:auto;background:#0f1d24;border-radius:3px}
+.fp label{display:flex;justify-content:space-between;font-weight:600}
+.fp input[type=range]{width:100%;height:30px;margin:0;accent-color:#1f64b4}
+.fpt{display:flex;flex-wrap:wrap;gap:8px}
+.fpt button{font:600 15px "Segoe UI",system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:3px;border:1px solid #8ba0aa;background:#f7f9fa;color:#15202b;cursor:pointer}
+.fpt button:hover{background:#fff}.fpt button[aria-pressed=true]{background:#1c8a42;border-color:#1c8a42;color:#fff}
+.fpt button.st[aria-pressed=true]{background:#b86e00;border-color:#b86e00}
+.fph{margin:0;color:#34434d;min-height:3em;line-height:1.5}
+.unterfp{color:#9fb0ba;font-size:15px;margin:12px 0 0}
+/* Zeilenlisten mit Linie */
+.zl{list-style:none;margin:26px 0 0;padding:0;max-width:none;border-top:1px solid var(--line)}
+.zl li{margin:0;border-bottom:1px solid var(--line)}
+.zl a{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr) auto;gap:4px 32px;align-items:baseline;padding:20px 0;color:inherit;text-decoration:none}
+.zl a::after{content:"Ansehen";color:var(--pet);font-weight:600}
+.zl.les a::after{content:"Lesen"}
+.zl a:hover h3,.zl a:hover::after{color:var(--pet);text-decoration:underline;text-underline-offset:4px}
+.zl p{margin:0;color:var(--mut)}.zl h3{margin:0}
+/* Leitwarte */
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:28px 0 0;padding:0;list-style:none;max-width:none}
+.wall li{margin:0}
+.win{display:flex;flex-direction:column;height:100%;background:#0b161b;border:1px solid #2a3f48;border-radius:6px;overflow:hidden;color:#e4ecef;text-decoration:none}
+.win:hover{border-color:#3cc4c4}.win:hover .cap b{text-decoration:underline}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#16282f;border-bottom:1px solid #2a3f48}
+.bar h3{font-size:19px;margin:0}
+.run{display:flex;align-items:center;gap:7px;font-size:14px;color:#9fb0ba;white-space:nowrap}
+.run::before{content:"";width:8px;height:8px;border-radius:50%;background:#35d06a}
+.win img{display:block;width:100%;height:auto;aspect-ratio:960/518;object-fit:cover;background:#0f1a1f}
+.cap{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:10px 12px 12px;font-size:15px;line-height:1.42;color:#b9c8d0;border-top:1px solid #1d2d34}
+.cap b{color:#3cc4c4;font-weight:600}
+/* zwei Spalten: Text und Bild */
+.paar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);gap:28px 56px;align-items:center}
+.paar.um{grid-template-columns:minmax(0,600px) minmax(0,1fr)}
+.film{margin:0;background:#0b161b;border:1px solid #2a3f48;border-radius:6px;overflow:hidden}
+.film video,.film img{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0f1d24;object-fit:cover}
+.film figcaption{padding:9px 14px;font-size:15px;color:#b9c8d0}
+.film figcaption b{display:block;font:600 19px/1.25 var(--h);font-stretch:semi-condensed;color:#eef3f5}
+.filme{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+/* Tabellen */
+.tab{overflow-x:auto;margin:22px 0 0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:13px 22px 13px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut);font-size:15px}td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+td b{font-weight:600}
+td .t{color:var(--mut)}
+.fakt{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 26px;margin:0}
+.fakt dt,.fakt dd{padding:12px 0;border-bottom:1px solid var(--line);margin:0}
+.fakt dt{font-weight:600}.fakt dd{color:var(--mut)}
+.ich{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px 64px;align-items:start}
+.ich img{width:200px;height:240px;object-fit:cover;border-radius:6px;float:right;margin:0 0 16px 24px}
+/* Ablauf in Schritten: die Reihenfolge zaehlt */
+.schritte{list-style:none;margin:28px 0 0;padding:0;max-width:none;counter-reset:s}
+.schritte>li{counter-increment:s;display:grid;grid-template-columns:56px minmax(0,1.2fr) minmax(0,1fr);gap:6px 32px;padding:24px 0;border-top:1px solid var(--line);margin:0}
+.schritte>li::before{content:counter(s);font:600 40px/1 var(--h);color:var(--pet)}
+.schritte p{margin:0}.schritte .dafuer{color:var(--mut)}
+.schritte .dafuer b{color:var(--ink);font-weight:600}
+/* Fachbeitraege */
+.text{max-width:760px}.text h2{font-size:28px;margin-top:40px}.text h2:first-child{margin-top:0}
+.text .kurz{border:1px solid var(--line);background:var(--alt);border-radius:6px;padding:16px 20px;margin:0 0 30px}
+.text .kurz p:last-child,.text .kurz ul:last-child{margin-bottom:0}
+.text img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px}
+.krume{font-size:15px;margin:0 0 14px}.hero .krume{color:#9fb0ba}
+.foot{font-size:15px;color:var(--mut)}
+.foot .row{display:flex;justify-content:space-between;gap:24px 48px;flex-wrap:wrap}
+.foot .logo{height:30px;width:auto}.foot p{margin:0 0 6px}
+@media(max-width:1100px){.wall{grid-template-columns:repeat(2,minmax(0,1fr))}.start,.paar,.paar.um,.ich{grid-template-columns:minmax(0,1fr)}.fp{max-width:560px}}
+@media(max-width:760px){.zl a{grid-template-columns:minmax(0,1fr)}.filme{grid-template-columns:minmax(0,1fr)}.schritte>li{grid-template-columns:44px minmax(0,1fr)}.schritte .dafuer{grid-column:2}
+ .tab table,.tab tbody,.tab tr,.tab td{display:block}.tab thead{position:absolute;clip-path:inset(50%)}.tab tr{border-bottom:1px solid var(--line);padding:14px 0}.tab td{border:0;padding:2px 0}}
+@media(max-width:560px){.wall{grid-template-columns:minmax(0,1fr)}.fpw dd{font-size:21px}.fakt{grid-template-columns:minmax(0,1fr)}.fakt dt{border:0;padding-bottom:0}.fakt dd{padding-top:2px}.ich img{float:none;margin:0 0 16px}}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCS 7: OS übersetzen bricht mit 302:3053 ab | SLITek</title>
+<meta name="description" content="Fehler 302:3053 beim Übersetzen der OS in PCS 7: Zwei Projekte des Multiprojekts enthalten ein S7-Programm mit demselben Namen. Ursache und Lösung.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../../kopf.css">
+<link rel="stylesheet" href="../../stil.css">
+</head>
+<body>
+<div class="testband">Testversion der neuen Website. Veröffentlicht ist <a href="https://slitek.de/">slitek.de</a>.</div>
+<div class="kopf" role="banner"><div class="kopf-in"><a class="kl" href="../../" aria-label="SLITek, zur Startseite"><svg viewBox="0 0 520 100" aria-hidden="true"><defs><clipPath id="kkarm"><rect x="300" y="28" width="90" height="72"/></clipPath></defs><rect width="100" height="100" rx="22" fill="#0b7c84"/><g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g><g transform="translate(128 0)" fill="none" stroke-width="14"><g style="stroke:var(--k-ink)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g><g style="stroke:var(--k-pet)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#kkarm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g></g></svg></a>
+<button class="kb" type="button" aria-expanded="false" aria-controls="kn">Menü</button>
+<div class="kn" id="kn" role="navigation" aria-label="Hauptmenü"><details class="kd"><summary>Leistungen</summary><div class="km"><a href="../../leistungen/">Alle Leistungen</a><a href="../../leistungen/pcs7/">PCS 7 und WinCC</a><a href="../../leistungen/tia-portal/">TIA Portal und S7</a><a href="../../leistungen/foerdertechnik/">Fördertechnik</a><a href="../../leistungen/s5-auf-s7/">Umbau S5 auf S7</a><a href="../../retrofit/">Ablauf eines Retrofits</a></div></details><details class="kd"><summary>Anlagen</summary><div class="km"><a href="../../#anlagen">Alle im Überblick</a><a href="../../zuckerfabrik/">Zuckerfabrik</a><a href="../../muellverbrennung/">Müllverbrennung</a><a href="../../gasverdichter/">Gasverdichterstation</a><a href="../../biogas/">Biogasanlage</a><a href="../../pharma/">Pharmaanlage</a><a href="../../compound/">Compoundieranlage</a><a href="../../foerdertechnik/">Fördertechnik</a><a href="../../klaerwerke/">Klärwerksverbund</a><a href="../../videos/">Alle Videos</a></div></details><a href="../../projekte/">Projekte</a><a href="../../planer/">PCS 7-Planer</a><a href="../../vm-pcs7/">VM_PCS7</a><a href="../../wissen/">Wissen</a><a href="../../#ueber">Über mich</a><a class="kc" href="#kontakt">Kontakt</a></div></div></div>
+<main>
+<section class="band hero"><div class="in">
+ <p class="krume"><a href="../../wissen/">Wissen</a></p>
+ <h1>OS übersetzen bricht mit 302:3053 ab</h1>
+</div></section>
+<section class="band"><div class="in"><div class="text">
+ <div class="kurz"><p><b>Kurz:</b> Im Multiprojekt heißen zwei S7-Programme gleich, meist <code>S7-Programm(1)</code>. Eines davon umbenennen und die OS noch einmal übersetzen.</p></div>
+ <h2>Die Meldung</h2>
+ <p>Sie nennt zwei Projekte und sagt, dass es in beiden ein S7-Programm mit demselben Namen gibt. Jedes Projekt für sich ist in Ordnung, deshalb fällt es vorher nicht auf.</p>
+ <h2>Warum das passiert</h2>
+ <p>STEP 7 nennt das Programm einer neuen CPU immer <code>S7-Programm(1)</code>. Legt man im Multiprojekt ein zweites Projekt mit eigener AS an, ist der Name doppelt. Die OS bildet aus dem Programmnamen den Namen der Verbindung und kann beide nicht unterscheiden.</p>
+ <h2>Lösung</h2>
+ <ol>
+  <li>Im SIMATIC Manager in der Komponentensicht das S7-Programm markieren.</li>
+  <li>Umbenennen, zum Beispiel in <code>S7_Biogas</code>. Kurz bleiben und auf Sonderzeichen verzichten.</li>
+  <li>OS übersetzen, beim ersten Mal die gesamte OS mit Urlöschen.</li>
+ </ol>
+ <h2>Früh umbenennen</h2>
+ <p>Der Programmname steht auch in den Dateien des Import-Export-Assistenten. Wer erst nach dem Import umbenennt, muss die Dateien nachziehen. Mein <a href="../../planer/">PCS 7-Planer</a> warnt deshalb schon beim Planen, wenn noch <code>S7-Programm(1)</code> eingetragen ist.</p>
+</div></div></section>
+<section class="k-cta" id="kontakt"><div><div><h2>PCS 7-Projekt, Umbau oder Fördertechnik geplant?</h2><p>Beschreiben Sie kurz Anlage und Aufgabe, am Telefon oder per <span style="white-space:nowrap">E-Mail</span>.</p></div><div class="k-tasten"><a href="tel:+4917632023284">Anrufen: 0176 32023284</a><a href="mailto:sliwaj@googlemail.com">E-Mail schreiben</a></div></div></section>
+</main>
+<footer class="band foot"><div class="in row"><div><p><b>SLITek</b><br>Automatisierung und Retrofit</p></div><div><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="/datenschutz/">Datenschutzerklärung</a></p></div><div style="max-width:46ch"><p>SIMATIC, PCS 7, WinCC und TIA Portal sind Marken der Siemens AG. Die Beispielanlagen sind vereinfachte Simulationen mit typischen Größenordnungen, keine Daten realer Anlagen.</p></div></div></footer>
+<script src="../../kopf.js"></script>
+</body>
+</html>

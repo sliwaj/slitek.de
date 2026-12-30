@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fördertechnik im TIA Portal</title>
+<style>
+/* VOICE  sachlich wie eine Anlagendokumentation, der Besucher baut selbst
+   IDEA   Schwesterseite der Verfahrenstechnik: hier bewegen sich einzelne Karossen und Fahrzeuge, man sieht den Stau entstehen
+   PICTURE Karossen auf Skids von links oben ueber Heber und Puffer zur Hochzeit, Triebsaetze auf FTF von unten
+   COLOUR Nachtblau und Weiss, Petrol aus dem Logo, Foerderer blaugrau, Gruen nur "laeuft", Rot nur Stoerung, Gelb Halt
+   TYPE   wie die Schwesterseiten
+   LAYOUT wie die Schwesterseiten */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1418);--ink:light-dark(#15202b,#e4ecef);--mut:light-dark(#4a5a66,#9fb0ba);
+--line:light-dark(#d3dce1,#26363e);--alt:light-dark(#f1f5f6,#111d23);--pet:light-dark(#0b7c84,#3cc4c4);
+--run:#35d06a;--bad:#e5484d;--hero:light-dark(#0f1d24,#071014)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,3.6vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,48px);max-width:26ch}
+h2{font-size:clamp(28px,3.2vw,40px);margin-bottom:14px;max-width:30ch}
+h3{font-size:20px;letter-spacing:0;margin-bottom:10px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--pet)}
+button{font:500 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1.5px solid var(--pet);background:transparent;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,.st:focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:14px}
+.top .logo{height:38px;width:auto;display:block}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);text-decoration:none;font-weight:500;border-radius:4px}
+nav a:hover{background:var(--alt)}
+.hero{background:var(--hero);color:#eef3f5}
+.lead{color:#b9c8d0;font-size:18px;margin:12px 0 24px}
+.grid{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-areas:"plan view" "tray tray";gap:20px 26px;align-items:start}
+.plan{grid-area:plan}.view{grid-area:view}.tray{grid-area:tray}
+.trh{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-bottom:10px}
+.trh h3{margin:0}
+.plan label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:500;color:#cfdbe1}
+.plan output{font:600 26px/1 Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:36px;margin:2px 0 14px;accent-color:#3cc4c4}
+.tray h3{color:#dfe8ec}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px}
+.pal button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;row-gap:1px;text-align:left;border:1px solid #2f4a54;background:#12232b;color:#e4ecef;padding:6px 12px;line-height:1.25}
+.pal button small{color:#86a3ad;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pal button:hover{border-color:#3cc4c4}
+.pal button.done{background:#0b3a3f;border-color:#1f6f74}
+.pal button.done small{color:#9fe3e3}
+.pal button i{grid-row:span 2;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #3cc4c4;color:#3cc4c4;font:600 14px/1 Barlow,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
+.pal button.done i{background:#3cc4c4;color:#06141a}
+.pal button span{hyphens:auto;overflow-wrap:break-word}
+.pal button small{grid-column:2;font-size:13px;line-height:1.2}
+.pal button.hint{box-shadow:0 0 0 2px #e9c46a}
+.pal button.no{animation:no .35s}
+@keyframes no{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.hero .ctl button{border-color:#3a5560;color:#dfe8ec}
+.hero .ctl .go{background:#3cc4c4;border-color:#3cc4c4;color:#06141a}
+.fs{background:#0b161c;border:1px solid #24363f;border-radius:6px;overflow-x:auto}
+.fs svg{display:block;width:100%;min-width:760px;height:auto}
+.st{cursor:pointer;outline:none}
+.ic *{fill:#14262e;stroke:#5f7f8a;stroke-width:2;stroke-linejoin:round}
+.ic .ln{fill:none}.ic .wat{fill:none;stroke:#3b82c4}.ic .hot{fill:none;stroke:#b07a2a}.ic .fl{fill:#e8a33c;stroke:none;opacity:.2}.ic .mu{fill:#6b5a40;stroke:none;opacity:.35}
+.st.on .ic *{stroke:#c3e3e8}.st.on .ic .wat{stroke:#5aa7e6}.st.on .ic .hot{stroke:#e9a23b}.st.on .ic .mu{opacity:1}
+.st.on.feuer .ic .fl{opacity:1}
+.st.bad .ic *{stroke:#e5484d}
+.st:hover .ic *,.st:focus-visible .ic *{stroke:#fff}
+.lamp{fill:#4b5a62}.st.on .lamp{fill:var(--run)}.st.bad .lamp{fill:var(--bad)}
+.lk{display:none;fill:none;stroke:#e9c46a;stroke-width:2}.st.lock .lk{display:inline}
+.st text,.fst{paint-order:stroke;stroke:#0b161c;stroke-width:5px;stroke-linejoin:round}
+.lbl{font:600 18px Barlow,sans-serif;fill:#e4ecef}
+.val{font:16px Barlow,sans-serif;fill:#9fc0c9;font-variant-numeric:tabular-nums}
+.st.bad .v2{fill:#ff8a8d}.st.lock .v2{fill:#e9c46a}.st.zu .v2{fill:#86a3ad}
+.ghost{fill:none;stroke:#2c4049;stroke-width:1.5;stroke-dasharray:5 6}
+.gn{font:600 15px Barlow,sans-serif;fill:#3a535d}
+.pb{fill:none;stroke:#22343c;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.pf{fill:none;stroke-width:3.5;stroke-dasharray:7 9;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.pf.on{opacity:1;animation:fl 1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-16}}
+.neu{animation:neu .6s ease-out}
+@keyframes neu{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.pf.on,.neu,.pal button.no{animation:none}}
+#msg{min-height:3.1em;margin:12px 0 0;color:#dfe8ec;font-weight:500}
+.wisch{display:none;font-size:14px;color:#8fa6b0;margin:6px 0 0}
+#msg.err{color:#ffb3b5}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin:8px 0 0;padding-top:16px;border-top:1px solid #24363f}
+.kpi dt{font:600 clamp(24px,2.6vw,30px)/1 Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi dd{margin:4px 0 0;color:#b9c8d0;font-size:14px;line-height:1.3}
+.emw{margin-top:18px;padding-top:14px;border-top:1px solid #24363f}
+.emw h3{font-size:17px;color:#dfe8ec;margin-bottom:8px}
+.em{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.em div{background:#12232b;border:1px solid #2f4a54;border-radius:4px;padding:5px 2px 4px;text-align:center;line-height:1.15}
+.em span{display:block;font-size:13px;color:#b9c8d0}
+.em b{display:block;font:600 19px/1.15 Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums}
+.em small{display:block;font-size:12px;color:#86a3ad;font-variant-numeric:tabular-nums}
+.em .ueb{border-color:var(--bad)}.em .ueb b{color:#ff8a8d}
+#emh{min-height:2.6em;color:#b9c8d0}
+#emh.err{color:#ffb3b5}
+.small{font-size:14px;color:#8fa6b0;margin-top:10px}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:16px 18px;margin:22px 0 30px}
+.cnt div{border-top:3px solid var(--pet);padding-top:10px}
+.cnt dt{font:600 clamp(30px,3.4vw,40px)/1 Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",sans-serif;color:var(--pet);font-variant-numeric:tabular-nums}
+.cnt dd{margin:6px 0 0;color:var(--mut);font-size:15px;line-height:1.35}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 48px;align-items:start}
+.th,.th ul{list-style:none;margin:0;padding-left:20px}
+.th{padding-left:0;font-size:16px}
+.th li{margin:3px 0}
+.fo::before{content:"";display:inline-block;width:15px;height:11px;margin-right:7px;border:1.5px solid var(--pet);border-radius:1px 4px 1px 1px;vertical-align:-1px}
+.pl{color:var(--mut);font-size:15px}.pl::before{content:"";display:inline-block;width:10px;height:12px;margin-right:8px;border:1.5px solid var(--mut);vertical-align:-1px}
+.mehr{color:var(--mut);font-size:14px;font-style:italic}
+.log{margin:0;padding-left:26px}
+.log li{margin-bottom:12px}
+.log span{color:var(--mut);font-size:15px}
+.empty{color:var(--mut);font-style:italic}
+.alt{background:var(--alt)}
+.foot{font-size:15px;color:var(--mut)}
+.foot .row{display:flex;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
+.foot .logo{height:30px;width:auto}
+.foot p{margin:0 0 6px}
+dialog{padding:0;border:0;border-radius:6px;width:min(1260px,97vw);max-width:none;max-height:95vh;background:#eef1f3;color:#15202b;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(4,10,14,.72)}
+.tb{display:flex;align-items:center;gap:12px;background:#1f3d4c;color:#fff;padding:0 6px 0 14px;min-height:46px;font-size:15px}
+.tb b{font-weight:600}
+.tb .path{color:#b9d0da;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tm{background:#ffe866;color:#222;padding:2px 9px;border-radius:3px;font-size:13px;font-weight:600;white-space:nowrap}
+.tb button{border:0;color:#fff;font-size:26px;line-height:1;padding:0 12px}
+.dw{max-height:calc(95vh - 46px);overflow:auto}
+.dtabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#dfe5e8;border-bottom:1px solid #c5cfd4}
+.dtabs button{border:1px solid #9fb1b9;background:#f7f9fa;color:#15202b;font-size:15px;padding:0 12px}
+.dtabs button[aria-selected=true]{background:#0b7c84;border-color:#0b7c84;color:#fff}
+.sheet{overflow:auto;background:#fff}
+.sheet svg{display:block;width:100%;min-width:780px;height:auto}
+.da{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px 30px;padding:16px 20px 20px;border-top:1px solid #c5cfd4;background:#f8fafa;font-size:16px}
+.da h3{font-size:22px;margin-bottom:6px}
+.da h4{font:600 16px Barlow,sans-serif;margin:16px 0 4px}
+.da h4:first-child{margin-top:0}
+.da p{margin:0 0 8px}
+.sta{font-weight:600}.sta.on{color:#13853a}.sta.bad{color:#c62f34}.sta.lock{color:#9a6a00}
+.da label{display:flex;justify-content:space-between;gap:10px;font-weight:500;margin-top:12px}
+.da output{font-weight:600;color:#0b7c84;font-variant-numeric:tabular-nums}
+.da input[type=range]{accent-color:#0b7c84}
+#dF{border-color:#c62f34;color:#c62f34;margin-top:10px;width:100%}
+#dF[aria-pressed=true]{background:#c62f34;color:#fff}
+.cs{fill:#fff}.cb{fill:#eef1f4}
+.cb2{fill:#fff;stroke:#222;stroke-width:1}.chd{fill:#d6dfe4;stroke:#222;stroke-width:1}
+.ct{font:12px Arial,sans-serif;fill:#15202b}.ctb{font:bold 13px Arial,sans-serif;fill:#15202b}
+.cl{fill:none;stroke:#222;stroke-width:1}
+.cv{fill:#fff59a;stroke:#9d8f2a;stroke-width:.8}.cvt{font:12px Arial,sans-serif;fill:#000}
+.cr{fill:#fff;stroke:#7d8c94;stroke-width:.8}.crt{font:10.5px Arial,sans-serif;fill:#1b3c8f}
+.sf{fill:#fff;stroke:#222;stroke-width:1.2}.sf.act{fill:#35d06a}
+.sft{font:13px Arial,sans-serif;fill:#15202b}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"view" "tray" "plan"}.kpi{grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}.two{grid-template-columns:minmax(0,1fr)}.da{grid-template-columns:minmax(0,1fr)}.em{max-width:420px}}
+@media(max-width:600px){.wisch{display:block}.fs svg{min-width:900px}.sheet svg{min-width:980px}nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-inline:-12px;scrollbar-width:none}nav a{flex:none}.lead{font-size:17px}.tb .path{display:none}}
+.wg{transition:transform .25s linear}.wg .ka{stroke:#0b161c;stroke-width:1}.wg .fe{fill:#0b161c;opacity:.75}.wg .sd{fill:none;stroke:#c3e3e8;stroke-width:2}
+.wg .tr{fill:#3cc4c4}.fz{transition:transform .25s linear}.fz .fk{fill:#d9a441;stroke:#0b161c;stroke-width:1}.fz .tr{fill:#3cc4c4;stroke:#0b161c;stroke-width:.8}.fz.halt .fk{fill:#8a7a55}
+.lift{transition:transform .25s linear}
+.fs .lbl,.fs .val{paint-order:stroke;stroke:#0f161b;stroke-width:5px;stroke-linejoin:round}
+.ic .ro{fill:#14262e}.leg{font-size:13px;color:#86a3ad;margin:6px 0 4px}
+@media(prefers-reduced-motion:reduce){.wg,.fz,.lift{transition:none}}
+h1,h2{font-stretch:semi-condensed;letter-spacing:0}
+</style>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../kopf.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs><clipPath id="karm"><rect x="300" y="28" width="90" height="72"/></clipPath>
+ <symbol id="lg" viewBox="0 0 520 100">
+  <rect width="100" height="100" rx="22" fill="#0b7c84"/>
+  <g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g>
+  <g transform="translate(128 0)" fill="none" stroke-width="14">
+   <g style="stroke:var(--l1)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g>
+   <g style="stroke:var(--l2)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#karm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g>
+  </g>
+ </symbol></defs>
+</svg>
+
+<div class="testband">Testversion der neuen Website. Veröffentlicht ist <a href="https://slitek.de/">slitek.de</a>.</div>
+<div class="kopf" role="banner"><div class="kopf-in"><a class="kl" href="../" aria-label="SLITek, zur Startseite"><svg viewBox="0 0 520 100" aria-hidden="true"><defs><clipPath id="kkarm"><rect x="300" y="28" width="90" height="72"/></clipPath></defs><rect width="100" height="100" rx="22" fill="#0b7c84"/><g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g><g transform="translate(128 0)" fill="none" stroke-width="14"><g style="stroke:var(--k-ink)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g><g style="stroke:var(--k-pet)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#kkarm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g></g></svg></a>
+<button class="kb" type="button" aria-expanded="false" aria-controls="kn">Menü</button>
+<div class="kn" id="kn" role="navigation" aria-label="Hauptmenü"><details class="kd"><summary>Leistungen</summary><div class="km"><a href="../leistungen/">Alle Leistungen</a><a href="../leistungen/pcs7/">PCS 7 und WinCC</a><a href="../leistungen/tia-portal/">TIA Portal und S7</a><a href="../leistungen/foerdertechnik/">Fördertechnik</a><a href="../leistungen/s5-auf-s7/">Umbau S5 auf S7</a><a href="../retrofit/">Ablauf eines Retrofits</a></div></details><details class="kd an"><summary>Anlagen</summary><div class="km"><a href="../#anlagen">Alle im Überblick</a><a href="../zuckerfabrik/">Zuckerfabrik</a><a href="../muellverbrennung/">Müllverbrennung</a><a href="../gasverdichter/">Gasverdichterstation</a><a href="../biogas/">Biogasanlage</a><a href="../pharma/">Pharmaanlage</a><a href="../compound/">Compoundieranlage</a><a href="../foerdertechnik/" aria-current=page>Fördertechnik</a><a href="../klaerwerke/">Klärwerksverbund</a><a href="../videos/">Alle Videos</a></div></details><a href="../projekte/">Projekte</a><a href="../planer/">PCS 7-Planer</a><a href="../vm-pcs7/">VM_PCS7</a><a href="../wissen/">Wissen</a><a href="../#ueber">Über mich</a><a class="kc" href="#kontakt">Kontakt</a></div></div></div>
+
+<main>
+<section id="anlage" class="band hero"><div class="in">
+ <h1>Karosse trifft Triebsatz: Fördertechnik im TIA Portal</h1>
+ <p class="lead">Eine Skid-Strecke mit Heber, Puffer und Hochzeit, die Triebsätze kommen auf fahrerlosen Transportfahrzeugen. Stellen Sie Stückzahl und Fahrzeuge ein und sehen Sie, wo der Engpass entsteht. Ein Klick auf eine Station öffnet ihr Programm mit laufenden Werten.</p>
+ <p class="tourstart"><button id="bTour" type="button">Störung zeigen</button><span>Eine Minute: Ausfall, Alarm, Reaktion, Wiederanlauf</span></p>
+ <div class="grid">
+  <div class="plan">
+   <label for="rR">Karossen je Stunde <output id="oR">45</output></label>
+   <input type="range" id="rR" min="20" max="75" step="1" value="45">
+   <label for="rG">Transportfahrzeuge <output id="oG">6</output></label>
+   <input type="range" id="rG" min="2" max="10" step="1" value="6">
+   <dl class="kpi" id="kpi"></dl>
+   <div class="emw"><h3>Takt und Qualität</h3><div class="em" id="em"></div><p class="leg">Takt in Sekunden, belegte Pufferplätze, wartende Triebsätze, Gleichlauf des Hubtischs in mm, letztes Drehmoment in Nm.</p><p class="small" id="emh" aria-live="polite"></p></div>
+   <p class="small">Vereinfachte Simulation mit typischen Größenordnungen aus dem Automobilbau. Eine Sekunde am Bildschirm sind zehn Sekunden in der Halle.</p>
+  </div>
+  <div class="view">
+   <div class="tour" id="tour" role="status"></div>
+   <div class="fs"><svg id="fs" viewBox="0 18 1200 648" role="group" aria-label="Anlagenbild der Fördertechnik"></svg></div>
+   <p class="wisch">Das Anlagenbild lässt sich seitlich verschieben.</p>
+   <p id="msg" aria-live="polite"></p>
+  </div>
+  <div class="tray">
+   <div class="trh"><h3>Stationen bauen</h3><div class="ctl"><button id="bTip">Tipp</button><button id="bAll" class="go">Alles bauen</button><button id="bNeu">Neu</button></div></div>
+   <div class="pal" id="pal"></div>
+  </div>
+ </div>
+</div></section>
+
+<section id="projekt" class="band"><div class="in">
+ <h2>Was dabei im TIA-Projekt entsteht</h2>
+ <p>Jede Station ist eine Gruppe im Programm: ein Baustein je Gerät mit eigener Instanz, dazu Gruppensteuerung, Meldungen und Bedienbilder. Gleiche Geräte bekommen den gleichen Baustein. Die Zahlen sind eine Schätzung für dieses Modell und wachsen mit der Zahl der Fahrzeuge.</p>
+ <dl class="cnt" id="cnt"></dl>
+ <div class="two">
+  <div><h3>Programmstruktur</h3><ul class="th" id="th"></ul></div>
+  <div><h3>Bauprotokoll</h3><ol class="log" id="log"></ol></div>
+ </div>
+</div></section>
+<section class="k-cta" id="kontakt"><div><div><h2>Fördertechnik geplant oder umzubauen?</h2><p>Beschreiben Sie kurz Anlage und Aufgabe, am Telefon oder per <span style="white-space:nowrap">E-Mail</span>.</p></div><div class="k-tasten"><a href="tel:+4917632023284">Anrufen: 0176 32023284</a><a href="mailto:sliwaj@googlemail.com">E-Mail schreiben</a></div></div></section>
+</main>
+
+<footer class="band foot alt"><div class="in">
+ <div class="row">
+  <div>
+   <svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)" role="img" aria-label="SLITek"><use href="#lg"/></svg>
+   <div style="margin-top:10px"><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p></div>
+   <p><a href="../zuckerfabrik/">Zuckerfabrik</a> · <a href="../muellverbrennung/">Müllverbrennung</a> · <a href="../gasverdichter/">Gasverdichterstation</a> · <a href="../biogas/">Biogasanlage</a> · <a href="../pharma/">Pharmaanlage</a> · <a href="../compound/">Compoundieranlage</a> · <a href="../klaerwerke/">Klärwerksverbund</a> · <a href="../vm-pcs7/">VM_PCS7</a></p>
+  </div>
+  <div style="max-width:60ch">
+   <p>Anlagenbild, Takt und Werte rechnet der Browser, die Programme sind vereinfacht nachgebildet. Die Sicherheitsbausteine und Achsbefehle heißen wie die Anweisungen in STEP 7 Safety und Motion Control, die übrigen Bausteine sind Beispiele. Alle Werte sind typische Größenordnungen und keine Daten eines Werks.</p>
+   <p>SIMATIC, STEP 7 und TIA Portal sind Marken der Siemens AG.</p>
+  </div>
+ </div>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dT">
+ <div class="tb"><b id="dT">FUP</b><span class="path" id="dPath"></span><span class="tm">Online</span><button id="dX" aria-label="Schließen">×</button></div>
+ <div class="dw">
+  <div class="dtabs" id="dTabs" role="tablist" aria-label="Bausteine der Station"></div><div class="sheet"><svg id="cfc"></svg></div>
+  <aside class="da">
+   <div><h3 id="dN"></h3><p class="sta" id="dSt"></p><p id="dProz"></p></div>
+   <div><h4>Dieses Netzwerk</h4><p id="dTx"></p></div>
+   <div><div id="dCtl"></div><button id="dF" aria-pressed="false">Störung auslösen</button>
+   <p class="small" style="color:#5b6b75">Gelb hinterlegt sind die beobachteten Werte, sie kommen live aus der Simulation im Browser. Die Programme sind vereinfacht nachgebildet.</p></div>
+  </aside>
+ </div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const de=(v,d=0)=>(+v||0).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const C1=222,C2=504,C3=786,BW=150;
+
+let R=45,G=6,built=[];
+const fault={},run={},N={},grund={},wer={};
+const INIT={dm:140,sy:.6,takt:80};
+let V={...INIT};
+const S={ro_v:24,hb_v:40,dm_s:140,sy_g:1.5};
+const Z=10;                                  /* Sekunden Halle je Sekunde Bildschirm */
+let fe={s:0,t:0},ka=[],fz=[],nr=0,abr=0,hb=0,hub=0,aus=[],zeit=0,letzt=0,wz=0,fertig=0,stau={};
+const FARBE=['#c9d3d8','#5b86b5','#d8c9a8','#7d8c94','#4f9a94','#e4ecef'];
+/* Plaetze der Karossen: Station, Lage, Fahrzeit dorthin in Sekunden */
+const PL=[{k:'speicher',x:80,y:85,t:10},{k:'rolle',x:235,y:85,t:14},{k:'heber',x:400,y:85,t:14},{k:'dreh',x:400,y:300,t:20},{k:'puffer',x:514,y:300,t:10},{k:'puffer',x:570,y:300,t:6},{k:'puffer',x:626,y:300,t:6},{k:'hochzeit',x:770,y:300,t:10},{k:'auslauf',x:1000,y:300,t:14},{k:'auslauf',x:1165,y:300,t:14}];
+const HZ=7,TFZ=120,TL=20;                    /* Fahrzeit FTF je Richtung, Beladen */
+const KS=['Grundstellung','Karosse einfahren','Triebsatz einfahren','Heben und synchronisieren','Verschrauben','Drehmomente prüfen','Hubtisch senken','Karosse ausfahren'];
+const FD=[0,0,6,8,14,3,6,0];
+const KA=['Hubtisch unten, Klemmungen offen','Rollenbahn an, Skid fixieren, Typ gegen Auftrag prüfen','Fahrzeug anfordern, andocken, Triebsatz zentrieren','Beide Scheren im Gleichlauf zum Übergabepunkt','Spindeln an, Moment und Winkel je Schraube','Ergebnis je Schraube an die Karosse schreiben','Hubtisch unten, Fahrzeug freigeben','Fixierung lösen, Rollenbahn an'];
+const KT=['Karosse angemeldet','Skid fixiert, Typ stimmt','Triebsatz in Position','Übergabepunkt erreicht','Alle Schrauben fertig','Alle Momente in Ordnung','Hubtisch unten','Station leer'];
+const on=k=>!!run[k];
+const steht=k=>built.includes(k)&&!fault[k]&&!run[k];
+const zul=k=>steht(k)&&grund[k]=='zul';
+const lockd=k=>steht(k)&&grund[k]=='lock';
+const val=k=>()=>V[k]||0;
+const platz=i=>ka.find(b=>b.p==i);
+const PB=()=>ka.filter(b=>b.p>=4&&b.p<=6).length;
+const lad=()=>fz.filter(z=>z.s=='hin'||z.s=='war').length;
+const war=()=>fz.filter(z=>z.s=='war').length;
+const kapF=()=>G*3600/(TL+2*TFZ+37);         /* Triebsaetze je Stunde, die die Fahrzeuge schaffen */
+const kapH=()=>3600/49;                      /* Karossen je Stunde, die die Hochzeit schafft */
+
+function motor(tag,ti,el,folge,raus,I,lim,tx){
+ const m=tag.split('_')[1],r=()=>on(el),ok=()=>!fault[el],fo=()=>!lockd(el);
+ return {tag,ti,el,
+  b:{fb:{t:'Pcs7DiIn',n:'FbkRun',x:C1,y:24,i:[['PV_In',r]],o:[['PV_Out',r]]},
+     pr:{t:'Pcs7DiIn',n:'Schutz',x:C1,y:128,i:[['PV_In',ok]],o:[['PV_Out',ok]]},
+     il:{t:'Intlk02',n:'Verr',x:C1,y:232,i:[['In1',fo],['In2',()=>true]],o:[['Out',fo]]},
+     ai:{t:'Pcs7AnIn',n:'Strom',x:C1,y:350,i:[['PV_In',val(I)]],o:[['PV_Out',val(I)]]},
+     mo:{t:'MotL',n:'Motor',x:C2,y:40,i:[['StartAut',()=>true],['StopAut',()=>false],['FbkRun',r],['Permit',()=>true],['Intlock',fo],['Protect',ok]],o:[['Start',r],['FbkRunOut',r]]},
+     mn:{t:'MonAnL',n:'I_Mon',x:C2,y:262,i:[['PV',val(I)],['PV_AH_Lim',()=>lim]],o:[['PV_Out',val(I)],['PV_AH_Act',()=>(V[I]||0)>lim]]},
+     do:{t:'Pcs7DiOu',n:'Start',x:C3,y:24,i:[['PV',r]],o:[['PV_Out',r]]}},
+  l:[['fb.PV_Out','mo.FbkRun'],['pr.PV_Out','mo.Protect'],['il.Out','mo.Intlock'],['mo.Start','do.PV'],['ai.PV_Out','mn.PV']],
+  rl:[[m+'_RM Rückmeldung','fb.PV_In'],[m+'_MS Motorschutz','pr.PV_In'],[folge,'il.In1'],[m+'_I Strom','ai.PV_In']],
+  rr:[['do.PV_Out',m+'_EIN Schütz'],['mo.FbkRunOut',raus]],tx};
+}
+function pid(tag,ti,el,o){
+ const pv=val(o.pv),sp=typeof o.sp=='string'?()=>S[o.sp]:o.sp,mv=val(o.mv);
+ return {tag,ti,el,ctl:o.ctl,
+  b:{ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:60,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     pc:{t:'PIDConL',n:'Regler',x:C2,y:30,i:[['PV',pv],['SP_Int',sp],['Gain',()=>o.g],['TI',()=>o.tn]],o:[['MV',mv],['ER',()=>sp()-pv()]]},
+     ao:{t:'Pcs7AnOu',n:'MV',x:C3,y:30,i:[['PV',mv]],o:[['PV_Out',mv]]}},
+  l:[['ai.PV_Out','pc.PV'],['pc.MV','ao.PV']],
+  rl:[[o.ein,'ai.PV_In']],rr:[['ao.PV_Out',o.aus]],
+  tx:o.tx||`PIDConL regelt die ${ti} auf den Sollwert SP_Int. Der Istwert kommt über den Kanalbaustein Pcs7AnIn, der Stellwert MV geht über Pcs7AnOu an ${o.wo}.`};
+}
+function ratio(tag,ti,el,o){
+ const ref=val(o.ref),f=o.f,spx=()=>ref()*f(),pv=val(o.pv),mv=val(o.mv);
+ return {tag,ti,el,ctl:o.ctl,
+  b:{mu:{t:'MUL_R',n:'Faktor',x:C1,y:30,i:[['IN1',ref],['IN2',f]],o:[['OUT',spx]]},
+     ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:150,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     pc:{t:'PIDConL',n:'Regler',x:C2,y:40,i:[['SP_Ext',spx],['SP_ExtLi',()=>true],['PV',pv],['Gain',()=>o.g],['TI',()=>o.tn]],o:[['MV',mv],['ER',()=>spx()-pv()]]},
+     ao:{t:'Pcs7AnOu',n:'MV',x:C3,y:40,i:[['PV',mv]],o:[['PV_Out',mv]]}},
+  l:[['mu.OUT','pc.SP_Ext'],['ai.PV_Out','pc.PV'],['pc.MV','ao.PV']],
+  rl:[[o.refT,'mu.IN1'],[o.ein,'ai.PV_In']],rr:[['ao.PV_Out',o.aus]],tx:o.tx};
+}
+function mon(tag,ti,el,o){
+ const pv=val(o.pv),L=()=>typeof o.lim=='function'?o.lim():o.lim;
+ return {tag,ti,el,
+  b:{ai:{t:'Pcs7AnIn',n:'PV',x:C1,y:40,i:[['PV_In',pv]],o:[['PV_Out',pv]]},
+     mn:{t:'MonAnL',n:'Mess',x:C2,y:30,i:[['PV',pv],['PV_AH_Lim',()=>L()[0]],['PV_WH_Lim',()=>L()[1]],['PV_WL_Lim',()=>L()[2]],['PV_AL_Lim',()=>L()[3]]],o:[['PV_Out',pv],['PV_AH_Act',()=>pv()>L()[0]],['PV_AL_Act',()=>pv()<L()[3]]]}},
+  l:[['ai.PV_Out','mn.PV']],rl:[[o.ein,'ai.PV_In']],rr:o.raus?[['mn.PV_Out',o.raus]]:[],tx:o.tx};
+}
+function vlv(tag,ti,el,folge,raus,offen,tx){
+ const v=tag.split('_')[1],fo=()=>!lockd(el),op=()=>!!offen(),cl=()=>!offen();
+ return {tag,ti,el,
+  b:{fo:{t:'Pcs7DiIn',n:'FbkOpen',x:C1,y:24,i:[['PV_In',op]],o:[['PV_Out',op]]},
+     fc:{t:'Pcs7DiIn',n:'FbkClose',x:C1,y:128,i:[['PV_In',cl]],o:[['PV_Out',cl]]},
+     il:{t:'Intlk02',n:'Verr',x:C1,y:232,i:[['In1',fo],['In2',()=>true]],o:[['Out',fo]]},
+     vl:{t:'VlvL',n:'Ventil',x:C2,y:40,i:[['OpenAut',op],['CloseAut',cl],['FbkOpen',op],['FbkClose',cl],['Permit',()=>true],['Intlock',fo]],o:[['Ctrl',op],['FbkOpenOut',op],['FbkCloseOut',cl]]},
+     do:{t:'Pcs7DiOu',n:'Ctrl',x:C3,y:24,i:[['PV',op]],o:[['PV_Out',op]]}},
+  l:[['fo.PV_Out','vl.FbkOpen'],['fc.PV_Out','vl.FbkClose'],['il.Out','vl.Intlock'],['vl.Ctrl','do.PV']],
+  rl:[[v+'_ZSO offen','fo.PV_In'],[v+'_ZSC zu','fc.PV_In'],[folge,'il.In1']],
+  rr:[['do.PV_Out',v+'_Y Magnetventil'],['vl.FbkOpenOut',raus]],tx};
+}
+
+/* Netzwerke in FUP. Rechts und links stehen Peripherie und andere Bausteine. */
+function antr(tag,ti,el,o){
+ const m=o.m,lf=()=>!!V[m+'_l'],n=()=>V[m+'_n']||0,si=()=>on('sicher'),fr=()=>on(el),na=o.na||(()=>true);
+ return {tag,ti,el,ctl:o.ctl,
+  b:{fg:{t:'UND',n:'Freigabe',x:C1,y:24,i:[['IN1',si],['IN2',fr],['IN3',na]],o:[['OUT',()=>si()&&fr()&&na()]]},
+     ze:{t:'Telegramm 1',n:'FU lesen',x:C1,y:170,i:[['ZSW1',()=>lf()?'16#EF37':'16#EB31'],['NIST_A',n]],o:[['Bereit',fr],['Drehzahl',n]]},
+     an:{t:'FB_Antrieb',n:'Inst_'+tag.split('_')[1],x:C2,y:84,i:[['Freigabe',()=>si()&&fr()&&na()],['Anford',lf],['Sollwert',o.sp],['Bereit',fr],['Istwert',n]],o:[['Ein',lf],['SollOut',()=>lf()?o.sp():0],['Stoerung',()=>!!fault[el]]]},
+     st:{t:'Telegramm 1',n:'FU schreiben',x:C3,y:70,i:[['Ein',lf],['NSOLL_A',()=>lf()?o.sp():0]],o:[['STW1',()=>lf()?'16#047F':'16#047E']]}},
+  l:[['fg.OUT','an.Freigabe'],['ze.Bereit','an.Bereit'],['ze.Drehzahl','an.Istwert'],['an.Ein','st.Ein'],['an.SollOut','st.NSOLL_A']],
+  rl:[['F-DB  Kreis frei','fg.IN1'],['Gruppe Automatik','fg.IN2'],[o.vor,'fg.IN3'],['PROFINET Umrichter','ze.ZSW1'],[o.anf,'an.Anford']],
+  rr:[['st.STW1','PROFINET Umrichter'],['an.Stoerung','DB_Meldungen']],tx:o.tx};
+}
+function wert(tag,ti,el,o){
+ const pv=val(o.pv);
+ return {tag,ti,el,ctl:o.ctl,
+  b:{ei:{t:o.t1,n:o.n1,x:C1,y:50,i:[[o.i1,pv]],o:[['OUT',pv]]},
+     ve:{t:'IN_RANGE',n:'Vergleich',x:C2,y:40,i:[['MIN',o.mi],['VAL',pv],['MAX',o.ma]],o:[['OUT',()=>pv()>=o.mi()&&pv()<=o.ma()]]}},
+  l:[['ei.OUT','ve.VAL']],rl:[[o.ein,'ei.'+o.i1]],rr:[['ve.OUT',o.aus]],tx:o.tx};
+}
+/* Stationen. braucht: Reihenfolge beim Bauen. zu: ohne diese Stationen kein Nachschub. frei: Verriegelung. */
+const ST=[
+ {k:'strom',a:'U10',n:'Energieversorgung',kn:'Einspeisung',p:[80,300],braucht:[],e:()=>1,eT:'Schaltschrankreihe',mst:()=>[0,2,0,6],os:1,
+  proz:'Einspeisung, 24-Volt-Versorgung und die Netzwerkschränke der Anlage. Bremsende Heber und Hubtische speisen ihre Energie über die Umrichter zurück.',
+  pcs:'Energiemessung je Schrank, Überwachung der 24-Volt-Kreise, Switches im PROFINET-Ring.',
+  ch:[wert('U10_P01','Wirkleistung','strom',{pv:'kw',t1:'FB_Messgeraet',n1:'Einspeisung',i1:'Wirkleistung',mi:()=>0,ma:()=>160,ein:'PROFINET Messgerät',aus:'DB_Energie.InGrenze',tx:'Das Messgerät im Einspeisefeld liefert die Leistung über PROFINET. IN_RANGE prüft sie gegen die Anschlussleistung, das Leitsystem bekommt die Viertelstundenwerte.'})]},
+ {k:'sicher',a:'A05',n:'Sicherheitssteuerung',kn:'Sicherheit',p:[1000,85],braucht:['strom'],frei:['strom'],warum:'Die F-CPU braucht Spannung: zuerst die Energieversorgung.',e:()=>1,eT:'F-CPU',mst:()=>[0,4,0,14],os:2,
+  proz:'Not-Halt, Schutztüren, Lichtgitter und die Laserscanner der Fahrzeuge laufen in einer fehlersicheren Steuerung zusammen. Sie schaltet die Antriebe je Bereich sicher ab.',
+  pcs:'F-Programm mit PROFIsafe, Muting für einfahrende Karossen, Quittierung je Bereich.',
+  ch:[{tag:'A05_F01',ti:'Not-Halt Bereich Hochzeit',el:'sicher',
+    b:{es:{t:'ESTOP1',n:'Not-Halt',x:C1,y:40,i:[['E_STOP',()=>!fault.sicher],['ACK_NEC',()=>true],['ACK',()=>false]],o:[['Q',()=>on('sicher')],['ACK_REQ',()=>!!fault.sicher]]},
+       ur:{t:'UND',n:'Kreis',x:C2,y:40,i:[['IN1',()=>on('sicher')],['IN2',()=>true],['IN3',()=>true]],o:[['OUT',()=>on('sicher')]]},
+       fb:{t:'FDBACK',n:'Schütze',x:C3,y:40,i:[['ON',()=>on('sicher')],['FEEDBACK',()=>!on('sicher')]],o:[['Q',()=>on('sicher')],['ERROR',()=>false]]}},
+    l:[['es.Q','ur.IN1'],['ur.OUT','fb.ON']],rl:[['F-DI Not-Halt 2-kanalig','es.E_STOP'],['Quittiertaste','es.ACK'],['Schutztür zu','ur.IN2'],['Lichtgitter frei','ur.IN3'],['F-DI Rückführkreis','fb.FEEDBACK']],
+    rr:[['fb.Q','F-DO Schütze K1, K2'],['es.ACK_REQ','Lampe Quittieren']],
+    tx:'ESTOP1 wertet den Not-Halt aus und verlangt nach dem Entriegeln eine Quittierung, FDBACK überwacht die Schütze über den Rückführkreis. Lösen Sie rechts die Störung aus: Alle Bewegungen halten an.'},
+   {tag:'A05_F02',ti:'Muting am Lichtgitter',el:'sicher',
+    b:{mu:{t:'MUT_P',n:'Muting',x:C2,y:40,i:[['MS_11',()=>!!ka.find(b=>b.p==HZ&&b.f<.6)],['MS_12',()=>!!ka.find(b=>b.p==HZ&&b.f<.6)],['MS_21',()=>!!ka.find(b=>b.p==HZ&&b.f>.2&&b.f<.9)],['MS_22',()=>!!ka.find(b=>b.p==HZ&&b.f>.2&&b.f<.9)],['FREE',()=>!ka.find(b=>b.p==HZ&&b.f>.2&&b.f<.8)]],o:[['Q',()=>on('sicher')],['MUTING',()=>!!ka.find(b=>b.p==HZ&&b.f<.9)]]}},
+    l:[],rl:[['Mutingsensor 11','mu.MS_11'],['Mutingsensor 12','mu.MS_12'],['Mutingsensor 21','mu.MS_21'],['Mutingsensor 22','mu.MS_22'],['Lichtgitter','mu.FREE']],rr:[['mu.Q','Kreis Hochzeit'],['mu.MUTING','Mutinglampe']],
+    tx:'Eine Karosse darf durch das Lichtgitter fahren, ein Mensch nicht. Vier Sensoren erkennen die Karosse an der Reihenfolge und überbrücken das Gitter für die Durchfahrt.'}]},
+ {k:'leit',a:'A90',n:'Karossenverfolgung',kn:'Leitrechner',p:[770,85],braucht:['strom'],frei:['strom'],warum:'Zuerst die Energieversorgung.',e:()=>1,eT:'Leitsteuerung',mst:()=>[0,0,0,5],os:4,
+  proz:'Jede Karosse trägt am Skid einen Datenträger. Die Verfolgung weiß, welche Karosse wo steht, und ruft den passenden Triebsatz ab.',
+  pcs:'Schieberegister der Strecke, Lesestellen, Auftragsdaten über OPC UA, Ziel- und Puffersteuerung.',
+  ch:[{tag:'A90_V01',ti:'Abruf der nächsten Karosse','el':'leit',
+    b:{tk:{t:'TON',n:'Takt',x:C1,y:40,i:[['IN',()=>on('leit')],['PT',()=>3600/R],['ET',()=>Math.max(0,3600/R-abr)]],o:[['Q',()=>abr<=0]]},
+       ab:{t:'FB_Abruf',n:'Reihenfolge',x:C2,y:40,i:[['Anstoss',()=>abr<=0],['PlatzFrei',()=>!platz(0)],['Auftrag',()=>nr+1]],o:[['Freigabe',()=>abr<=0&&!platz(0)],['Nummer',()=>nr]]}},
+    l:[['tk.Q','ab.Anstoss']],rl:[['Betrieb Automatik','tk.IN'],['Sollstückzahl','tk.PT'],['A10 Platz leer','ab.PlatzFrei'],['OPC UA Auftrag','ab.Auftrag']],rr:[['ab.Freigabe','A10 Ausschleusen'],['ab.Nummer','A60 Triebsatz']],
+    tx:'Ein Zeitglied gibt den Takt aus der Sollstückzahl vor. Der Baustein ruft die nächste Karosse aus dem Speicher ab und schickt dieselbe Auftragsnummer an die Vormontage, damit der richtige Triebsatz kommt.'}]},
+ {k:'speicher',a:'A10',n:'Karossenspeicher',kn:'Speicher',p:[80,85],braucht:['leit','sicher'],zu:['leit'],zuT:'kein Abruf',frei:['sicher'],warum:'Ausgelagert wird auf Abruf: zuerst Leitrechner und Sicherheitssteuerung.',e:()=>1,eT:'Regalbediengerät',mst:()=>[4,3,2,8],os:1,
+  proz:'Lackierte Karossen warten hier, bis sie an der Reihe sind. Ein Regalbediengerät legt sie in der Reihenfolge der Aufträge auf die Strecke.',
+  pcs:'Lagerverwaltung mit Fachbelegung, Positionierung, Anbindung an die Karossenverfolgung.',
+  ch:[{tag:'A10_X01',ti:'Fahrachse Regalbediengerät',el:'speicher',
+    b:{pw:{t:'MC_POWER',n:'Achse ein',x:C1,y:40,i:[['Enable',()=>on('speicher')]],o:[['Status',()=>on('speicher')]]},
+       mv:{t:'MC_MOVEABSOLUTE',n:'Fahren',x:C2,y:40,i:[['Execute',()=>!!ka.find(b=>b.p==0&&b.f<1)],['Position',()=>12000],['Velocity',()=>1800]],o:[['Done',()=>!!ka.find(b=>b.p==0&&b.f>=1)],['Busy',()=>!!ka.find(b=>b.p==0&&b.f<1)]]}},
+    l:[['pw.Status','mv.Execute']],rl:[['F-DB  Kreis frei','pw.Enable'],['Zielfach in mm','mv.Position']],rr:[['mv.Done','A15 Karosse da']],
+    tx:'Die Fahrachse ist ein Technologieobjekt. MC_POWER gibt sie frei, MC_MOVEABSOLUTE fährt sie auf die Position des Fachs in Millimetern.'}]},
+ {k:'rolle',a:'A15',n:'Rollenbahn',kn:'Rollenbahn',p:[235,85],braucht:['speicher'],frei:['sicher'],warum:'Die Rollenbahn übernimmt die Karossen aus dem Speicher: zuerst der Speicher.',e:()=>4,eT:'Rollenbahnen',mst:n=>[n,n,0,3*n],os:1,
+  proz:'Die Karosse steht auf einem Schlitten aus Stahl, dem Skid. Angetriebene Rollen fördern ihn von Platz zu Platz, ein Näherungsschalter meldet die Halteposition.',
+  pcs:'Ein Umrichter je Rollenbahn, Schleichfahrt vor dem Halt, Belegt- und Haltemeldung.',
+  ch:[antr('A15_M151','Rollenbahn 1','rolle',{m:'ro',sp:()=>S.ro_v,na:()=>!platz(2)||ka.some(b=>b.p==1&&b.f<1),vor:'A20 Platz frei',anf:'A15 Karosse steht',ctl:{k:'ro_v',min:12,max:36,st:1,u:' m/min',l:'Geschwindigkeit'},tx:'Die Rollenbahn läuft nur, wenn der Platz dahinter frei ist. Der Umrichter bekommt Steuerwort und Sollwert über PROFINET und meldet Zustandswort und Istdrehzahl zurück.'})]},
+ {k:'heber',a:'A20',n:'Heber',kn:'Heber',p:[400,85],braucht:['rolle'],frei:['sicher'],warum:'Der Heber übernimmt von der Rollenbahn: zuerst die Rollenbahn.',e:()=>1,eT:'Vertikalheber',mst:()=>[2,3,1,9],os:1,
+  proz:'Er bringt die Karosse aus der Förderebene unter dem Dach auf den Boden der Montage. Beim Senken arbeitet der Antrieb als Generator.',
+  pcs:'Positionierung mit Absolutwertgeber, Seil- oder Gurtbruchüberwachung, sichere Bremsenansteuerung.',
+  ch:[antr('A20_M201','Hubwerk','heber',{m:'he',sp:()=>S.hb_v,na:()=>!platz(3)||platz(3).f<1,vor:'A25 Platz frei',anf:'A20 Karosse steht',ctl:{k:'hb_v',min:20,max:60,st:1,u:' m/min',l:'Hubgeschwindigkeit'},tx:'Der Heber fährt erst, wenn der Drehtisch leer ist. Fahren Sie eine Störung am Drehtisch und sehen Sie zu, wie der Heber wartet.'}),
+      wert('A20_B202','Höhe der Plattform','heber',{pv:'hh',t1:'FB_Geber',n1:'Absolutwert',i1:'Rohwert',mi:()=>-5,ma:()=>6205,ein:'PROFINET Geber',aus:'Freigabe Fahrbereich',tx:'Der Absolutwertgeber kennt die Höhe auch nach einem Stromausfall. IN_RANGE ist die Bereichsprüfung in der Software, darüber liegen die Endschalter.'})]},
+ {k:'dreh',a:'A25',n:'Drehtisch',kn:'Drehtisch',p:[400,300],braucht:['heber'],frei:['sicher'],warum:'Der Drehtisch steht unter dem Heber: zuerst der Heber.',e:()=>1,eT:'Drehtisch',mst:()=>[2,2,1,6],os:1,
+  proz:'Er dreht den Skid um 90 Grad in die Richtung der Montagelinie. So passt die Strecke in die Halle.',
+  pcs:'Drehen und Fördern mit getrennten Antrieben, Positionen über Initiatoren.',
+  ch:[antr('A25_M251','Drehantrieb','dreh',{m:'dr',sp:()=>30,vor:'Skid mittig',anf:'A25 Drehen',tx:'Gedreht wird nur mit mittig stehendem Skid, sonst ragt er in den Gang. Die Freigabe fragt beide Endlagen ab.'})]},
+ {k:'puffer',a:'A30',n:'Pufferstrecke',kn:'Puffer',p:[570,300],braucht:['dreh'],frei:['sicher'],warum:'Der Puffer liegt hinter dem Drehtisch: zuerst der Drehtisch.',e:()=>3,eT:'Pufferplätze',mst:n=>[n,n,0,2*n],os:1,
+  proz:'Drei Plätze trennen die Fördertechnik von der Hochzeit. Kurze Halte auf der einen Seite stören die andere nicht.',
+  pcs:'Rückwärts verriegelte Plätze, Zählung der Belegung, Meldung bei voll und leer.',
+  ch:[wert('A30_Z301','Belegte Plätze','puffer',{pv:'pb',t1:'FC_Zaehlen',n1:'Belegung',i1:'Belegt',mi:()=>1,ma:()=>2,ein:'3 Belegtmelder',aus:'Leitrechner: Puffer normal',tx:'Null Karossen heißt: Die Hochzeit wartet. Drei heißt: Dahinter klemmt es. Beides meldet die Steuerung, bevor die Linie steht.'})]},
+ {k:'hub',a:'A45',n:'Doppelscheren-Hubtisch',kn:'Hubtisch',p:[770,540],braucht:['sicher'],frei:['sicher'],warum:'Der Hubtisch braucht den Sicherheitskreis: zuerst die Sicherheitssteuerung.',e:()=>1,eT:'Hubtisch mit zwei Scheren',mst:()=>[2,4,3,10],os:1,
+  proz:'Das Fahrzeug stellt den Triebsatz auf den Tisch. Zwei Scheren heben ihn von unten in die Karosse. Laufen sie nicht gleich, verkantet der Triebsatz.',
+  pcs:'Zwei Achsen im Gleichlauf, Abweichung überwacht, Übergabepunkt je Fahrzeugtyp.',
+  ch:[{tag:'A45_X01',ti:'Gleichlauf der Scheren',el:'hub',ctl:{k:'sy_g',min:.5,max:3,st:.1,u:' mm',l:'Grenze Gleichlauf'},
+    b:{mv:{t:'MC_MOVEABSOLUTE',n:'Schere 1',x:C1,y:40,i:[['Execute',()=>fe.s==3],['Position',()=>1250],['Velocity',()=>160]],o:[['Position',()=>hub*1250],['Done',()=>hub>=1]]},
+       gi:{t:'MC_GEARIN',n:'Schere 2',x:C2,y:40,i:[['Master',()=>hub*1250],['Execute',()=>on('hub')],['Ratio',()=>1]],o:[['Position',()=>hub*1250-(V.sy||0)],['InGear',()=>on('hub')]]},
+       ve:{t:'CMP <=',n:'Abweichung',x:C3,y:40,i:[['IN1',val('sy')],['IN2',()=>S.sy_g]],o:[['OUT',()=>(V.sy||0)<=S.sy_g]]}},
+    l:[['mv.Position','gi.Master']],rl:[['A40 Schritt 4','mv.Execute'],['Typdaten Höhe mm','mv.Position'],['F-DB  Kreis frei','gi.Execute'],['Differenz der Geber','ve.IN1']],rr:[['ve.OUT','Freigabe Hub'],['gi.InGear','DB_Hubtisch']],
+    tx:'Schere 1 fährt auf Position, Schere 2 folgt ihr über MC_GEARIN wie über ein Getriebe. Stellen Sie die Grenze unter 0,8 mm: Der Hub hält an.'}]},
+ {k:'schraub',a:'A48',n:'Schraubtechnik',kn:'Schrauber',p:[1000,540],braucht:['sicher'],frei:['sicher'],warum:'Auch die Schrauber hängen am Sicherheitskreis: zuerst die Sicherheitssteuerung.',e:()=>8,eT:'Schraubspindeln',mst:n=>[n,2,0,n],os:1,
+  proz:'Acht Spindeln ziehen Achsen und Motorlager gleichzeitig an. Jede Schraube bekommt ein Ergebnis mit Drehmoment und Winkel.',
+  pcs:'Programmwahl je Fahrzeugtyp, Ergebnisse je Schraube zur Karosse, Nacharbeit bei „nicht in Ordnung“.',
+  ch:[wert('A48_S01','Drehmoment Spindel 1','schraub',{pv:'dm',t1:'FB_Schrauber',n1:'Ergebnis',i1:'Drehmoment',mi:()=>S.dm_s-7,ma:()=>S.dm_s+7,ein:'PROFINET Schraubgerät',aus:'Schraube in Ordnung',ctl:{k:'dm_s',min:100,max:180,st:5,u:' Nm',l:'Sollmoment'},tx:'Das Schraubgerät regelt selbst und liefert Moment und Winkel. Die Steuerung prüft das Fenster, schreibt das Ergebnis zur Karosse und gibt erst dann die Ausfahrt frei.'})]},
+ {k:'hochzeit',a:'A40',n:'Hochzeit',kn:'Hochzeit',p:[770,300],braucht:['puffer','hub'],frei:['sicher','hub'],warum:'Zur Hochzeit gehören die Karosse aus dem Puffer und der Hubtisch darunter: zuerst beide.',e:()=>1,eT:'Hochzeitsstation',mst:()=>[3,8,1,16],sfc:()=>1,os:3,
+  proz:'Karosse und Triebsatz werden verbunden. Hier entscheidet sich der Takt der ganzen Linie, jede Sekunde in der Schrittkette zählt.',
+  pcs:'Schrittkette in GRAPH, Typprüfung, Werkerführung am Panel, Handbetrieb mit Verriegelungen.',
+  ch:[{tag:'A40_GR1',ti:'Schrittkette Hochzeit',el:'hochzeit',sfc:1,tx:'Die Kette ist in GRAPH programmiert. Bleibt sie stehen, zeigt der aktive Schritt den Grund: Fehlt der Triebsatz, wartet sie in Schritt 3, klemmt der Schrauber, in Schritt 5. Lösen Sie einmal eine Störung an den Fahrzeugen aus und kommen Sie hierher zurück.'}]},
+ {k:'vormont',a:'A60',n:'Triebsatz-Vormontage',kn:'Vormontage',p:[235,540],braucht:['sicher'],frei:['sicher'],warum:'Zuerst die Sicherheitssteuerung.',e:()=>1,eT:'Übergabeplatz',mst:()=>[2,2,0,5],os:1,
+  proz:'Motor, Getriebe und Achsen sind hier schon zu einem Triebsatz verbunden. Ein Handhabungsgerät setzt ihn auf das wartende Fahrzeug.',
+  pcs:'Reihenfolge aus der Karossenverfolgung, Prüfung der Teilenummer, Übergabe mit Verriegelung.',
+  ch:[{tag:'A60_V01',ti:'Übergabe an das Fahrzeug',el:'vormont',
+    b:{un:{t:'UND',n:'Übergabe frei',x:C1,y:40,i:[['IN1',()=>fz.some(z=>z.s=='lad')],['IN2',()=>on('vormont')],['IN3',()=>true]],o:[['OUT',()=>fz.some(z=>z.s=='lad')&&on('vormont')]]},
+       ue:{t:'FB_Uebergabe',n:'Setzen',x:C2,y:40,i:[['Start',()=>fz.some(z=>z.s=='lad')],['Auftrag',()=>nr]],o:[['Fertig',()=>!!fz.find(z=>z.s=='lad'&&z.f>.9)],['Anteil',()=>((fz.find(z=>z.s=='lad')||{f:0}).f)*100]]}},
+    l:[['un.OUT','ue.Start']],rl:[['Fahrzeug steht','un.IN1'],['Gruppe Automatik','un.IN2'],['Teilenummer stimmt','un.IN3'],['A90 Auftragsnummer','ue.Auftrag']],rr:[['ue.Fertig','A65 Fahrauftrag'],['ue.Anteil','Panel Fortschritt']],
+    tx:'Übergeben wird nur, wenn das Fahrzeug steht und die Teilenummer zum Auftrag passt. Danach bekommt das Fahrzeug seinen Fahrauftrag zur Hochzeit.'}]},
+ {k:'ftf',a:'A65',n:'Fahrerlose Transportfahrzeuge',kn:'Fahrzeuge',p:[500,540],braucht:['vormont'],frei:['sicher'],warum:'Die Fahrzeuge holen die Triebsätze in der Vormontage ab: zuerst die Vormontage.',e:()=>G,eT:'Fahrzeuge mit eigener F-CPU',mst:n=>[2*n,n,0,5*n],os:2,
+  proz:'Jedes Fahrzeug hat eine eigene Steuerung, einen Laserscanner und Funk zur Leitsteuerung. Kommt jemand in das Warnfeld, fährt es langsam, im Schutzfeld hält es an.',
+  pcs:'Leitsteuerung mit Fahraufträgen, Blockstrecken, Ladestrategie, Schutzfelder je Geschwindigkeit und Kurve.',
+  ch:[{tag:'A65_F01',ti:'Schutzfeld des Laserscanners',el:'ftf',
+    b:{fw:{t:'FC_Feldwahl',n:'Feld wählen',x:C1,y:40,i:[['Tempo',val('fz_v')],['Kurve',()=>false]],o:[['Feldsatz',()=>(V.fz_v||0)>.8?3:(V.fz_v||0)>.1?2:1]]},
+       ls:{t:'F_Scanner',n:'Scanner',x:C2,y:40,i:[['Feldsatz',()=>(V.fz_v||0)>.8?3:(V.fz_v||0)>.1?2:1],['Warnfeld',()=>!fault.ftf],['Schutzfeld',()=>!fault.ftf],['Quitt',()=>false]],o:[['Fahrt',()=>on('ftf')],['Langsam',()=>!!fault.ftf]]},
+       an:{t:'FB_Antrieb',n:'Fahrantrieb',x:C3,y:40,i:[['Freigabe',()=>on('ftf')],['Istwert',val('fz_v')]],o:[['Ein',()=>on('ftf')&&(V.fz_v||0)>.05]]}},
+    l:[['fw.Feldsatz','ls.Feldsatz'],['ls.Fahrt','an.Freigabe']],rl:[['Istgeschwindigkeit m/s','fw.Tempo'],['Lenkwinkel','fw.Kurve'],['PROFIsafe Warnfeld','ls.Warnfeld'],['PROFIsafe Schutzfeld','ls.Schutzfeld']],rr:[['an.Ein','Umrichter Fahren'],['ls.Langsam','Blinker, Hupe']],
+    tx:'Je schneller das Fahrzeug, desto länger muss das Schutzfeld sein. Die Steuerung wählt den Feldsatz nach Geschwindigkeit und Lenkwinkel, der Scanner meldet über PROFIsafe, ob das Feld frei ist.'},
+   {tag:'A65_L01',ti:'Auslastung der Flotte',el:'ftf',
+    b:{ka:{t:'FC_Kapazitaet',n:'Flotte',x:C1,y:40,i:[['Fahrzeuge',()=>G],['Umlauf_s',()=>TL+2*TFZ+37]],o:[['JeStunde',kapF]]},
+       ve:{t:'CMP >=',n:'Reicht es?',x:C2,y:40,i:[['IN1',kapF],['IN2',()=>R]],o:[['OUT',()=>kapF()>=R]]}},
+    l:[['ka.JeStunde','ve.IN1']],rl:[['Angemeldete Fahrzeuge','ka.Fahrzeuge'],['Gemessener Umlauf','ka.Umlauf_s'],['Sollstückzahl','ve.IN2']],rr:[['ve.OUT','Meldung Flotte reicht']],
+    tx:'Aus Umlaufzeit und Fahrzeugzahl folgt, wie viele Triebsätze je Stunde ankommen. Liegt der Wert unter der Sollstückzahl, wartet die Hochzeit. Probieren Sie es links mit drei Fahrzeugen.'}]},
+ {k:'auslauf',a:'A50',n:'Auslauf zur Endmontage',kn:'Auslauf',p:[1000,300],braucht:['hochzeit'],frei:['sicher'],warum:'In den Auslauf kommen die fertigen Karossen: zuerst die Hochzeit.',e:()=>2,eT:'Rollenbahnen',mst:n=>[n,n,0,4*n],os:1,
+  proz:'Die Karosse hat jetzt Motor und Achsen und fährt weiter zur Endmontage. Am Auslauf wird sie noch einmal gelesen und die Stückzahl gezählt.',
+  pcs:'Lesestelle, Zählung je Schicht, Ausschleusen zur Nacharbeit bei Schraubfehlern.',
+  ch:[antr('A50_M501','Rollenbahn Auslauf','auslauf',{m:'au',sp:()=>S.ro_v,vor:'Endmontage frei',anf:'A40 Schritt 8',tx:'Der Auslauf übernimmt die Karosse, wenn die Schrittkette in „Karosse ausfahren“ steht. Steht er, steht kurz darauf die ganze Linie.'})]}
+];
+/* Bausteine als Treppe nach rechts unten: Leitungen von links laufen unter den vorderen Bausteinen durch,
+   Leitungen nach rechts ueber die hinteren hinweg. Netzwerke mit zwei Bausteinen in einer Spalte (antr) stehen fest. */
+for(const s of ST)for(const c of s.ch){if(c.sfc)continue;
+ const L=Object.entries(c.b).sort((a,b)=>a[1].x-b[1].x);if(new Set(L.map(l=>l[1].x)).size<L.length)continue;
+ let unten=0,frei=24;
+ for(const [id,b] of L){const pin=(l,p)=>43+l.findIndex(q=>q[0]==p)*18;
+  let y=frei;for(const [,to] of c.rl){const [i,p]=to.split('.');if(i==id&&unten)y=Math.max(y,unten+14-pin(b.i,p))}
+  b.y=y;for(const [fr] of c.rr){const [i,p]=fr.split('.');if(i==id)frei=Math.max(frei,y+pin(b.o,p)+14)}
+  unten=Math.max(unten,y+34+Math.max(b.i.length,b.o.length)*18+8)}}
+const byK=Object.fromEntries(ST.map(s=>[s.k,s]));
+const ORDER=['strom','sicher','leit','speicher','rolle','heber','dreh','puffer','hub','schraub','hochzeit','vormont','ftf','auslauf'];
+const PAL=ORDER;
+
+const ROLLEN='<path class="ln" d="M-58 26H58"/>'+[-46,-23,0,23,46].map(x=>`<circle class="ro" cx="${x}" cy="32" r="5"/>`).join('')+'<path class="ln" d="M-50 38V48M50 38V48"/>';
+const ICON={
+ strom:'<rect x="-50" y="-40" width="100" height="84" rx="3"/><path class="ln" d="M-17 -40V44M17 -40V44M-42 -26H-26M-8 -26H8M26 -26H42"/><path d="M4 -14L-9 8H1L-4 26L10 2H0Z"/>',
+ sicher:'<path d="M0 -46L40 -32V2C40 26 20 40 0 48C-20 40 -40 26 -40 2V-32Z"/><path class="ln" d="M-17 0L-4 14L20 -14"/>',
+ leit:'<rect x="-52" y="-42" width="104" height="66" rx="3"/><path class="ln" d="M-42 -28H-10M-42 -16H-18M-42 -4H-10M-42 8H-22M-14 24V38M14 24V38M-30 40H30"/><path class="ln" d="M4 8V-10M16 8V-24M28 8V-2M40 8V-18"/>',
+ speicher:'<path class="ln" d="M-58 -46V48M58 -46V48M-58 -46H58M-58 -10H58M-58 26H58"/><path class="ln" d="M-50 -16V-22H-22V-16M8 -16V-22H36V-16"/>',
+ rolle:ROLLEN,
+ heber:'<path class="ln" d="M-44 -50V48M44 -50V48M-50 -50H50M-14 -50V-42M14 -50V-42"/><rect x="-14" y="-60" width="28" height="14" rx="2"/>',
+ dreh:'<path class="ln" d="M-50 26H50"/><ellipse class="ro" cx="0" cy="36" rx="42" ry="9"/><path class="ln" d="M-30 -40A34 14 0 0 1 30 -40M30 -40L20 -46M30 -40L22 -32"/>',
+ puffer:'<path class="ln" d="M-84 26H84"/>'+[-70,-42,-14,14,42,70].map(x=>`<circle class="ro" cx="${x}" cy="32" r="5"/>`).join('')+'<path class="ln" d="M-28 26V40M28 26V40M-84 40V48M84 40V48"/>',
+ hochzeit:'<path class="ln" d="M-58 -50H58M-58 -50V48M58 -50V48M-46 -50V-34H-34M46 -50V-34H34M-58 26H-30M30 26H58"/><path class="ln" d="M-20 -42H20"/>',
+ auslauf:ROLLEN+'<path class="ln" d="M44 -44V-8M36 -44H52"/><circle class="ln" cx="44" cy="-26" r="7"/>',
+ vormont:'<path class="ln" d="M-50 -46H50M-50 -46V44M50 -46V44M0 -46V-26M-14 -26H14"/><rect x="-18" y="-20" width="36" height="16" rx="3"/><circle cx="-26" cy="-8" r="7"/><circle cx="26" cy="-8" r="7"/>',
+ ftf:'<path class="ln" d="M0 -30V-22M-9 -36A13 13 0 0 1 9 -36M-17 -43A24 24 0 0 1 17 -43" /><path class="ln" d="M-58 2H58M-58 40H58" stroke-dasharray="6 6"/>',
+ hub:'<path class="ln" d="M-50 46H50"/>',
+ schraub:'<rect x="-46" y="-40" width="92" height="20" rx="3"/>'+[-34,-12,12,34].map(x=>`<path d="M${x-6} -20H${x+6}V8H${x-6}Z"/><path class="ln" d="M${x} 8V24M${x-5} 24H${x+5}V31H${x-5}Z"/>`).join('')+'<path class="ln" d="M-50 44H50"/>'
+};
+const MED={sk:'#8fb0ba',fz:'#d9a441',da:'#6f8b96',hb:'#3cc4c4'};
+const DUENN=['da','fz'];
+const PIPES=[['speicher','rolle','sk','M138 111H177'],['rolle','heber','sk','M293 111H350'],['heber','dreh','da','M356 135V320M444 135V320'],['dreh','puffer','sk','M452 326H486'],
+ ['puffer','hochzeit','sk','M654 326H712'],['hochzeit','auslauf','sk','M828 326H942'],['vormont','ftf','fz','M290 542H442M290 580H442'],['ftf','hub','fz','M558 542H712M558 580H712'],
+ ['hub','hochzeit','hb','M770 486V350'],['schraub','hochzeit','da','M942 540H880V346H828'],['leit','heber','da','M712 85H450']];
+
+function zustand(){
+ for(const s of ST){run[s.k]=built.includes(s.k)&&!fault[s.k];delete grund[s.k];delete wer[s.k]}
+ let ch=true;
+ while(ch){ch=false;
+  for(const s of ST){if(!run[s.k])continue;
+   const fr=(s.frei||[]).filter(b=>b[0]!='?'||built.includes(b.slice(1))).map(b=>b.replace('?','')).filter(b=>!run[b]);
+   const zu=(s.zu||[]).filter(b=>!run[b]);
+   if(fr.length||zu.length){run[s.k]=false;grund[s.k]=fr.length?'lock':'zul';wer[s.k]=(fr.length?fr:zu).map(b=>byK[b].n);ch=true}}}
+}
+function tick(dt){
+ zustand();
+ const f=(k,t,tau=2)=>{const v=V[k]??0;V[k]=v+(t-v)*Math.min(1,dt/tau)};
+ const n=(k,a)=>(N[k]=(N[k]||0)*.92+(Math.random()-.5)*a*.35);
+ const d=dt*Z,T=3600/R,B=k=>built.includes(k);
+ zeit+=d;
+ /* Abruf aus dem Speicher; ein Rueckstand von drei Takten wird aufgeholt */
+ abr=Math.max(-3*T,abr-d);
+ if(on('speicher')&&abr<=0&&!platz(0)){nr++;ka.push({id:nr,p:0,f:0,c:FARBE[nr*7%6],y:nr%3,tr:0});abr+=T}
+ /* Karossen, vorderste zuerst */
+ stau={};const vb=S.ro_v/24;
+ V.ro_l=V.he_l=V.dr_l=V.au_l=0;
+ for(const b of [...ka].sort((x,y)=>y.p-x.p||y.f-x.f)){
+  const P=PL[b.p];
+  if(b.f<1){if(on(P.k)){b.f=Math.min(1,b.f+d/P.t*(b.p==3?S.hb_v/40:vb));
+    if(b.p==1||b.p==2)V.ro_l=1;if(b.p==3)V.he_l=1;if(b.p==4)V.dr_l=1;if(b.p>=8)V.au_l=1}continue}
+  const q=b.p+1;
+  if(q>=PL.length){ka=ka.filter(x=>x!=b);fertig++;aus.push(zeit);if(letzt)V.takt=zeit-letzt;letzt=zeit;continue}
+  if(b.p==HZ&&fe.s!=7)continue;
+  if(!on(P.k)||!B(PL[q].k))continue;
+  if(q<PL.length-1&&platz(q)||!on(PL[q].k)||q==2&&hb>.02){stau[P.k]=1;continue}
+  b.p=q;b.f=0;
+ }
+ const hk=ka.find(b=>b.p==3&&b.f<1);
+ hb=hk?hk.f:Math.max(0,hb-(on('heber')?d/12:0));
+ /* Schrittkette Hochzeit */
+ const h=platz(HZ),dk=fz.find(z=>z.s=='dock');
+ if(on('hochzeit')){
+  const s=fe.s,w=x=>{fe.s=x;fe.t=0};
+  if(s==0){if(h)w(1)}
+  else if(s==1){if(!h)w(0);else if(h.f>=1)w(2)}
+  else if(s==2){if(dk&&dk.f>=1){fe.t+=d;if(fe.t>=FD[2])w(3)}else wz+=d}
+  else if(s==3){if((V.sy||0)<=S.sy_g){fe.t+=d;hub=Math.min(1,fe.t/FD[3]);if(fe.t>=FD[3])w(4)}}
+  else if(s==4){if(!B('schraub')||on('schraub')){fe.t+=d*(B('schraub')?1:.4);if(fe.t>=FD[4]){V.dm=S.dm_s+(Math.random()-.5)*7;w(5)}}}
+  else if(s==5){fe.t+=d;if(fe.t>=FD[5])w(6)}
+  else if(s==6){fe.t+=d;hub=Math.max(0,1-fe.t/FD[6]);if(fe.t>=FD[6]){if(dk){dk.s='rueck';dk.f=0}if(h)h.tr=1;w(7)}}
+  else if(s==7){if(!h)w(0)}
+ }
+ /* Fahrzeuge: beladen, hin, warten, andocken, zurueck */
+ while(fz.length<G)fz.push({s:'leer',f:1});
+ while(fz.length>G){const i=fz.findIndex(z=>z.s=='leer'||z.s=='rueck');if(i<0)break;fz.splice(i,1)}
+ const fo=on('ftf');let fah=0;
+ for(const z of fz){
+  if(z.s=='lad'){if(on('vormont')&&fo)z.f=Math.min(1,z.f+d/TL);if(z.f>=1){z.s='hin';z.f=0}}
+  else if(z.s=='hin'&&fo){z.f=Math.min(1,z.f+d/TFZ);fah++;if(z.f>=1){z.s='war';z.f=zeit}}
+  else if(z.s=='rueck'&&fo){z.f=Math.min(1,z.f+d/TFZ);fah++;if(z.f>=1){z.s='leer';z.f=zeit}}
+  else if(z.s=='dock'&&fo&&z.f<1)z.f=Math.min(1,z.f+d/6);
+ }
+ if(fo&&on('vormont')&&!fz.some(z=>z.s=='lad')){const z=fz.filter(z=>z.s=='leer').sort((a,b)=>a.f-b.f)[0];if(z){z.s='lad';z.f=0}}
+ if(fo&&on('hub')&&!fz.some(z=>z.s=='dock')){const z=fz.filter(z=>z.s=='war').sort((a,b)=>a.f-b.f)[0];if(z){z.s='dock';z.f=0}}
+ /* Anzeigen */
+ aus=aus.filter(t=>zeit-t<1800);
+ V.kph=aus.length*2;V.pb=PB();V.fw=war();
+ for(const [m,sp] of [['ro',S.ro_v],['he',S.hb_v],['dr',30],['au',S.ro_v]])f(m+'_n',V[m+'_l']?sp+n(m,.3):0,.4);
+ f('sy',on('hub')?.62+(fe.s==3||fe.s==6?n('sy',.5):0):0,.6);
+ f('hh',6200*(1-hb),.3);
+ f('fz_v',fo&&fah?1.1+n('fv',.05):0,.6);
+ f('kw',on('strom')?24+V.ro_l*9+V.he_l*22+V.au_l*7+fah*1.2+(fe.s==3?18:0)+(fe.s==4?6:0)+n('kw',2):0,1);
+ f('vf',on('hochzeit')?(fe.s==2&&!(dk&&dk.f>=1)?0:100):0,60);
+}
+/* Karossen und Fahrzeuge aufs Anlagenbild */
+const AUTO=['M-23 0V-6Q-22 -9 -14 -10L-7 -16Q-5 -17 4 -17Q8 -17 13 -10L21 -9Q23 -8 23 -4V0H17A5 5 0 0 0 7 0H-8A5 5 0 0 0 -18 0Z',
+ 'M-23 0V-9Q-23 -17 -17 -17H4Q8 -17 13 -10L21 -9Q23 -8 23 -4V0H17A5 5 0 0 0 7 0H-8A5 5 0 0 0 -18 0Z',
+ 'M-23 0V-10Q-23 -20 -18 -20H5Q9 -20 13 -12L21 -11Q23 -10 23 -5V0H17A5 5 0 0 0 7 0H-8A5 5 0 0 0 -18 0Z'];
+function zeichne(){
+ const w=document.getElementById('wg');if(!w)return;
+ const da=new Set();
+ const setz=(id,cls,html,x,y,op)=>{da.add(id);let e=document.getElementById(id);if(!e){e=document.createElementNS('http://www.w3.org/2000/svg','g');e.id=id;e.setAttribute('class',cls);e.innerHTML=html;w.appendChild(e)}
+  e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;e.style.opacity=op;return e};
+ const gl=t=>t*t*(3-2*t);
+ for(const b of ka){const Q=PL[b.p],A=b.p?PL[b.p-1]:{x:24,y:85},t=gl(b.f);
+  const e=setz('w'+b.id,'wg',`<path class="sd" d="M-27 4H27M-18 4V0M18 4V0"/><path class="ka" d="${AUTO[b.y]}" fill="${b.c}"/><path class="fe" d="M-6 -14.5L-10 -10.5H1V-14.5ZM3 -14.5V-10.5H10L6.5 -14.5Z"/><path class="tr" d="M-18 -1.5H17V2H-18Z" opacity="0"/>`,
+   A.x+(Q.x-A.x)*t,A.y+(Q.y-A.y)*t+20,b.p==9?Math.max(0,1-b.f*1.05):b.p==0?Math.min(1,.2+b.f):1);
+  e.lastChild.setAttribute('opacity',b.tr?1:0)}
+ const wa=fz.filter(z=>z.s=='war').sort((a,b)=>a.f-b.f),le=fz.filter(z=>z.s=='leer').sort((a,b)=>a.f-b.f);
+ const vh=690-wa.length*42,rh=296+le.length*42;
+ fz.forEach((z,i)=>{let x=235,y=536;const vo=z.s!='leer'&&z.s!='rueck';
+  if(z.s=='hin')x=Math.min(272+418*z.f,Math.max(272,vh));
+  if(z.s=='war')x=690-wa.indexOf(z)*42;
+  if(z.s=='dock')x=690+80*gl(z.f);
+  if(z.s=='rueck'){x=Math.max(770-474*z.f,Math.min(770,rh));y=574}
+  if(z.s=='leer'){x=296+le.indexOf(z)*42;y=574}
+  z.i=z.i||('f'+Math.random().toString(36).slice(2,8));
+  const e=setz(z.i,'fz','<g class="tq"><rect class="tr" x="-9" y="-11" width="18" height="8" rx="2"/><circle class="tr" cx="-12" cy="-4" r="4"/><circle class="tr" cx="12" cy="-4" r="4"/></g><rect class="fk" x="-17" y="0" width="34" height="8" rx="2"/><path class="fk" d="M-12 8H-5V11H-12ZM5 8H12V11H5Z"/>',x,y,1);
+  e.firstChild.style.display=vo?'':'none';e.classList.toggle('halt',!on('ftf'));
+  if(z.s=='dock')e.firstChild.setAttribute('transform',`translate(0 ${(-hub*196).toFixed(1)})`);else e.firstChild.removeAttribute('transform')});
+ if(built.includes('hub')){const o=548,u=586,h=o-hub*188,m=(h+u)/2;da.add('sch');let e=document.getElementById('sch');
+  if(!e){e=document.createElementNS('http://www.w3.org/2000/svg','path');e.id='sch';e.setAttribute('style','fill:none;stroke:#c3e3e8;stroke-width:2.5;stroke-linejoin:round');w.prepend(e)}
+  e.setAttribute('d',hub>.02?`M728 ${h}H812M734 ${u}L768 ${h}M768 ${u}L734 ${h}M772 ${u}L806 ${h}M806 ${u}L772 ${h}`:`M728 ${o+2}H812M734 ${u}L768 ${o+2}M768 ${u}L734 ${o+2}M772 ${u}L806 ${o+2}M806 ${u}L772 ${o+2}`)}
+ if(built.includes('heber')){da.add('pf');let e=document.getElementById('pf');const y=111+hb*215;
+  if(!e){e=document.createElementNS('http://www.w3.org/2000/svg','path');e.id='pf';e.setAttribute('class','lift');e.setAttribute('d','M-40 0H40M-40 -7V7M40 -7V7');e.setAttribute('style','fill:none;stroke:#c3e3e8;stroke-width:3');w.prepend(e)}
+  e.style.transform=`translate(400px,${y.toFixed(1)}px)`}
+ for(const e of [...w.children])if(!da.has(e.id))e.remove();
+}
+setInterval(zeichne,250);
+
+const fs=$('#fs');
+function drawFS(nk){
+ let p='',g='';
+ for(const [a,b,m,d] of PIPES){if(!built.includes(a)||!built.includes(b))continue;
+  const w=DUENN.includes(m)?6:8;
+  p+=`<path class="pb" d="${d}" style="stroke-width:${w}"/><path class="pf" id="p-${a}-${b}" d="${d}" style="stroke:${MED[m]};stroke-width:${w/2.3}"/>`}
+ for(const s of ST){const [x,y]=s.p;
+  if(!built.includes(s.k)){g+=`<g transform="translate(${x} ${y})"><rect class="ghost" x="-58" y="-50" width="116" height="100" rx="8"/><text class="gn" text-anchor="middle" y="6">?</text></g>`;continue}
+  g+=`<g class="st${s.k==nk?' neu':''}" id="g-${s.k}" data-k="${s.k}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${s.n}: Programm öffnen">
+   <g class="ic">${ICON[s.k]}</g><rect x="-60" y="-52" width="120" height="166" fill="none" pointer-events="all"/><rect class="zr" x="-68" y="-58" width="136" height="174" rx="10"/><circle class="lamp" cx="58" cy="-44" r="5"/>
+   <g class="lk" transform="translate(58 -26)"><rect x="-6" y="0" width="12" height="9" rx="1.5"/><path d="M-3.5 0V-3a3.5 3.5 0 0 1 7 0V0"/></g>
+   <text class="lbl" text-anchor="middle" y="70">${s.kn}</text><text class="val v1" text-anchor="middle" y="90"></text><text class="val v2" text-anchor="middle" y="108"></text></g>`}
+ const leer=built.length?'':'<text class="lbl fst" x="600" y="190" text-anchor="middle">Noch keine Station gebaut. Wählen Sie unten die erste.</text>';
+ fs.innerHTML=p+'<g id="wg"></g>'+g+leer;zeichne();
+}
+fs.addEventListener('click',e=>{const t=e.target.closest('.st');if(t)oeffne(t.dataset.k)});
+fs.addEventListener('keydown',e=>{const t=e.target.closest('.st');if(t&&(e.key=='Enter'||e.key==' ')){e.preventDefault();oeffne(t.dataset.k)}});
+
+function zeilen(k){
+ switch(k){
+  case 'strom':return[`${de(V.kw)} kW`,'Netz da'];
+  case 'sicher':return['alle Kreise frei','PROFIsafe läuft'];
+  case 'leit':return[`Auftrag ${1000+nr}`,`Takt ${de(3600/R)} s`];
+  case 'speicher':return[stau.speicher?'wartet':'liefert auf Abruf',`${de(R)} je Stunde`];
+  case 'rolle':return[stau.rolle?'belegt, wartet':V.ro_l?'fördert':'bereit',`${de(V.ro_n)} m/min`];
+  case 'heber':return[stau.heber?'belegt, wartet':V.he_l?'senkt':hb>.02?'fährt hoch':'oben, bereit',`Höhe ${de((V.hh||0)/1000,1)} m`];
+  case 'dreh':return[stau.dreh?'belegt, wartet':V.dr_l?'dreht':'bereit',''];
+  case 'puffer':return[`${PB()} von 3 Plätzen`,PB()==3?'voll':PB()?'normal':'leer'];
+  case 'hochzeit':return[KS[fe.s],`${de(fertig)} fertig`];
+  case 'hub':return[hub>.02?`Hub ${de(hub*1250)} mm`:'unten',`Gleichlauf ${de(V.sy,1)} mm`];
+  case 'schraub':return[fe.s==4&&on('hochzeit')?'schraubt':'bereit',`zuletzt ${de(V.dm)} Nm`];
+  case 'vormont':return[fz.some(z=>z.s=='lad')?'belädt':'bereit','Triebsatz bereit'];
+  case 'ftf':return[`${lad()} beladen, ${war()} warten`,`${G} Fahrzeuge`];
+  case 'auslauf':return[`${de(V.kph)} je Stunde`,'zur Endmontage'];
+ }
+}
+function upd(){
+ for(const k of built){const g=document.getElementById('g-'+k);if(!g)continue;
+  const L=zeilen(k),r=on(k),b=!!fault[k],lk=lockd(k),z=zul(k);
+  g.classList.toggle('on',r);g.classList.toggle('bad',b);g.classList.toggle('lock',lk);g.classList.toggle('zu',z);
+  g.querySelector('.v1').textContent=L[0];g.querySelector('.v2').textContent=b?'Störung':lk?'verriegelt':z?(byK[k].zuT||'kein Nachschub'):L[1]}
+ const an={'speicher-rolle':ka.some(b=>b.p==1&&b.f<1)&&on('rolle'),'rolle-heber':ka.some(b=>b.p==2&&b.f<1)&&on('heber'),'dreh-puffer':ka.some(b=>b.p==4&&b.f<1)&&on('puffer'),'puffer-hochzeit':ka.some(b=>b.p==7&&b.f<1)&&on('hochzeit'),
+  'hochzeit-auslauf':ka.some(b=>b.p==8&&b.f<1)&&on('auslauf'),'vormont-ftf':on('ftf'),'ftf-hub':on('ftf'),'hub-hochzeit':hub>.02&&on('hub'),'schraub-hochzeit':fe.s==4&&on('schraub'),'leit-heber':on('leit')};
+ for(const [a,b] of PIPES){const p=document.getElementById(`p-${a}-${b}`);if(p)p.classList.toggle('on',!!an[a+'-'+b])}
+ const K=[[de(V.kph),`Karossen je Stunde, Soll ${de(R)}`],[`${de(V.takt)} s`,'Zeit zwischen zwei fertigen Karossen'],[de(ka.length),'Karossen auf der Strecke'],
+  [`${lad()} / ${G}`,'Fahrzeuge mit Triebsatz unterwegs'],[de(fertig),'Hochzeiten seit dem Start'],[`${de(V.kw)} kW`,'Leistungsaufnahme']];
+ $('#kpi').innerHTML=K.map(([v,t])=>`<div><dt>${v}</dt><dd>${t}</dd></div>`).join('');
+ const hz=built.includes('hochzeit'),T=3600/R,tk=V.takt||0,EM=[['Takt',de(tk),`Soll ${de(T)}`,tk>T*1.25],['Puffer',de(PB()),'max 2',PB()>2],['Triebsätze',de(war()),'min 1',!war()&&!fz.some(z=>z.s=='dock')],['Gleichl.',de(V.sy,1),`max ${de(S.sy_g,1)}`,(V.sy||0)>S.sy_g],['Moment',de(V.dm),`${de(S.dm_s-7)}–${de(S.dm_s+7)}`,Math.abs((V.dm||0)-S.dm_s)>7]];
+ $('#em').innerHTML=EM.map(([t,v,l,ue])=>`<div class="${hz&&ue?'ueb':''}"><span>${t}</span><b>${hz?v:'–'}</b><small>${l}</small></div>`).join('');
+ const h=$('#emh');let tx='',err=false;
+ if(!hz)tx='Noch keine Hochzeit. Karossen brauchen Speicher, Rollenbahn, Heber, Drehtisch und Puffer, darunter gehört der Hubtisch.';
+ else if(ST.some(s=>fault[s.k]))tx=PB()>=3?'Es staut sich bis in den Puffer zurück.':'Noch gleicht der Puffer aus.';
+ else if((V.sy||0)>S.sy_g){tx='Der Hubtisch hält: Die Scheren laufen weiter auseinander, als die Grenze erlaubt.';err=true}
+ else if(kapF()<R*.98&&built.includes('ftf')){tx=`Engpass Fahrzeuge: ${G} Fahrzeuge bringen rund ${de(kapF())} Triebsätze je Stunde, gebraucht werden ${de(R)}. Die Hochzeit wartet.`;err=true}
+ else if(R>kapH()*.99){tx=`Engpass Hochzeit: Die Schrittkette braucht 49 Sekunden, mehr als ${de(kapH())} Karossen je Stunde gehen nicht. Der Puffer läuft voll.`;err=true}
+ else tx=`Läuft im Takt. ${G} Fahrzeuge schaffen ${de(kapF())} Triebsätze je Stunde, die Hochzeit ${de(kapH())} Karossen.`;
+ h.textContent=tx;h.classList.toggle('err',err);
+ updD();
+}
+function status(t,err){const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err)}
+function lagetext(){
+ zustand();
+ const fs=ST.filter(s=>fault[s.k]);
+ if(fs.length){
+  const lk=ST.filter(s=>lockd(s.k)).map(s=>s.n);
+  return status(`Störung in ${fs.map(s=>s.n).join(', ')}.${lk.length>6?' Alle Bewegungen sind verriegelt.':lk.length?` Verriegelt: ${lk.join(', ')}.`:''}${fault.ftf||fault.vormont?' Ohne Triebsatz wartet die Hochzeit, dahinter staut es sich.':''}${fault.schraub?' Die Schrittkette bleibt im Verschrauben stehen.':''}${fault.leit?' Ohne Auftragsdaten kommt keine neue Karosse aus dem Speicher, die Strecke fährt leer.':''}`,1)}
+ if(!built.length)return status('Die Halle ist leer. Bauen Sie die erste Station.');
+ if(built.length==ST.length)return status(`Die Strecke ist komplett: ${de(R)} Karossen je Stunde sind ein Takt von ${de(3600/R)} Sekunden. Klicken Sie auf eine Station.`);
+ status(`${built.length} von ${ST.length} Stationen gebaut. Gebaute Stationen lassen sich anklicken.`);
+}
+function laufText(k){return k=='hochzeit'?`Läuft: ${KS[fe.s]}`:stau[k]?'Bereit, wartet auf freien Platz':'Läuft'}
+function gebaut(k){}
+function neu0(){fe={s:0,t:0};ka=[];fz=[];nr=0;abr=0;hb=0;hub=0;aus=[];letzt=0;wz=0;fertig=0;stau={}}
+
+function bauen(k,still){
+ const s=byK[k];
+ if(built.includes(k)){oeffne(k);return}
+ const fehlt=s.braucht.filter(b=>!built.includes(b));
+ if(fehlt.length){
+  status(`${s.n} geht noch nicht. ${s.warum}`,1);
+  const b=document.querySelector(`.pal [data-k=${k}]`);if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}
+  return}
+ built.push(k);
+ gebaut(k);
+ const n=s.e(R),m=s.mst(n).reduce((x,y)=>x+y,0);
+ drawFS(k);pal();pcs();speichern();zeige(s.p[0]);
+ if(!still)status(`${s.n} gebaut. Im TIA-Projekt: Gruppe ${s.a} mit ${de(m)} Geräten. ${s.pcs}`);
+ if(built.length==ST.length)setTimeout(lagetext,still?0:2600);
+}
+function zeige(x){const b=document.querySelector('.fs');if(b.scrollWidth>b.clientWidth+4)b.scrollTo({left:x/1200*b.scrollWidth-b.clientWidth/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function pal(){
+ $('#pal').innerHTML=PAL.map((k,j)=>{const s=byK[k],i=built.indexOf(k);
+  return `<button data-k="${k}" class="${i>=0?'done':''}"><i>${j+1}</i><span>${s.n}</span><small>${i>=0?'gebaut':s.a}</small></button>`}).join('');
+}
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('button');if(b)bauen(b.dataset.k)});
+$('#bTip').addEventListener('click',()=>{
+ const c=PAL.filter(k=>!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b)));
+ if(!c.length)return status('Alle Stationen sind gebaut.');
+ for(const k of c){const b=document.querySelector(`.pal [data-k=${k}]`);b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),2500)}
+ status(`Jetzt möglich: ${c.map(k=>byK[k].n).join(', ')}.`);
+});
+let auto=0;
+$('#bAll').addEventListener('click',()=>{
+ clearInterval(auto);
+ auto=setInterval(()=>{const k=ORDER.find(k=>!built.includes(k));if(!k){clearInterval(auto);return}bauen(k)},450);
+});
+$('#bNeu').addEventListener('click',()=>{
+ clearInterval(auto);built=[];for(const k in fault)delete fault[k];V={...INIT};neu0();
+ drawFS();pal();pcs();speichern();lagetext();
+});
+$('#rR').addEventListener('input',e=>{R=+e.target.value;$('#oR').textContent=de(R);pcs();lagetext();speichern()});
+$('#rG').addEventListener('input',e=>{G=+e.target.value;$('#oG').textContent=de(G);pcs();lagetext();speichern()});
+
+function pcs(){
+ const t={mst:0,cfc:0,sfc:0,os:built.length?1:0,di:0,do:0,ai:0,ao:0};
+ for(const k of built){const s=byK[k],n=s.e(R),[mo,vl,pi,mn]=s.mst(n),m=mo+vl+pi+mn;
+  t.mst+=m;t.cfc+=m+1;t.sfc+=s.sfc?s.sfc(n):0;t.os+=s.os;t.di+=3*mo+2*vl;t.do+=mo+vl;t.ai+=pi+mn;t.ao+=pi}
+ const sig=t.di+t.do+t.ai+t.ao;
+ const pn=built.length?built.reduce((x,k)=>{const q=byK[k],m=q.mst(q.e(R));return x+m[0]+m[2]+2},4):0;
+ const C=[[built.length,'Gruppen im Programm'],[t.mst,'Geräte: Antriebe, Ventile, Achsen, Melder und Leser'],[t.cfc,'Instanzen von Funktionsbausteinen'],
+  [t.sfc,'Schrittkette in GRAPH'],[t.os,'Bedienbilder auf Panels und Leitrechner'],[sig,`Signale: ${de(t.di)} DI, ${de(t.do)} DO, ${de(t.ai)} AI, ${de(t.ao)} AO`],[pn,'Teilnehmer am PROFINET']];
+ $('#cnt').innerHTML=C.map(([v,d])=>`<div><dt>${de(v)}</dt><dd>${d}</dd></div>`).join('');
+ const th=[...built].sort((a,b)=>byK[a].a.localeCompare(byK[b].a));
+ $('#th').innerHTML=built.length?`<li><span class="fo"></span>Fördertechnik<ul>${th.map(k=>{const s=byK[k],m=s.mst(s.e(R)).reduce((x,y)=>x+y,0);
+  return `<li><span class="fo"></span>${s.a} ${s.kn}<ul>${s.ch.map(c=>`<li class="pl">${c.tag} ${c.ti}</li>`).join('')}<li class="mehr">und ${de(m-s.ch.length)} weitere Geräte</li></ul></li>`}).join('')}</ul></li>`
+  :'<li class="empty">Noch leer, das Programm wächst mit jeder Station.</li>';
+ $('#log').innerHTML=built.length?built.map(k=>{const s=byK[k],n=s.e(R),m=s.mst(n).reduce((x,y)=>x+y,0);
+  return `<li><b>${s.a} ${s.n}</b>, ${n} ${s.eT}, ${de(m)} Geräte<br><span>${s.proz} ${s.pcs}</span></li>`}).join('')
+  :'<li class="empty">Noch keine Station gebaut.</li>';
+}
+
+/* CFC- und SFC-Plan */
+const dlg=$('#dlg'),cfc=$('#cfc');
+let dk=null,dc=0,slots=[];
+const fv=v=>typeof v=='string'?v:typeof v=='boolean'?(v?'1':'0'):Number.isInteger(v)?String(v):(Math.abs(v)>=100?v.toFixed(1):Math.abs(v)>=10?v.toFixed(2):v.toFixed(3));
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function cfcSVG(c){
+ const B=c.b,hb=b=>34+Math.max(b.i.length,b.o.length)*18+8;
+ const pIn=(id,p)=>{const b=B[id];return[b.x,b.y+43+b.i.findIndex(q=>q[0]==p)*18]};
+ const pOut=(id,p)=>{const b=B[id];return[b.x+BW,b.y+43+b.o.findIndex(q=>q[0]==p)*18]};
+ let H=0;for(const id in B)H=Math.max(H,B[id].y+hb(B[id]));H+=40;
+ let s=`<rect class="cs" width="1150" height="${H}"/><rect class="cb" width="150" height="${H}"/><rect class="cb" x="1000" width="150" height="${H}"/>`;
+ const off=[-10,-4,4,10,-7];
+ c.l.forEach(([a,b],j)=>{const[x1,y1]=pOut(...a.split('.')),[x2,y2]=pIn(...b.split('.')),xm=Math.round((x1+x2)/2)+off[j%5];
+  s+=`<path class="cl" d="M${x1} ${y1}H${xm}V${y2}H${x2}"/>`});
+ for(const[t,to]of c.rl){const[x,y]=pIn(...to.split('.'));s+=`<path class="cl" d="M148 ${y}H${x}"/><rect class="cr" x="3" y="${y-9}" width="145" height="18"/><text class="crt" x="7" y="${y+4}">${esc(t)}</text>`}
+ for(const[fr,t]of c.rr){const[x,y]=pOut(...fr.split('.'));s+=`<path class="cl" d="M${x} ${y}H1002"/><rect class="cr" x="1002" y="${y-9}" width="145" height="18"/><text class="crt" x="1006" y="${y+4}">${esc(t)}</text>`}
+ slots=[];let vb='';
+ for(const id in B){const b=B[id],h=hb(b);
+  s+=`<rect class="cb2" x="${b.x}" y="${b.y}" width="${BW}" height="${h}"/><rect class="chd" x="${b.x}" y="${b.y}" width="${BW}" height="32"/><text class="ctb" x="${b.x+6}" y="${b.y+14}">${b.n}</text><text class="ct" x="${b.x+6}" y="${b.y+27}">${b.t}</text>`;
+  b.i.forEach(([p,fn],i)=>{const y=b.y+43+i*18;s+=`<text class="ct" x="${b.x+5}" y="${y+4}">${p}</text>`;
+   vb+=`<rect class="cv" x="${b.x-52}" y="${y-8}" width="46" height="15"/><text class="cvt" id="cv${slots.length}" x="${b.x-9}" y="${y+4}" text-anchor="end"></text>`;slots.push(fn)});
+  b.o.forEach(([p,fn],i)=>{const y=b.y+43+i*18;s+=`<text class="ct" x="${b.x+BW-5}" y="${y+4}" text-anchor="end">${p}</text>`;
+   vb+=`<rect class="cv" x="${b.x+BW+6}" y="${y-8}" width="46" height="15"/><text class="cvt" id="cv${slots.length}" x="${b.x+BW+49}" y="${y+4}" text-anchor="end"></text>`;slots.push(fn)})}
+ s+=`<text class="ct" x="160" y="${H-12}">Baustein ${c.tag}   Netzwerk 1</text>`;
+ cfc.setAttribute('viewBox',`0 0 1150 ${H}`);cfc.innerHTML=s+vb;
+}
+function sfcSVG(){
+ const x=250,top=40,dy=66,H=top+8*dy+40;let s=`<rect class="cs" width="1150" height="${H}"/>`;
+ KS.forEach((k,i)=>{const y=top+i*dy;
+  s+=`<rect class="sf" id="sf${i}" x="${x-80}" y="${y}" width="160" height="32"/>${i==0?`<rect fill="none" stroke="#222" x="${x-76}" y="${y+4}" width="152" height="24"/>`:''}<text class="sft" x="${x}" y="${y+21}" text-anchor="middle">S${i+1} ${k}</text>`;
+  s+=`<path class="cl" d="M${x} ${y+32}V${y+dy}M${x-14} ${y+49}H${x+14}"/><text class="sft" x="${x+22}" y="${y+53}">T${i+1}  ${KT[i]}</text>`;
+  s+=`<path class="cl" d="M${x+80} ${y+16}H${x+130}"/><rect class="cr" x="${x+130}" y="${y+5}" width="330" height="22"/><text class="sft" x="${x+138}" y="${y+21}">${KA[i]}</text>`});
+ const ye=top+8*dy;
+ s+=`<path class="cl" d="M${x} ${ye-14}V${ye+6}H${x-120}V${top-16}H${x}V${top}"/><path d="M${x-6} ${top-8}L${x} ${top-2}L${x+6} ${top-8}" class="cl"/>`;
+ const W=[['Karosse','Auftrag',()=>(platz(HZ)?1000+platz(HZ).id:0)],['Hubhöhe','mm',()=>hub*1250],['Drehmoment','Nm',()=>V.dm||0],['Gleichlauf','mm',()=>V.sy||0],['Schrittzeit','s',()=>fe.t]];
+ slots=[];
+ s+=`<text class="ctb" x="820" y="${top+20}">Station A40</text>`;
+ W.forEach(([t,u,fn],i)=>{const y=top+48+i*30;s+=`<text class="sft" x="820" y="${y+4}">${t}</text><rect class="cv" x="940" y="${y-9}" width="70" height="18"/><text class="cvt" id="cv${slots.length}" x="1004" y="${y+5}" text-anchor="end"></text><text class="sft" x="1018" y="${y+4}">${u}</text>`;slots.push(fn)});
+ cfc.setAttribute('viewBox',`0 0 1150 ${H}`);cfc.innerHTML=s;
+}
+function zeigeD(){
+ const s=byK[dk],c=s.ch[dc];
+ $('#dT').textContent=c.sfc?'GRAPH':'FUP';
+ $('#dPath').textContent=`[${c.tag} -- Fördertechnik\\${s.a} ${s.kn}]`;
+ $('#dTabs').innerHTML=s.ch.map((q,i)=>`<button role="tab" aria-selected="${i==dc}" data-i="${i}">${q.tag}</button>`).join('');
+ c.sfc?sfcSVG():cfcSVG(c);
+ slots=slots.map((fn,i)=>[document.getElementById('cv'+i),fn]);
+ $('#dN').textContent=`${s.a} ${s.n}`;$('#dProz').textContent=s.proz;
+ $('#dTx').textContent=`${c.tag}, ${c.ti}. ${c.tx}`;
+ const k=c.ctl;
+ $('#dCtl').innerHTML=k?`<label for="dS">${k.l} <output id="dO">${de(S[k.k],k.st<1?1:0)}${k.u}</output></label><input type="range" id="dS" min="${k.min}" max="${k.max}" step="${k.st}" value="${S[k.k]}">`:'';
+ if(k)$('#dS').addEventListener('input',e=>{S[k.k]=+e.target.value;$('#dO').textContent=de(S[k.k],k.st<1?1:0)+k.u});
+ updD();
+}
+function updD(){
+ if(!dlg.open||!dk)return;
+ for(const[el,fn]of slots)if(el)el.textContent=fv(fn());
+ if(byK[dk].ch[dc].sfc)for(let i=0;i<8;i++){const r=document.getElementById('sf'+i);if(r)r.classList.toggle('act',i==fe.s)}
+ const st=$('#dSt'),b=!!fault[dk],lk=lockd(dk),r=on(dk),s=byK[dk],w=(wer[dk]||[]).join(', ');
+ st.className='sta '+(b?'bad':lk?'lock':r?'on':'');
+ st.textContent=b?'Störung ausgelöst, die Station steht':lk?`Verriegelt: ${w} steht`:r?laufText(dk):`Steht: ${s.zuT||'kein Zulauf'}, ${w} steht`;
+ $('#dF').setAttribute('aria-pressed',b);$('#dF').textContent=b?'Störung quittieren':'Störung auslösen';
+}
+function oeffne(k){dk=k;dc=0;zeigeD();try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}updD()}
+$('#dTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dc=+b.dataset.i;zeigeD()}});
+$('#dX').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target==dlg)dlg.close()});
+$('#dF').addEventListener('click',()=>{fault[dk]=!fault[dk];if(!fault[dk])delete fault[dk];zustand();lagetext();updD()});
+
+function speichern(){try{localStorage.setItem('foe1',JSON.stringify({R,G,built}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('foe1')||'null');
+ if(d){R=+d.R||R;G=+d.G||G;for(const k of d.built||[])if(byK[k]&&!built.includes(k)&&byK[k].braucht.every(b=>built.includes(b)))built.push(k)}}catch(e){}
+$('#rR').value=R;$('#oR').textContent=de(R);$('#rG').value=G;$('#oG').textContent=de(G);
+for(const k of ORDER)if(!built.includes(k)){built.push(k);gebaut(k)}built.sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));
+drawFS();pal();pcs();lagetext();
+for(let i=0;i<720;i++)tick(.25);
+zeichne();upd();
+const TOUR=[
+ {t:'Normalbetrieb',x:'Karossen kommen auf Skids von links oben, die Triebsätze auf fahrerlosen Fahrzeugen von unten. An der Hochzeit treffen sie sich.',w:()=>`${de(V.kph)} Karossen/h`,z:['hochzeit'],s:9,vor:()=>{for(let i=0;i<400;i++)tick(.25)}},
+ {t:'Die Transportfahrzeuge stehen',x:'Ein Laserscanner hat ausgelöst und der Fahrweg ist gesperrt. Kein Triebsatz kommt mehr an.',w:()=>`${lad()} beladen unterwegs`,z:['ftf'],tu:()=>{fault.ftf=1},s:8},
+ {t:'Die Hochzeit wartet',x:'Die Karosse steht bereit, die Schrittkette bleibt in „Triebsatz einfahren“.',w:()=>KS[fe.s],z:['hochzeit','hub'],s:7,max:24,v:1,bis:()=>fe.s==2},
+ {t:'Davor staut es sich',x:'Die Pufferstrecke läuft voll, dann halten Drehtisch und Heber. Der Stau wandert rückwärts bis zum Speicher.',w:()=>`Puffer ${PB()} von 3`,z:['puffer','dreh','heber'],s:8,max:26,v:2,bis:()=>PB()>=3&&!!stau.heber},
+ {t:'Quittieren',x:'Der Fahrweg ist frei, die Fahrzeuge fahren weiter und der Stau löst sich von vorn auf.',w:()=>`${lad()} beladen unterwegs`,z:['ftf','hochzeit'],tu:()=>{delete fault.ftf},s:10,v:1},
+ {t:'Aufholen',x:'Die Station fährt jetzt so schnell, wie sie kann. Stellen Sie danach links die Zahl der Fahrzeuge um: Mit zu wenigen wird die Fahrzeugflotte zum Engpass.',w:()=>`${de(V.kph)} Karossen/h`,z:['hochzeit'],s:10,v:1}
+];
+const TQ=new URLSearchParams(location.search),TF=+TQ.get('tempo')||1,TB=$('#tour');
+let ti=-1,tz=0,tuhr=0;
+function tourZeig(k){document.querySelectorAll('.st.zeig').forEach(e=>e.classList.remove('zeig'));
+ for(const x of k||[]){const g=document.getElementById('g-'+x);if(g)g.classList.add('zeig')}
+ if(k&&k.length)zeige(byK[k[0]].p[0])}
+function tourSchritt(i){
+ const s=TOUR[i];if(!s)return tourEnde(1);
+ ti=i;tz=0;if(s.tu)s.tu();zustand();lagetext();tourZeig(s.z);
+ TB.innerHTML=`<div aria-live="polite"><b>${s.t}</b><p>${s.x} <span id="tourW" aria-live="off" style="color:#7fdada;font-weight:600;white-space:nowrap"></span></p></div><div class="tz"><button type="button" id="tourV">Weiter</button><button type="button" id="tourX">Beenden</button></div><ol aria-hidden="true">${TOUR.map((_,j)=>`<li class="${j<i?'w':j==i?'j':''}"></li>`).join('')}</ol>`;
+ $('#tourV').onclick=()=>tourSchritt(ti+1);$('#tourX').onclick=()=>tourEnde(0);
+}
+function tourEnde(fertig){
+ clearInterval(tuhr);tuhr=0;ti=-1;for(const k in fault)delete fault[k];zustand();lagetext();tourZeig();upd();
+ if(!fertig){TB.classList.remove('auf');$('#bTour').focus();return}
+ TB.innerHTML='<div aria-live="polite"><b>Jetzt Sie</b><p>Klicken Sie auf eine Station: Dort liegen ihre Pläne mit laufenden Werten und der Knopf „Störung auslösen“.</p></div><div class="tz"><button type="button" id="tourV">Noch einmal</button><button type="button" id="tourX">Schließen</button></div>';
+ $('#tourV').onclick=tourStart;$('#tourX').onclick=()=>{TB.classList.remove('auf');$('#bTour').focus()};
+ document.documentElement.dataset.tour='fertig';
+}
+function tourStart(){
+ clearInterval(auto);clearInterval(tuhr);
+ let neu=0;for(const k of ORDER)if(!built.includes(k)){built.push(k);if(typeof gebaut=='function')gebaut(k);neu=1}
+ for(const k in fault)delete fault[k];
+ if(neu){built.sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b));drawFS();pal();pcs();speichern();for(let i=0;i<720;i++)tick(.25)}
+ if(TOUR[0].vor)TOUR[0].vor();
+ delete document.documentElement.dataset.tour;
+ TB.classList.add('auf');tourSchritt(0);upd();
+ const r=TB.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)TB.scrollIntoView({block:'start',behavior:'smooth'});
+ tuhr=setInterval(()=>{
+  const s=TOUR[ti];if(!s)return;tz+=.25*TF;
+  for(let i=0;i<(s.v||0)*TF+TF-1;i++)tick(.25);
+  const w=$('#tourW');if(w)w.textContent=s.w?s.w():'';
+  const mx=s.max||s.s,da=s.bis?s.bis():1;
+  const li=TB.querySelector('li.j');if(li)li.style.setProperty('--f',Math.min(100,tz/(da||!s.bis?s.s:mx)*100)+'%');
+  if(tz>=s.s&&da||tz>=mx)tourSchritt(ti+1);
+ },250);
+}
+$('#bTour').addEventListener('click',tourStart);
+setInterval(()=>tick(.25),250);
+setInterval(upd,500);
+}
+</script>
+<script src="../kopf.js"></script>
+</body>
+</html>

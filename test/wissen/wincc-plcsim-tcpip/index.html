@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinCC findet PLCSIM nicht: Cannot connect, 0xFFDF 4116 | SLITek</title>
+<meta name="description" content="Die OS-Runtime läuft, bekommt aber keine Werte aus PLCSIM und meldet „Cannot connect“ mit 0xFFDF 4116. Ursache ist die Unit Industrial Ethernet statt TCP/IP.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../../kopf.css">
+<link rel="stylesheet" href="../../stil.css">
+</head>
+<body>
+<div class="testband">Testversion der neuen Website. Veröffentlicht ist <a href="https://slitek.de/">slitek.de</a>.</div>
+<div class="kopf" role="banner"><div class="kopf-in"><a class="kl" href="../../" aria-label="SLITek, zur Startseite"><svg viewBox="0 0 520 100" aria-hidden="true"><defs><clipPath id="kkarm"><rect x="300" y="28" width="90" height="72"/></clipPath></defs><rect width="100" height="100" rx="22" fill="#0b7c84"/><g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g><g transform="translate(128 0)" fill="none" stroke-width="14"><g style="stroke:var(--k-ink)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g><g style="stroke:var(--k-pet)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#kkarm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g></g></svg></a>
+<button class="kb" type="button" aria-expanded="false" aria-controls="kn">Menü</button>
+<div class="kn" id="kn" role="navigation" aria-label="Hauptmenü"><details class="kd"><summary>Leistungen</summary><div class="km"><a href="../../leistungen/">Alle Leistungen</a><a href="../../leistungen/pcs7/">PCS 7 und WinCC</a><a href="../../leistungen/tia-portal/">TIA Portal und S7</a><a href="../../leistungen/foerdertechnik/">Fördertechnik</a><a href="../../leistungen/s5-auf-s7/">Umbau S5 auf S7</a><a href="../../retrofit/">Ablauf eines Retrofits</a></div></details><details class="kd"><summary>Anlagen</summary><div class="km"><a href="../../#anlagen">Alle im Überblick</a><a href="../../zuckerfabrik/">Zuckerfabrik</a><a href="../../muellverbrennung/">Müllverbrennung</a><a href="../../gasverdichter/">Gasverdichterstation</a><a href="../../biogas/">Biogasanlage</a><a href="../../pharma/">Pharmaanlage</a><a href="../../compound/">Compoundieranlage</a><a href="../../foerdertechnik/">Fördertechnik</a><a href="../../klaerwerke/">Klärwerksverbund</a><a href="../../videos/">Alle Videos</a></div></details><a href="../../projekte/">Projekte</a><a href="../../planer/">PCS 7-Planer</a><a href="../../vm-pcs7/">VM_PCS7</a><a href="../../wissen/">Wissen</a><a href="../../#ueber">Über mich</a><a class="kc" href="#kontakt">Kontakt</a></div></div></div>
+<main>
+<section class="band hero"><div class="in">
+ <p class="krume"><a href="../../wissen/">Wissen</a></p>
+ <h1>WinCC findet PLCSIM nicht</h1>
+</div></section>
+<section class="band"><div class="in"><div class="text">
+ <div class="kurz"><p><b>Kurz:</b> Die Verbindung steht auf „Industrial Ethernet“. Im Assistenten zum OS-Übersetzen auf „TCP/IP“ stellen, mit der Eingabetaste übernehmen und die OS neu übersetzen.</p></div>
+ <h2>Woran man es erkennt</h2>
+ <p>Die Runtime startet, alle Bausteinsymbole sind schraffiert. In der Kanaldiagnose steht:</p>
+ <pre><code>Cannot connect to S7_Biogas: 0xFFDF 4116</code></pre>
+ <p>Als Adresse der Verbindung sieht man eine MAC-Adresse wie <code>08 00 06 01 00 00</code>. Richtig wäre eine IP-Adresse.</p>
+ <h2>Warum das passiert</h2>
+ <p>Der Assistent schlägt für eine neue OS die Unit „Industrial Ethernet“ vor und trägt die MAC-Adresse des Kommunikationsprozessors ein. PLCSIM antwortet auf diesem Weg nicht.</p>
+ <h2>Lösung</h2>
+ <ol>
+  <li>OS übersetzen starten und bis zur Seite „Netzverbindungen“ gehen.</li>
+  <li>Auf „Verbindung…“ klicken und in der Spalte „WinCC Unit“ TCP/IP wählen.</li>
+  <li><b>Mit der Eingabetaste übernehmen.</b> Ein Klick daneben zeigt zwar TCP/IP an, übersetzt wird aber weiter mit Industrial Ethernet.</li>
+  <li>Prüfen, ob jetzt die IP-Adresse und der Steckplatz der CPU dort stehen.</li>
+  <li>Die gesamte OS mit Urlöschen übersetzen.</li>
+ </ol>
+ <h2>Zwei Voraussetzungen</h2>
+ <ul>
+  <li>Die AS braucht eine Ethernet-Schnittstelle mit IP-Adresse, zum Beispiel einen CP 443-1.</li>
+  <li>Der Zugangspunkt <code>CP-TCPIP</code> zeigt in „PG/PC-Schnittstelle einstellen“ auf <code>PLCSIM.TCPIP.1</code>.</li>
+ </ul>
+ <p>Danach stehen Werte an. Bleiben sie trotzdem stehen, lohnt ein Blick auf den <a href="../../wissen/plcsim-einzelzyklus/">Zyklus von PLCSIM</a>.</p>
+</div></div></section>
+<section class="k-cta" id="kontakt"><div><div><h2>PCS 7-Projekt, Umbau oder Fördertechnik geplant?</h2><p>Beschreiben Sie kurz Anlage und Aufgabe, am Telefon oder per <span style="white-space:nowrap">E-Mail</span>.</p></div><div class="k-tasten"><a href="tel:+4917632023284">Anrufen: 0176 32023284</a><a href="mailto:sliwaj@googlemail.com">E-Mail schreiben</a></div></div></section>
+</main>
+<footer class="band foot"><div class="in row"><div><p><b>SLITek</b><br>Automatisierung und Retrofit</p></div><div><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="/datenschutz/">Datenschutzerklärung</a></p></div><div style="max-width:46ch"><p>SIMATIC, PCS 7, WinCC und TIA Portal sind Marken der Siemens AG. Die Beispielanlagen sind vereinfachte Simulationen mit typischen Größenordnungen, keine Daten realer Anlagen.</p></div></div></footer>
+<script src="../../kopf.js"></script>
+</body>
+</html>

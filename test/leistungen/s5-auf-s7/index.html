@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umbau S5 auf S7: Programm und Hardware ablösen | SLITek</title>
+<meta name="description" content="SIMATIC S5 durch S7 ersetzen: Programm übersetzen, Bausteine nacharbeiten, Verdrahtung übernehmen und im geplanten Stillstand umschalten. Was dabei schiefgeht und wie man es vermeidet.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../../kopf.css">
+<link rel="stylesheet" href="../../stil.css">
+</head>
+<body>
+<div class="testband">Testversion der neuen Website. Veröffentlicht ist <a href="https://slitek.de/">slitek.de</a>.</div>
+<div class="kopf" role="banner"><div class="kopf-in"><a class="kl" href="../../" aria-label="SLITek, zur Startseite"><svg viewBox="0 0 520 100" aria-hidden="true"><defs><clipPath id="kkarm"><rect x="300" y="28" width="90" height="72"/></clipPath></defs><rect width="100" height="100" rx="22" fill="#0b7c84"/><g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g><g transform="translate(128 0)" fill="none" stroke-width="14"><g style="stroke:var(--k-ink)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g><g style="stroke:var(--k-pet)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#kkarm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g></g></svg></a>
+<button class="kb" type="button" aria-expanded="false" aria-controls="kn">Menü</button>
+<div class="kn" id="kn" role="navigation" aria-label="Hauptmenü"><details class="kd an"><summary>Leistungen</summary><div class="km"><a href="../../leistungen/">Alle Leistungen</a><a href="../../leistungen/pcs7/">PCS 7 und WinCC</a><a href="../../leistungen/tia-portal/">TIA Portal und S7</a><a href="../../leistungen/foerdertechnik/">Fördertechnik</a><a href="../../leistungen/s5-auf-s7/" aria-current=page>Umbau S5 auf S7</a><a href="../../retrofit/">Ablauf eines Retrofits</a></div></details><details class="kd"><summary>Anlagen</summary><div class="km"><a href="../../#anlagen">Alle im Überblick</a><a href="../../zuckerfabrik/">Zuckerfabrik</a><a href="../../muellverbrennung/">Müllverbrennung</a><a href="../../gasverdichter/">Gasverdichterstation</a><a href="../../biogas/">Biogasanlage</a><a href="../../pharma/">Pharmaanlage</a><a href="../../compound/">Compoundieranlage</a><a href="../../foerdertechnik/">Fördertechnik</a><a href="../../klaerwerke/">Klärwerksverbund</a><a href="../../videos/">Alle Videos</a></div></details><a href="../../projekte/">Projekte</a><a href="../../planer/">PCS 7-Planer</a><a href="../../vm-pcs7/">VM_PCS7</a><a href="../../wissen/">Wissen</a><a href="../../#ueber">Über mich</a><a class="kc" href="#kontakt">Kontakt</a></div></div></div>
+<main>
+<section class="band hero"><div class="in">
+ <p class="krume"><a href="../../leistungen/">Leistungen</a></p>
+ <h1>Umbau S5 auf S7</h1>
+ <p class="lead">Eine S5 läuft oft noch, aber Ersatzteile und Leute, die sie kennen, werden knapp. Ich habe S5 selbst programmiert und lese das alte Programm, bevor ich es ablöse.</p>
+</div></section>
+<section class="band"><div class="in ich">
+ <div>
+  <h2>Was ich übernehme</h2>
+  <ul>
+   <li>Altes Programm sichern und mit dem Stand in der Anlage vergleichen</li>
+   <li>Übersetzen nach S7 und die Stellen nacharbeiten, an denen der Konverter aufgibt</li>
+   <li>Neue Hardware planen, Belegung und Klemmenplan erzeugen</li>
+   <li>Bedienung ablösen: Pult, altes Panel oder Anbindung an PCS 7</li>
+   <li>Test in der Simulation, Umbau im Stillstand, Inbetriebnahme</li>
+  </ul>
+  <p>Bei älteren Fremdsteuerungen wie Modicon Quantum oder AEG gehe ich genauso vor.</p>
+  <div class="tasten"><a class="btn2" href="../../retrofit/">Ablauf in sieben Schritten</a></div>
+ </div>
+ <div>
+  <h2>Wo es hakt</h2>
+  <dl class="fakt">
+   <dt>Datenwörter</dt><dd>S5 zählt Datenbausteine in Wörtern, S7 in Bytes: Aus DW 10 wird DBW 20. Wer indirekt adressiert, muss jede Rechnung prüfen.</dd>
+   <dt>Bytes im Wort</dt><dd>DL 10 liegt auf DBB 20, DR 10 auf DBB 21.</dd>
+   <dt>Analogwerte</dt><dd>Der Nennbereich ging bei vielen S5-Baugruppen bis 2048 Einheiten, bei S7 bis 27648. Skalierungen und Grenzwerte müssen mit.</dd>
+   <dt>Anlauf</dt><dd>Aus OB 20, 21 und 22 wird OB 100 und, wo vorhanden, OB 101. Was vorher im Anlauf gerettet wurde, muss man bewusst nachbauen.</dd>
+   <dt>Hantierung</dt><dd>Hantierungsbausteine für Kommunikation und Zählerbaugruppen gibt es in S7 so nicht mehr, sie werden ersetzt.</dd>
+  </dl>
+ </div>
+</div></section>
+<section class="band alt"><div class="in">
+ <h2>Projekte dazu</h2>
+ <div class="tab"><table><thead><tr><th>Jahr</th><th>Branche</th><th>Aufgabe und Technik</th></tr></thead><tbody><tr><td>2010</td><td>Zucker</td><td><b>Pelletpressen: S5 gegen S7 getauscht und an PCS 7 angebunden</b><br><span class="t">SIMATIC S5, S7-416, PCS 7</span></td></tr></tbody></table></div>
+</div></section>
+<section class="k-cta" id="kontakt"><div><div><h2>PCS 7-Projekt, Umbau oder Fördertechnik geplant?</h2><p>Beschreiben Sie kurz Anlage und Aufgabe, am Telefon oder per <span style="white-space:nowrap">E-Mail</span>.</p></div><div class="k-tasten"><a href="tel:+4917632023284">Anrufen: 0176 32023284</a><a href="mailto:sliwaj@googlemail.com">E-Mail schreiben</a></div></div></section>
+</main>
+<footer class="band foot"><div class="in row"><div><p><b>SLITek</b><br>Automatisierung und Retrofit</p></div><div><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="/datenschutz/">Datenschutzerklärung</a></p></div><div style="max-width:46ch"><p>SIMATIC, PCS 7, WinCC und TIA Portal sind Marken der Siemens AG. Die Beispielanlagen sind vereinfachte Simulationen mit typischen Größenordnungen, keine Daten realer Anlagen.</p></div></div></footer>
+<script src="../../kopf.js"></script>
+</body>
+</html>

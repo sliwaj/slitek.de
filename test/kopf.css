@@ -1,0 +1,65 @@
+/* Gemeinsamer Kopf, Kontaktband und Stoerungstour fuer alle Seiten (auch Planer, Anlagen, VM_PCS7).
+   Eigene Namen (k-..., t-...), damit nichts mit den Seiten zusammenstoesst. */
+:root{--k-bg:light-dark(#ffffff,#0c1418);--k-ink:light-dark(#15202b,#e4ecef);--k-mut:light-dark(#4a5a66,#9fb0ba);
+--k-line:light-dark(#d3dce1,#26363e);--k-alt:light-dark(#eef3f5,#16242b);--k-pet:light-dark(#0b7c84,#3cc4c4);
+--k-h:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",Arial,sans-serif}
+.testband{background:#e9c46a;color:#231a02;font:15px/1.4 "Segoe UI",system-ui,sans-serif;padding:7px max(5vw,16px);text-align:center}
+.testband a{color:inherit;font-weight:600}
+.kopf{position:relative;z-index:40;background:var(--k-bg);color:var(--k-ink);border-bottom:1px solid var(--k-line);font:500 16px/1.3 "Segoe UI",system-ui,Arial,sans-serif;padding-inline:max(5vw,16px)}
+.kopf *{box-sizing:border-box}
+.kopf-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px 24px;min-height:68px}
+.kl{display:block;border-radius:4px}.kl svg{display:block;height:36px;width:auto}
+.kn{display:flex;align-items:center;gap:2px}
+.kn a,.kn summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 11px;color:var(--k-ink);text-decoration:none;border-radius:4px;cursor:pointer;list-style:none;white-space:nowrap}
+.kn summary::-webkit-details-marker{display:none}
+.kn summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.kn details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.kn a:hover,.kn summary:hover,.kn details[open] summary{background:var(--k-alt)}
+.kn a[aria-current],.kn .an>summary{color:var(--k-pet)}
+.kn .kc{background:#0b7c84;color:#fff;margin-left:8px;padding:0 16px}.kn .kc:hover{background:#0a6b72}
+.kd{position:relative}
+.km{position:absolute;top:calc(100% + 6px);left:0;min-width:260px;padding:6px;background:var(--k-bg);border:1px solid var(--k-line);border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.22)}
+.kb{display:none;font:inherit;min-height:44px;padding:0 16px;border-radius:4px;border:1.5px solid var(--k-pet);background:transparent;color:var(--k-ink);cursor:pointer}
+.kopf :focus-visible,.k-cta :focus-visible,.tour :focus-visible{outline:3px solid #e9c46a;outline-offset:2px}
+@media(max-width:1040px){
+ .kb{display:block}
+ .kn{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:0;padding:8px max(5vw,16px) 16px;background:var(--k-bg);border-bottom:1px solid var(--k-line);box-shadow:0 20px 34px rgba(0,0,0,.25);max-height:calc(100vh - 68px);overflow:auto}
+ .kn.auf{display:flex}
+ .kn a,.kn summary{min-height:48px;padding:0 8px}.kn summary{justify-content:space-between}
+ .km{position:static;border:0;box-shadow:none;padding:0 0 8px 14px;min-width:0}
+ .kn .kc{margin:10px 0 0;justify-content:center}
+}
+@media print{.kopf,.testband,.k-cta,.tour{display:none!important}}
+/* zweite Zeile: Sprungmarken langer Seiten */
+.k-unter{background:var(--k-alt);border-bottom:1px solid var(--k-line);padding-inline:max(5vw,16px)}
+.k-unter div{max-width:1240px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.k-unter a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--k-mut);text-decoration:none;font:500 15px "Segoe UI",system-ui,sans-serif}
+.k-unter a:first-child{margin-left:-12px}.k-unter a:hover{color:var(--k-ink);text-decoration:underline}
+/* Kontaktband */
+.k-cta{background:#0b7c84;color:#fff;padding:clamp(28px,4vw,52px) max(5vw,16px);font:17px/1.5 "Segoe UI",system-ui,Arial,sans-serif}
+.k-cta>div{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 48px}
+.k-cta h2{font:600 clamp(26px,3vw,36px)/1.1 var(--k-h);font-stretch:semi-condensed;letter-spacing:0;margin:0 0 8px;color:#fff;max-width:26ch;text-wrap:balance}
+.k-cta p{margin:0;max-width:56ch;color:#e3f3f4}
+.k-tasten{display:flex;flex-wrap:wrap;gap:12px}
+.k-tasten a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:4px;font-weight:600;text-decoration:none;background:#fff;color:#0a5b61}
+.k-tasten a+a{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+.k-tasten a:hover{filter:brightness(.94)}
+/* Stoerungstour auf den Anlagenseiten */
+.tourstart{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 20px;max-width:none;color:#b9c8d0}
+.tourstart button{background:#e9c46a;border-color:#e9c46a;color:#231a02;font-weight:600}
+.tourstart button:hover{background:#f1d382}
+.tour{display:none;margin:0 0 14px;padding:14px 18px;background:#1b2a31;border:1px solid #3a5560;border-radius:6px;color:#eef3f5}
+.tour.auf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:center}
+.tour b{display:block;font:600 21px/1.2 var(--k-h);font-stretch:semi-condensed;margin-bottom:3px;color:#fff}
+.tour p{margin:0;max-width:78ch;color:#cfdbe1;font-size:16px;line-height:1.45}
+.tour .tz{display:flex;gap:8px}
+.tour .tz button{border-color:#5f7f8a;color:#eef3f5}
+.tour .tz button:first-child{background:#3cc4c4;border-color:#3cc4c4;color:#06141a}
+.tour ol{grid-column:1/-1;display:flex;gap:5px;margin:2px 0 0;padding:0;list-style:none}
+.tour li{flex:1;height:4px;border-radius:2px;background:#33474f;overflow:hidden}
+.tour li::before{content:"";display:block;height:100%;width:0;background:#3cc4c4}
+.tour li.w::before{width:100%}.tour li.j::before{width:var(--f,0%);transition:width .3s linear}
+.st.zeig .zr{display:inline}.zr{display:none;fill:none;stroke:#e9c46a;stroke-width:3;stroke-dasharray:10 7;animation:zr 1.2s linear infinite}
+@keyframes zr{to{stroke-dashoffset:-34}}
+@media(prefers-reduced-motion:reduce){.zr{animation:none}}
+@media(max-width:700px){.tour.auf{grid-template-columns:minmax(0,1fr)}}

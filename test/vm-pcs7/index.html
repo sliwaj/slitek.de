@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VM_PCS7: vom PCS 7-Planer zur laufenden Station – SLITek</title>
+<meta name="claude:search" content="VM_PCS7 von SLITek: die Referenzstation des PCS 7-Planers in SIMATIC PCS 7 V9.0 SP1 in einer virtuellen Maschine, von der Planung über Import, Übersetzen und Laden bis zur OS-Runtime und einer Ablaufkette; dazu die Rundreise als Prüfung und ein Zeitraffer der Schritte von Hand.">
+<style>
+/* VOICE  sachlich wie eine gute Anlagendokumentation, Arbeit statt Werbung
+   IDEA   die Seite verhaelt sich wie ein PCS 7-Projekt: Videos in der Leitwarte, Schritte als CFC-Bausteine mit Anschluessen
+   PICTURE die Kette vom Planer bis zur OS-Runtime als CFC-Bausteine, der Zeitraffer im dunklen Leitwarten-Band
+   COLOUR weiss bzw. Nachtblau, Tinte, Petrol aus dem Logo, Signalgruen nur fuer "laeuft", Rot nur fuer Stoerung
+   TYPE   Barlow Semi Condensed fuer Ueberschriften, Barlow fuer Text (DIN-nah wie Anlagenbeschriftung)
+   LAYOUT Titel ueber die volle Breite, darunter Video mit Kapitelliste rechts; Telefon: Titel, Video, Kapitel als Chips */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1418);--ink:light-dark(#15202b,#e4ecef);--mut:light-dark(#4a5a66,#9fb0ba);
+--line:light-dark(#d3dce1,#26363e);--alt:light-dark(#f1f5f6,#111d23);--pet:light-dark(#0b7c84,#3cc4c4);
+--run:light-dark(#18a048,#35d06a);--off:light-dark(#b9c3c8,#4b5a62);--bad:#d93a3a;--hero:light-dark(#0f1d24,#071014)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",sans-serif;font-weight:600;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,52px);max-width:24ch}
+h2{font-size:clamp(28px,3.2vw,40px);margin-bottom:14px;max-width:28ch}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--pet)}
+button{font:500 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1.5px solid var(--pet);background:transparent;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--pet);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:14px}
+.top .logo{height:38px;width:auto;display:block}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--ink);text-decoration:none;font-weight:500;border-radius:4px}
+nav a:hover{background:var(--alt)}
+/* Beispielanlagen: aufklappende Liste im Menue, damit es auf eine Zeile passt */
+.dd{position:relative}
+.dd summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;font-weight:500;border-radius:4px;cursor:pointer;list-style:none}
+.dd summary::-webkit-details-marker{display:none}
+.dd summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.dd[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.dd summary:hover,.dd[open] summary{background:var(--alt)}
+.dd summary:focus-visible{outline:3px solid var(--pet);outline-offset:2px}
+.ddm{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;min-width:220px;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.logo .s1{stroke:var(--ink)}.logo .s2{stroke:var(--pet)}
+.hero{background:var(--hero);color:#eef3f5}
+.hero .lead{color:#b9c8d0;font-size:18px;margin:14px 0 26px}
+.player{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;align-items:start}
+.screen{background:#000;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #24363f}
+.screen video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border-color:#3a5560;color:#dfe8ec}
+.tabs button[aria-selected=true]{background:#3cc4c4;border-color:#3cc4c4;color:#06141a}
+.tabs span{opacity:.75;margin-left:6px;font-variant-numeric:tabular-nums}
+.side h3{font-size:19px;color:#dfe8ec;margin:4px 0 10px}
+.chap{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.chap button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:0;border-left:3px solid transparent;border-radius:0;padding:0 10px;color:#cfdbe1}
+.chap button:hover{background:#16282f}
+.chap button.on{border-left-color:#3cc4c4;background:#16282f;color:#fff}
+.chap time{font-variant-numeric:tabular-nums;color:#7fa3ad;min-width:3.2em}
+.note{font-size:14px;color:#8fa6b0;margin:10px 0 0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:18px 28px;margin:34px 0 0;padding:22px 0 0;border-top:1px solid #24363f}
+.facts div{display:flex;gap:12px;align-items:baseline}
+.facts dt{flex:none;white-space:nowrap;font:600 clamp(34px,4vw,44px)/1 Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",sans-serif;color:#3cc4c4;font-variant-numeric:tabular-nums}
+.facts dd{margin:0;color:#c3d1d8;font-size:16px;line-height:1.3}
+.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin-top:26px}
+.blk{position:relative;border:1.5px solid var(--line);border-radius:4px;background:var(--bg);display:flex;flex-direction:column}
+.blk::before,.blk::after{content:"";position:absolute;top:19px;width:15px;height:2px;background:var(--pet)}
+.blk::before{left:-16px}.blk::after{right:-16px}
+.blk header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;background:var(--pet);color:#fff;padding:8px 12px;border-radius:2px 2px 0 0}
+.blk h3{font-size:19px;letter-spacing:0}
+.blk small{font-size:13px;opacity:.9;white-space:nowrap}
+.blk img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;border-bottom:1px solid var(--line);background:#c4c4c4}
+.blk p{margin:0;padding:12px 14px 16px;font-size:16px}
+.alt{background:var(--alt)}
+.bf{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px 40px;align-items:start}
+.bf ul{padding-left:20px;margin:0 0 16px}.bf li{margin-bottom:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.ctl button[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.ctl .go{background:var(--pet);color:#fff}
+#stat{font-weight:500;min-height:3em;margin:0}
+.fig{position:relative;min-height:330px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.b .belt{stroke:var(--off);stroke-width:14}.b.run .belt{stroke:var(--run)}
+.b .mat{stroke:#0b2a1a;stroke-width:4;stroke-dasharray:3 12;opacity:0}.b.run .mat{opacity:.5;animation:flow .8s linear infinite}
+.b .rol{fill:var(--bg);stroke:var(--mut);stroke-width:2}
+.b .mot{fill:var(--off);stroke:var(--mut);stroke-width:1.5}.b.run .mot{fill:var(--run)}.b.fault .mot{fill:var(--bad)}
+.b .m{font-weight:600;fill:#fff;stroke:none}
+.b .lock{opacity:0;fill:none;stroke:var(--ink);stroke-width:2}.b.lock .lock{opacity:1}
+.flow{stroke:var(--mut);stroke-width:1.5}
+@keyframes flow{to{stroke-dashoffset:-15}}
+@media (prefers-reduced-motion:reduce){.b.run .mat{animation:none}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:18px;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}
+th{font:600 15px Barlow,sans-serif;color:var(--mut)}
+td:first-child{font-weight:600;white-space:nowrap;padding-right:28px}
+.gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-top:18px}
+.gal figure{flex:0 0 min(82%,760px);margin:0;scroll-snap-align:start}
+.gal img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#c4c4c4}
+.gal figcaption{font-size:15px;color:var(--mut);margin-top:8px}
+.galbar{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.galbar div{display:flex;gap:8px}
+.knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.btn,.btn2{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:4px;text-decoration:none;font-weight:500}
+.btn{background:#0b7c84;color:#fff}.btn2{border:1.5px solid #3cc4c4;color:#3cc4c4}
+.pruef{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:18px 28px;margin:22px 0 0;padding:0;list-style:none}
+.pruef li{border-left:3px solid var(--pet);padding:2px 0 2px 14px}.pruef b{display:block;margin-bottom:2px}
+.cta{background:var(--pet);color:#fff}
+.cta a{color:#fff}
+.kon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:start}
+.kon dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:12px 18px;margin:0}
+.kon dt{font-weight:600}
+.kon dd{margin:0;color:#fff}
+.foot{font-size:15px;color:var(--mut)}
+.foot .row{display:flex;justify-content:space-between;gap:20px 40px;flex-wrap:wrap}
+.foot .logo{height:30px;width:auto}
+.foot p{margin:0 0 6px}
+@media(max-width:900px){.player{grid-template-columns:minmax(0,1fr)}.chap{flex-direction:row;flex-wrap:wrap;gap:6px}.chap button{width:auto;border:1px solid #2c444d;border-radius:4px}.bf{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){nav{flex-wrap:nowrap;overflow-x:auto;width:100%;margin-inline:-12px;scrollbar-width:none}nav a,.dd{flex:none}.ddm{position:fixed;left:12px;right:12px;top:auto;margin-top:4px}.chain{grid-template-columns:minmax(0,1fr)}.blk::before,.blk::after{display:none}.kon{grid-template-columns:minmax(0,1fr)}
+table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;white-space:normal}.fig{min-height:420px}}
+h1,h2{font-stretch:semi-condensed;letter-spacing:0}
+</style>
+<meta name="description" content="Was der PCS 7-Planer schreibt, läuft in PCS 7: Referenzstation in PCS 7 V9.0 importiert, übersetzt, in PLCSIM geladen und in der OS bedient, mit Zeitraffer.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="../kopf.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs><clipPath id="karm"><rect x="300" y="28" width="90" height="72"/></clipPath>
+ <symbol id="lg" viewBox="0 0 520 100">
+  <rect width="100" height="100" rx="22" fill="#0b7c84"/>
+  <g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g>
+  <g transform="translate(128 0)" fill="none" stroke-width="14">
+   <g style="stroke:var(--l1)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g>
+   <g style="stroke:var(--l2)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#karm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g>
+  </g>
+ </symbol></defs>
+</svg>
+
+<div class="testband">Testversion der neuen Website. Veröffentlicht ist <a href="https://slitek.de/">slitek.de</a>.</div>
+<div class="kopf" role="banner"><div class="kopf-in"><a class="kl" href="../" aria-label="SLITek, zur Startseite"><svg viewBox="0 0 520 100" aria-hidden="true"><defs><clipPath id="kkarm"><rect x="300" y="28" width="90" height="72"/></clipPath></defs><rect width="100" height="100" rx="22" fill="#0b7c84"/><g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g><g transform="translate(128 0)" fill="none" stroke-width="14"><g style="stroke:var(--k-ink)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g><g style="stroke:var(--k-pet)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#kkarm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g></g></svg></a>
+<button class="kb" type="button" aria-expanded="false" aria-controls="kn">Menü</button>
+<div class="kn" id="kn" role="navigation" aria-label="Hauptmenü"><details class="kd"><summary>Leistungen</summary><div class="km"><a href="../leistungen/">Alle Leistungen</a><a href="../leistungen/pcs7/">PCS 7 und WinCC</a><a href="../leistungen/tia-portal/">TIA Portal und S7</a><a href="../leistungen/foerdertechnik/">Fördertechnik</a><a href="../leistungen/s5-auf-s7/">Umbau S5 auf S7</a><a href="../retrofit/">Ablauf eines Retrofits</a></div></details><details class="kd"><summary>Anlagen</summary><div class="km"><a href="../#anlagen">Alle im Überblick</a><a href="../zuckerfabrik/">Zuckerfabrik</a><a href="../muellverbrennung/">Müllverbrennung</a><a href="../gasverdichter/">Gasverdichterstation</a><a href="../biogas/">Biogasanlage</a><a href="../pharma/">Pharmaanlage</a><a href="../compound/">Compoundieranlage</a><a href="../foerdertechnik/">Fördertechnik</a><a href="../klaerwerke/">Klärwerksverbund</a><a href="../videos/">Alle Videos</a></div></details><a href="../projekte/">Projekte</a><a href="../planer/">PCS 7-Planer</a><a href="../vm-pcs7/" aria-current=page>VM_PCS7</a><a href="../wissen/">Wissen</a><a href="../#ueber">Über mich</a><a class="kc" href="#kontakt">Kontakt</a></div></div></div>
+<div class="k-unter" role="navigation" aria-label="Auf dieser Seite"><div><a href="#weg">Vom Planer</a><a href="#geprueft">Geprüft</a><a href="#video">Videos</a><a href="#werkzeuge">Werkzeuge</a><a href="#bilder">Bilder</a></div></div>
+
+<main>
+<section id="ergebnis" class="band hero"><div class="in">
+ <h1>VM_PCS7: Was der Planer schreibt, läuft in PCS 7</h1>
+ <p class="lead">Die Referenzstation des PCS 7-Planers in SIMATIC PCS 7 V9.0 SP1: Hardware und Messstellen aus den Dateien des Planers importiert, übersetzt, in PLCSIM geladen und in der OS-Runtime bedient. Aufgebaut in einer virtuellen Maschine; alle Bilder stammen aus dem Projekt.</p>
+ <p class="knoepfe"><a class="btn" href="../planer/">Planer öffnen</a><a class="btn2" href="#weg">Zum Ablauf</a></p>
+ <dl class="facts">
+  <div><dt>4</dt><dd>Baugruppen in der ET 200M, per .cfg in die HW Konfig</dd></div>
+  <div><dt>6</dt><dd>Messstellen aus 4 Messstellentypen, per IEA importiert</dd></div>
+  <div><dt>0</dt><dd>Fehler beim Übersetzen von AS-Programm und OS</dd></div>
+  <div><dt>1:1</dt><dd>Export aus PCS 7 gleich den Dateien des Planers</dd></div>
+ </dl>
+</div></section>
+
+<section id="weg" class="band"><div class="in">
+ <h2>Vom Planer bis zur OS-Runtime</h2>
+ <p>Sechs Schritte, jeder baut auf dem vorigen auf: die ersten beiden im Browser, die übrigen in PCS 7. Im Planer lädt „Referenz laden“ genau diese Station.</p>
+ <div class="chain" id="chain"></div>
+</div></section>
+
+<section id="geprueft" class="band alt"><div class="in">
+ <h2>Geprüft, nicht nur importiert</h2>
+ <ul class="pruef">
+  <li><b>Gleiche Dateien</b>Der Planer schreibt für die Referenz die .cfg und die vier IEA-Dateien Byte für Byte so, wie sie importiert wurden. Ein Prüfskript vergleicht das.</li>
+  <li><b>Rundreise</b>Nach dem Import wieder exportiert: Die HW-Konfiguration gleicht der importierten, der IEA-Export gibt alle sechs Messstellen Spalte für Spalte unverändert zurück.</li>
+  <li><b>Katalog aus PCS 7</b>Die zulässigen Kanalparameter der 20 Katalogbaugruppen hat PCS 7 selbst geliefert; daraus stammen die Auswahllisten im Planer.</li>
+  <li><b>Im Lauf</b>Faceplates von M101 und FIC104 bedient, die Ablaufkette mit simulierten Messwerten bis zum Ende gefahren.</li>
+ </ul>
+</div></section>
+
+<section id="video" class="band hero"><div class="in">
+ <h2>Im Video: von Hand gebaut und aus dem Planer</h2>
+ <p class="lead">Der Zeitraffer zeigt, wie das Projekt in der VM entstand, bevor es den Planer gab: Projekt anlegen, Hardware, CFC mit APL-Bausteinen, Laden in PLCSIM, OS übersetzen, Massendaten mit dem Import-Export-Assistenten und eine Kaskadenregelung mit Prozesssimulation in SCL. Am Ende dann der Weg mit dem Planer: die Biogasanlage, importiert, in PLCSIM geladen und im CFC getestet. Der Rundgang zeigt diese Biogasanlage fertig in PCS 7: Multiprojekt, Technologische Sicht, HW Konfig, CFC online, PLCSIM und das Faceplate des Fermenterreglers bei einem Sollwertsprung.</p>
+ <div class="player">
+  <div>
+   <div class="tabs" role="tablist" aria-label="Video wählen">
+    <button role="tab" id="t0" aria-selected="true" data-v="0">Zeitraffer<span>1:32</span></button>
+    <button role="tab" id="t1" aria-selected="false" data-v="1">Rundgang Biogas<span>0:38</span></button>
+   </div>
+   <div class="screen"><video id="vid" controls playsinline preload="metadata" poster="/vm-pcs7/video/zeitraffer.jpg" src="/vm-pcs7/video/zeitraffer.webm"></video></div>
+   <p class="note" id="vnote">Format WebM (VP9). Startet das Video nicht, hilft Chrome, Edge oder Firefox.</p>
+  </div>
+  <div class="side"><h3>Kapitel</h3><ol class="chap" id="chap"></ol></div>
+ </div>
+</div></section>
+
+<section id="werkzeuge" class="band"><div class="in">
+ <h2>Werkzeuge und was damit gebaut wurde</h2>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Werkzeug</th><th>Im Projekt</th></tr></thead>
+  <tbody id="tools"></tbody>
+ </table></div>
+</div></section>
+
+<section id="bilder" class="band alt"><div class="in">
+ <div class="galbar"><h2>Bilder aus dem Projekt</h2><div><button id="gPrev" aria-label="Vorheriges Bild">Zurück</button><button id="gNext" aria-label="Nächstes Bild">Weiter</button></div></div>
+ <div class="gal" id="gal" tabindex="0" aria-label="Bildergalerie"></div>
+</div></section>
+
+<section id="kontakt" class="band cta"><div class="in kon">
+ <div>
+  <h2>PCS 7-Projekt oder Retrofit geplant?</h2>
+  <p>Engineering und Retrofit mit SIMATIC PCS 7 und WinCC: von der Planung der Hardware und Messstellen über CFC, SFC und Massendaten bis zur OS und dem Test in der Simulation.</p>
+ </div>
+ <dl>
+  <dt>Name</dt><dd>Dipl.-Ing. Janusz Sliwa, SLITek</dd>
+  <dt>Anschrift</dt><dd>Mölderweg 10a, 38159 Vechelde</dd>
+  <dt>Mobil</dt><dd><a href="tel:+4917632023284">0176 32023284</a></dd>
+  <dt>E-Mail</dt><dd><a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a></dd>
+ </dl>
+</div></section>
+</main>
+
+<footer class="band foot"><div class="in row">
+ <div><svg class="logo" viewBox="0 0 520 100" style="--l1:var(--ink);--l2:var(--pet)" aria-label="SLITek"><use href="#lg"/></svg><p style="margin-top:10px">Automatisierung und Retrofit</p></div>
+ <div><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="/datenschutz/">Datenschutzerklärung</a><span id="besucher" hidden> · Besucher: <b></b></span></p></div>
+ <div style="max-width:46ch"><p>SIMATIC, PCS 7 und WinCC sind Marken der Siemens AG. Alle Bilder und Videos stammen aus einem eigenen Demoprojekt in einer virtuellen Maschine.</p></div>
+</div></footer>
+
+<script>
+/* Beispielanlagen-Liste schliessen: Klick daneben, Escape, Scrollen */
+document.addEventListener('click',e=>{for(const d of document.querySelectorAll('details.dd[open]'))if(!d.contains(e.target))d.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const d of document.querySelectorAll('details.dd[open]')){d.open=false;d.querySelector('summary').focus()}});
+addEventListener('scroll',()=>{for(const d of document.querySelectorAll('details.dd[open]'))d.open=false},{passive:true});
+{
+const V = [
+ {src:'/vm-pcs7/video/zeitraffer.webm', poster:'/vm-pcs7/video/zeitraffer.jpg', kap:[[0,'Titel'],[4,'Projekt anlegen'],[10.3,'Hardware'],[18,'CFC'],[25.7,'Laden'],[33.3,'OS übersetzen'],[41,'OS-Simulation'],[44.8,'Massendaten'],[52.5,'Kaskadenregelung'],[71.7,'Aus dem Planer']]},
+ {src:'/vm-pcs7/video/rundgang.webm', poster:'/vm-pcs7/video/rundgang.jpg', kap:[[0,'Titel'],[4,'SIMATIC Manager'],[7.7,'Technologische Sicht'],[11.3,'HW Konfig'],[15.2,'CFC online'],[19,'PLCSIM'],[22.8,'OS-Runtime'],[26.5,'Sollwertsprung']]}
+];
+const B = [
+ ['Station planen','Planer','planer-station','ET 200M an der AS 417-4 mit AI 8, DI 16, DO 16 und AO 4. Adressen, Kanalparameter und Symbole vergibt der Planer, die Prüfung läuft bei jeder Eingabe mit.'],
+ ['Messstellen planen','Planer','planer-messstellen','Pumpe, Auf/Zu-Ventil, drei Messungen und ein Durchflussregler aus den Typen Motor, Ventil, Messung und Regler; die Signale liegen auf freien Kanälen.'],
+ ['Importieren','HW Konfig, IEA','ref-th','Die .cfg geht in die HW Konfig, je Messstellentyp eine IEA-Datei in den Import-Export-Assistenten. Die Messstellen entstehen in der Technologischen Hierarchie, ihre Signale werden symbolisch verschaltet.'],
+ ['Übersetzen und laden','AS, OS, PLCSIM','ref-os','CFC-Programm ohne Fehler übersetzt, OS ohne Fehler und Warnungen, Station und Programm in die simulierte CPU geladen.'],
+ ['Bedienen','OS-Runtime','ref-m101','Bausteinsymbole und Faceplates erzeugt PCS 7 aus der Hierarchie, gezeichnet wird nichts. Meldungen kommen in die Meldezeile wie im Betrieb.'],
+ ['Ablaufkette','SFC','ref-sfc','SFC_REF auf den Messstellen, mit Parallel- und Alternativzweig und Schleife, in PLCSIM bis „Beendet“ gelaufen. Die Kette ist noch von Hand angelegt; im Planer kommt sie als Nächstes.']
+];
+const T = [
+ ['SIMATIC Manager','Multiprojekt mit AS, OS und Bibliothek, technologische Hierarchie Anlage, Teilanlage, Funktion.'],
+ ['HW Konfig','CPU 417-4, CP 443-1, ET 200M am PROFIBUS DP aus der .cfg des Planers; Laden in PLCSIM über MPI und TCP/IP.'],
+ ['Import-Export-Assistent','Messstellentypen Motor, Ventil, Messung und Regler aus APL-Vorlagen; die Importdateien schreibt der Planer, der Import verschaltet die Signale symbolisch.'],
+ ['CFC','APL-Bausteine MotL, VlvL, PIDConL, MonAnL und Pcs7AnIn; Verschaltung, Ablaufreihenfolge, Testbetrieb mit Online-Werten.'],
+ ['SFC','Ablaufkette mit Parallel- und Alternativzweig, Sprung und Schleife, Schrittlaufzeiten; Start und Lauf über die OS.'],
+ ['SCL','FB910 Mischersimulation (Behälter 100 l, pH aus H⁺-Bilanz, Heizung 60 kW), FB920 Zweipunktregler.'],
+ ['OS und WinCC','OS übersetzen, Bausteinsymbole aus der technologischen Hierarchie, Faceplates, Meldungen; Bedienen und Prüfen über die OLE-Schnittstelle der Runtime.'],
+ ['PLCSIM und OS-Simulation','Test ohne Hardware: Messwerte für die Ablaufkette simuliert, Sollwertsprünge am Mischer.'],
+ ['Fehlersuche','Fallen der APL-Vorlage behoben (SimOn, Skalierung, NegGain), Ladefehler SDB 7 und Projektrechte in WinCC geklärt.']
+];
+const G = [
+ ['ref-fic104','Faceplate des Durchflussreglers FIC104, erzeugt aus der Messstelle des Planers'],
+ ['ref-ti105','Faceplate der Temperaturmessung TI105'],
+ ['ref-sfc6','Ablaufkette SFC_REF in der OS, vom Start bis „Beendet“'],
+ ['mischer','Mischer in der Runtime: Kaskade pH und Säure, Zweipunkt-Heizung, Simulation im Zeitraffer'],
+ ['verlauf','Sollwertsprung: Säure sofort zu, pH steigt, Temperatur folgt dem neuen Sollwert'],
+ ['kaskade','CFC-Plan der Kaskadenregelung aus der APL-Vorlage']
+];
+const $ = id => document.getElementById(id);
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+// Video und Kapitel
+const vid = $('vid'), chap = $('chap'); let cur = 0;
+function zeigeKapitel() {
+ chap.innerHTML = V[cur].kap.map(([t, n], i) => `<li><button data-t="${t}" data-i="${i}"><time>${fmt(t)}</time>${n}</button></li>`).join('');
+}
+function waehle(i) {
+ if (i === cur) return; cur = i;
+ for (const b of document.querySelectorAll('.tabs button')) b.setAttribute('aria-selected', String(+b.dataset.v === i));
+ vid.poster = V[i].poster; vid.src = typeof blobs[i] === 'string' && blobs[i].startsWith('blob:') ? blobs[i] : V[i].src; zeigeKapitel();
+}
+// Springen; kann der Server keine Byte-Bereiche, das Video einmal ganz laden und als Blob abspielen
+const blobs = {};
+function spiele() { const p = vid.play(); if (p) p.catch(() => {}); }
+function springe(t, abspielen = true) {
+ vid.currentTime = t; if (abspielen) spiele();
+ setTimeout(() => {
+  if (Math.abs(vid.currentTime - t) < 1.5 || blobs[cur] === 'laedt') return;
+  const i = cur, weiter = () => { vid.addEventListener('loadedmetadata', () => { vid.currentTime = t; if (abspielen) spiele(); }, { once: true }); vid.src = blobs[i]; };
+  if (blobs[i]) return weiter();
+  blobs[i] = 'laedt'; $('vnote').textContent = 'Video wird geladen …';
+  fetch(V[i].src).then(r => r.blob()).then(b => { blobs[i] = URL.createObjectURL(b); $('vnote').textContent = ''; if (cur === i) weiter(); })
+   .catch(() => { blobs[i] = null; $('vnote').textContent = 'Springen ist hier nicht möglich; das Video läuft von vorn.'; });
+ }, 900);
+}
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) waehle(+b.dataset.v); });
+chap.addEventListener('click', e => { const b = e.target.closest('button'); if (b) springe(+b.dataset.t); });
+vid.addEventListener('timeupdate', () => {
+ const k = V[cur].kap; let a = 0; for (let i = 0; i < k.length; i++) if (vid.currentTime >= k[i][0] - .05) a = i;
+ for (const b of chap.querySelectorAll('button')) b.classList.toggle('on', +b.dataset.i === a);
+});
+vid.addEventListener('error', () => { $('vnote').textContent = 'Dieser Browser spielt WebM (VP9) nicht ab. Chrome, Edge oder Firefox zeigen das Video.'; });
+zeigeKapitel();
+// Zeitmarke aus der Adresse (?t=18, so verlinkt Google die Kapitel): zum Video, an die Stelle gesetzt, nicht abgespielt
+{
+ const t = parseFloat(new URLSearchParams(location.search).get('t'));
+ if (t > 0) {
+  const setze = () => springe(t, false);
+  if (vid.readyState >= 1) setze(); else vid.addEventListener('loadedmetadata', setze, { once: true });
+  $('video').scrollIntoView();
+ }
+}
+
+// Projektschritte als CFC-Bausteine
+$('chain').innerHTML = B.map(([t, w, img, x]) => `<article class="blk"><header><h3>${t}</h3><small>${w}</small></header><img src="/vm-pcs7/img/${img}.jpg" alt="${t}: Bildschirmfoto aus dem Projekt" loading="lazy"><p>${x}</p></article>`).join('');
+$('tools').innerHTML = T.map(([a, b]) => `<tr><td data-l="Werkzeug">${a}</td><td data-l="Im Projekt">${b}</td></tr>`).join('');
+$('gal').innerHTML = G.map(([img, c]) => `<figure><img src="/vm-pcs7/img/${img}.jpg" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('');
+const gal = $('gal');
+function blaettern(d) { const f = gal.querySelector('figure'); if (f) gal.scrollBy({ left: d * (f.offsetWidth + 18), behavior: 'smooth' }); }
+$('gPrev').onclick = () => blaettern(-1); $('gNext').onclick = () => blaettern(1);
+gal.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { blaettern(1); e.preventDefault(); } if (e.key === 'ArrowLeft') { blaettern(-1); e.preventDefault(); } });
+
+}
+</script>
+<script src="../kopf.js"></script>
+</body>
+</html>

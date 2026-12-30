@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPS- und PCS 7-Programmierung, Retrofit und Fördertechnik | SLITek</title>
+<meta name="description" content="Dipl.-Ing. Janusz Sliwa programmiert und nimmt in Betrieb: SIMATIC PCS 7, TIA Portal, S7, WinCC, Fördertechnik im Automobilbau, Umbau S5 auf S7. Acht Beispielanlagen laufen im Browser.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="kopf.css">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div class="testband">Testversion der neuen Website. Veröffentlicht ist <a href="https://slitek.de/">slitek.de</a>.</div>
+<div class="kopf" role="banner"><div class="kopf-in"><a class="kl" href="./" aria-label="SLITek, zur Startseite"><svg viewBox="0 0 520 100" aria-hidden="true"><defs><clipPath id="kkarm"><rect x="300" y="28" width="90" height="72"/></clipPath></defs><rect width="100" height="100" rx="22" fill="#0b7c84"/><g transform="translate(30.8 20) scale(.6)" stroke="#fff" stroke-width="14" fill="none"><path d="M74 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H-10"/><circle cx="74" cy="7" r="11" fill="#fff" stroke="none"/><circle cx="-10" cy="93" r="11" fill="#fff" stroke="none"/></g><g transform="translate(128 0)" fill="none" stroke-width="14"><g style="stroke:var(--k-ink)"><path d="M64 7H28.5A21.5 21.5 0 0 0 28.5 50H35.5A21.5 21.5 0 0 1 35.5 93H0"/><path d="M85 0V93H130"/><path d="M151 0V100"/></g><g style="stroke:var(--k-pet)"><path d="M172 7H232M202 0V100"/><path d="M233 64H291A29 29 0 1 0 282.5 84.5"/><path d="M317 0V100"/><g clip-path="url(#kkarm)"><path d="M365.6 15.4L317 79.2M335.4 55L375.2 113.5"/></g></g></g></svg></a>
+<button class="kb" type="button" aria-expanded="false" aria-controls="kn">Menü</button>
+<div class="kn" id="kn" role="navigation" aria-label="Hauptmenü"><details class="kd"><summary>Leistungen</summary><div class="km"><a href="leistungen/">Alle Leistungen</a><a href="leistungen/pcs7/">PCS 7 und WinCC</a><a href="leistungen/tia-portal/">TIA Portal und S7</a><a href="leistungen/foerdertechnik/">Fördertechnik</a><a href="leistungen/s5-auf-s7/">Umbau S5 auf S7</a><a href="retrofit/">Ablauf eines Retrofits</a></div></details><details class="kd"><summary>Anlagen</summary><div class="km"><a href="./#anlagen">Alle im Überblick</a><a href="zuckerfabrik/">Zuckerfabrik</a><a href="muellverbrennung/">Müllverbrennung</a><a href="gasverdichter/">Gasverdichterstation</a><a href="biogas/">Biogasanlage</a><a href="pharma/">Pharmaanlage</a><a href="compound/">Compoundieranlage</a><a href="foerdertechnik/">Fördertechnik</a><a href="klaerwerke/">Klärwerksverbund</a><a href="videos/">Alle Videos</a></div></details><a href="projekte/">Projekte</a><a href="planer/">PCS 7-Planer</a><a href="vm-pcs7/">VM_PCS7</a><a href="wissen/">Wissen</a><a href="./#ueber">Über mich</a><a class="kc" href="#kontakt">Kontakt</a></div></div></div>
+<main>
+<section class="band hero"><div class="in start">
+ <div>
+  <h1>SPS und Leittechnik: programmieren, umbauen, in&nbsp;Betrieb&nbsp;nehmen</h1>
+  <p class="lead">Ich bin Dipl.-Ing. Janusz Sliwa und arbeite seit über 40 Jahren in der Automatisierung. Ich übernehme PCS 7-Projekte, Steuerungen im TIA Portal, Fördertechnik im Automobilbau und den Umbau alter S5- und S7-Anlagen.</p>
+  <div class="tasten"><a class="btn" href="tel:+4917632023284">Anrufen: 0176 32023284</a><a class="btn2" href="mailto:sliwaj@googlemail.com">E-Mail schreiben</a></div>
+ </div>
+ <div>
+  <div class="fp" role="group" aria-label="Bedienfenster des Reglers TIC301">
+   <div class="fpk"><span>TIC301 Fermentertemperatur</span><span id="fMod">Automatik</span></div>
+   <div class="fpb">
+    <dl class="fpw"><div style="--c:#1f64b4"><dt>Sollwert</dt><dd id="fSp">42,0 °C</dd></div><div style="--c:#1c8a42"><dt>Istwert</dt><dd id="fPv">42,0 °C</dd></div><div style="--c:#c46a00"><dt>Heizventil</dt><dd id="fMv">50 %</dd></div></dl>
+    <svg viewBox="0 0 480 150" role="img" aria-label="Kurven von Sollwert, Istwert und Heizventil über die letzten zwei Minuten">
+     <path d="M0 37.5H480M0 75H480M0 112.5H480M120 0V150M240 0V150M360 0V150" stroke="#22363f" fill="none"/>
+     <polyline id="kM" fill="none" stroke="#e08a2c" stroke-width="1.6"/><polyline id="kS" fill="none" stroke="#6aa5ea" stroke-width="1.8"/><polyline id="kP" fill="none" stroke="#45cf78" stroke-width="2.4"/>
+     <g font-size="12" fill="#8fa5af" font-family="Segoe UI,sans-serif"><text x="6" y="14">50 °C</text><text x="6" y="145">30 °C</text><text x="474" y="14" text-anchor="end">100 %</text><text x="474" y="145" text-anchor="end">0 %</text></g>
+    </svg>
+    <div><label for="fR"><span id="fRl">Sollwert verstellen</span><output id="fRo" for="fR">42,0 °C</output></label><input type="range" id="fR" min="35" max="47" step="0.5" value="42"></div>
+    <div class="fpt"><button type="button" id="fA" aria-pressed="true">Automatik</button><button type="button" id="fH" aria-pressed="false">Hand</button><button type="button" id="fD" class="st" aria-pressed="false">Kaltes Substrat zugeben</button></div>
+    <p class="fph" id="fT" aria-live="polite">Der Regler hält die Temperatur. Verstellen Sie den Sollwert oder geben Sie kaltes Substrat zu.</p>
+   </div>
+  </div>
+  <p class="unterfp">Ein PI-Regler rechnet hier live, im Zeitraffer. So bedient man eine Messstelle in PCS 7.</p>
+ </div>
+</div></section>
+
+<section class="band" id="leistungen"><div class="in">
+ <h2>Was ich übernehme</h2>
+ <ul class="zl">
+  <li><a href="leistungen/pcs7/"><h3>PCS 7 und WinCC</h3><p>AS- und OS-Engineering, CFC, SFC, Massendaten, Test in der Simulation. Müllverbrennung, Zucker, Biogas.</p></a></li>
+  <li><a href="leistungen/tia-portal/"><h3>TIA Portal und S7</h3><p>S7-1500, S7-300 und S7-400, auch fehlersicher, mit WinCC und Comfort Panels.</p></a></li>
+  <li><a href="leistungen/foerdertechnik/"><h3>Fördertechnik</h3><p>Skid, Elektrohängebahn, Hochzeit, fahrerlose Transportfahrzeuge, nach VASS V6 und den Standards der Anlagenbauer.</p></a></li>
+  <li><a href="leistungen/s5-auf-s7/"><h3>Umbau S5 auf S7</h3><p>Programm übersetzen, Bausteine nacharbeiten, Verdrahtung übernehmen, im Stillstand umschalten.</p></a></li>
+  <li><a href="retrofit/"><h3>Ablauf eines Retrofits</h3><p>Sieben Schritte von der Bestandsaufnahme bis zur Übergabe, mit Checkliste zum Ausdrucken.</p></a></li>
+ </ul>
+</div></section>
+
+<section class="band hero" id="anlagen"><div class="in">
+ <h2>Acht Anlagen, die im Browser laufen</h2>
+ <p class="lead" style="margin-top:0;max-width:70ch">Verstellen Sie Werte, lösen Sie Störungen aus und öffnen Sie die Programme dahinter. Auf sieben Anlagen führt der Knopf „Störung zeigen“ in einer Minute durch einen Ausfall.</p>
+ <ul class="wall">
+  <li><a class="win" href="zuckerfabrik/"><span class="bar"><h3>Zuckerfabrik</h3><span class="run">läuft</span></span><img src="/img/zucker.webp" width="960" height="518" alt="" loading="lazy"><span class="cap">Von der Rübenannahme bis zu Kochstation und Zentrifugen.<b>Öffnen</b></span></a></li>
+  <li><a class="win" href="muellverbrennung/"><span class="bar"><h3>Müllverbrennung</h3><span class="run">läuft</span></span><img src="/img/muell.webp" width="960" height="518" alt="" loading="lazy"><span class="cap">Rostfeuerung, Dampferzeuger, Turbine und Rauchgasreinigung.<b>Öffnen</b></span></a></li>
+  <li><a class="win" href="gasverdichter/"><span class="bar"><h3>Gasverdichter</h3><span class="run">läuft</span></span><img src="/img/gas.webp" width="960" height="518" alt="" loading="lazy"><span class="cap">Erdgas von 50 auf 80 bar, mit Kennfeld und Notabschaltung.<b>Öffnen</b></span></a></li>
+  <li><a class="win" href="biogas/"><span class="bar"><h3>Biogasanlage</h3><span class="run">läuft</span></span><img src="/img/biogas.webp" width="960" height="518" alt="" loading="lazy"><span class="cap">Fermenter, Gasreinigung, Blockheizkraftwerk und Wärmenetz.<b>Öffnen</b></span></a></li>
+  <li><a class="win" href="pharma/"><span class="bar"><h3>Pharmaanlage</h3><span class="run">läuft</span></span><img src="/img/pharma.webp" width="960" height="518" alt="" loading="lazy"><span class="cap">Antikörper aus Zellkultur, gefahren als Charge.<b>Öffnen</b></span></a></li>
+  <li><a class="win" href="compound/"><span class="bar"><h3>Compoundieranlage</h3><span class="run">läuft</span></span><img src="/img/compound.webp" width="960" height="518" alt="" loading="lazy"><span class="cap">Kabelmischungen: Innenmischer, Extruder, Granulator.<b>Öffnen</b></span></a></li>
+  <li><a class="win" href="foerdertechnik/"><span class="bar"><h3>Fördertechnik</h3><span class="run">läuft</span></span><img src="bilder/foerdertechnik.webp" width="960" height="518" alt="" loading="lazy"><span class="cap">Skid-Strecke, Hochzeit und Transportfahrzeuge im TIA Portal.<b>Öffnen</b></span></a></li>
+  <li><a class="win" href="klaerwerke/"><span class="bar"><h3>Klärwerksverbund</h3><span class="run">läuft</span></span><img src="/img/klaerwerke.webp" width="960" height="480" alt="" loading="lazy"><span class="cap">Vier Kläranlagen, eine Leitwarte, Netzplan nach IEC 62443.<b>Öffnen</b></span></a></li>
+ </ul>
+ <div class="tasten"><a class="btn2" href="videos/">Kurze Videos ansehen</a></div>
+</div></section>
+
+<section class="band" id="planer"><div class="in paar">
+ <div>
+  <h2>PCS 7-Planer: Messstellen im Browser planen</h2>
+  <p>Baugruppen in die ET 200M stecken, Messstellen eintragen, Signale auf Kanäle legen. Heraus kommen die HW-Konfig als .cfg mit Symboltabelle, IEA-Dateien für den Import-Export-Assistenten und ein Klemmenplan zum Drucken.</p>
+  <p>Den Planer habe ich selbst geschrieben. Er ist frei nutzbar, Ihre Daten bleiben im Browser.</p>
+  <div class="tasten"><a class="btn" href="planer/">Planer öffnen</a></div>
+ </div>
+ <figure class="film"><video controls preload="none" playsinline poster="/video/planer-biogas.jpg"><source src="/video/planer-biogas.mp4" type="video/mp4"></video><figcaption>Sieben Messstellen von der leeren Station bis zum Export, simulierte Bedienung</figcaption></figure>
+</div></section>
+
+<section class="band alt" id="vm"><div class="in paar um">
+ <div class="film"><img src="/img/vm.webp" width="952" height="619" alt="OS-Runtime der Referenzstation mit geöffnetem Bedienfenster M101" loading="lazy" style="aspect-ratio:952/619"></div>
+ <div>
+  <h2>VM_PCS7: Die Dateien laufen in PCS 7</h2>
+  <p>Die Dateien des Planers laufen in SIMATIC PCS 7 V9.0 SP1: Hardware und Messstellen importiert, übersetzt, in PLCSIM geladen und in der OS-Runtime bedient. Ein Zeitraffer zeigt dieselben Schritte von Hand.</p>
+  <div class="tasten"><a class="btn2" href="vm-pcs7/">VM_PCS7 ansehen</a></div>
+ </div>
+</div></section>
+
+<section class="band" id="ueber"><div class="in ich">
+ <div>
+  <h2>Über mich</h2>
+  
+  <p>Ich bin Diplom-Ingenieur für Elektrotechnik und seit 2010 selbstständig. S5 habe ich noch selbst programmiert, heute sind es S7-1500 und PCS 7. Deshalb verstehe ich beide Seiten eines Umbaus: das alte Programm und das neue.</p>
+  <p>Ich arbeite von der Prüfung des Pflichtenhefts bis zur Inbetriebnahme vor Ort. Für wiederkehrende Arbeit schreibe ich mir Werkzeuge, zum Beispiel einen SPS-Analyser für die Qualitätssicherung oder den PCS 7-Planer auf dieser Seite.</p>
+  <p>Deutsch und Polnisch sind meine Muttersprachen. Zu meinen Projekten gehören auch Anlagen in Serbien und Australien.</p>
+  <div class="tasten"><a class="btn2" href="projekte/">Projektliste ansehen</a></div>
+ </div>
+ <dl class="fakt">
+  <dt>Steuerungen</dt><dd>S7-1500 und 1500F, ET 200SP CPU, S7-300 und S7-400 mit F- und H-Systemen, S5, Modicon Quantum</dd>
+  <dt>Leittechnik</dt><dd>PCS 7 mit CFC, SFC und OS, WinCC V7</dd>
+  <dt>Bedienung</dt><dd>Comfort Panels, WinCC Advanced, WinCC flexible, InTouch</dd>
+  <dt>Sicherheit</dt><dd>F-CPU, PROFIsafe, Laserscanner und Schutzfelder</dd>
+  <dt>Verbindung</dt><dd>PROFINET, PROFIBUS, AS-Interface, OPC UA, SINEMA Remote Connect</dd>
+  <dt>Branchen</dt><dd>Automobilbau, Müllverbrennung, Zucker, Biogas, Enzymherstellung, Gasverdichtung, Kunststoff</dd>
+ </dl>
+</div></section>
+
+<section class="band alt" id="wissen"><div class="in">
+ <h2>Aus der Werkstatt</h2>
+ <p>Fehler, die mich Zeit gekostet haben, und wie sie zu lösen sind.</p>
+ <ul class="zl les">
+  <li><a href="wissen/plcsim-einzelzyklus/"><h3>PLCSIM steht auf RUN, das Programm rechnet nicht</h3><p>Eingänge kommen an, die Statusworte bleiben stehen.</p></a></li>
+  <li><a href="wissen/hw-konfig-cfg-import/"><h3>HW-Konfig aus einer .cfg-Datei: was still verloren geht</h3><p>Slaves und Parameter, die ohne Meldung fehlen.</p></a></li>
+  <li><a href="wissen/os-uebersetzen-302-3053/"><h3>OS übersetzen bricht mit 302:3053 ab</h3><p>Zwei S7-Programme tragen denselben Namen.</p></a></li>
+  <li><a href="wissen/wincc-plcsim-tcpip/"><h3>WinCC findet PLCSIM nicht</h3><p>Der falsche Verbindungstyp aus dem Übersetzungsassistenten.</p></a></li>
+ </ul>
+</div></section>
+
+<section class="k-cta" id="kontakt"><div><div><h2>PCS 7-Projekt, Umbau oder Fördertechnik geplant?</h2><p>Beschreiben Sie kurz Anlage und Aufgabe, am Telefon oder per <span style="white-space:nowrap">E-Mail</span>.</p></div><div class="k-tasten"><a href="tel:+4917632023284">Anrufen: 0176 32023284</a><a href="mailto:sliwaj@googlemail.com">E-Mail schreiben</a></div></div></section>
+
+<script>
+/* PI-Regler mit Totzeit und Anti-Windup; Strecke erster Ordnung. 1 s am Bildschirm sind rund 10 min im Fermenter. */
+(function(){
+ var $=function(i){return document.getElementById(i)},de=function(x,n){return x.toFixed(n).replace('.',',')};
+ var sp=42,pv=42,mv=50,i=50,au=true,st=0,kalt=0,tot=[],P=[],S=[],M=[],N=480,dt=.25,KC=4.5,TN=22,K=.64,T0=10,TAU=45,wo='';
+ for(var k=0;k<8;k++)tot.push(mv);
+ for(k=0;k<N;k++){P.push(pv);S.push(sp);M.push(mv)}
+ function linie(a,lo,hi){var s='';for(var k=0;k<N;k+=2)s+=(k/(N-1)*480).toFixed(1)+','+(146-(Math.max(lo,Math.min(hi,a[k]))-lo)/(hi-lo)*142).toFixed(1)+' ';return s}
+ function text(t){if(t!==wo){wo=t;$('fT').textContent=t}}
+ function rechne(){
+  if(au){var e=sp-pv,u=KC*e+i;if(u<100&&e>0||u>0&&e<0)i+=KC*e*dt/TN;mv=Math.max(0,Math.min(100,KC*e+i))}
+  tot.push(mv);var m=tot.shift();
+  kalt+=((st?9:0)-kalt)*dt/4;
+  pv+=(T0-kalt+K*m-pv)*dt/TAU;
+  var mess=pv+(Math.random()-.5)*.04;
+  P.push(mess);S.push(au?sp:NaN);M.push(mv);P.shift();S.shift();M.shift();
+ }
+ function zeige(){
+  $('fSp').textContent=au?de(sp,1)+' °C':'–';$('fPv').textContent=de(P[N-1],1)+' °C';$('fMv').textContent=de(mv,0)+' %';
+  $('kP').setAttribute('points',linie(P,30,50));$('kM').setAttribute('points',linie(M,0,100));
+  $('kS').setAttribute('points',linie(S.map(function(x){return isNaN(x)?-99:x}),30,50).split(' ').filter(function(z,k){return !isNaN(S[k*2])}).join(' '));
+  var d=pv-sp;
+  if(!au)text(pv>46?'Zu heiß: Die Bakterien in diesem Fermenter vertragen das nicht. Drehen Sie zurück oder geben Sie dem Regler die Arbeit wieder.':pv<37?'Zu kalt: Die Gasbildung lässt nach. In Hand passt niemand auf außer Ihnen.':'Hand: Das Ventil bleibt, wo Sie es hinstellen. Treffen Sie 42 °C ohne Regler?');
+  else if(st)text(Math.abs(d)<.3?'Ausgeglichen: Das Ventil steht weiter offen und gleicht die Kälte aus.':'Kaltes Substrat kühlt den Fermenter, der Regler öffnet das Heizventil.');
+  else if(Math.abs(d)>.4)text(d<0?'Der Istwert läuft zum Sollwert hoch, das Heizventil öffnet.':'Der Istwert liegt über dem Sollwert, das Heizventil schließt.');
+  else text('Der Regler hält die Temperatur. Verstellen Sie den Sollwert oder geben Sie kaltes Substrat zu.');
+ }
+ function art(a){au=a;$('fA').setAttribute('aria-pressed',a);$('fH').setAttribute('aria-pressed',!a);$('fMod').textContent=a?'Automatik':'Hand';
+  var r=$('fR');if(a){sp=Math.max(35,Math.min(47,Math.round(pv*2)/2));i=mv;r.min=35;r.max=47;r.step=.5;r.value=sp}else{r.min=0;r.max=100;r.step=1;r.value=Math.round(mv)}
+  $('fRl').textContent=a?'Sollwert verstellen':'Heizventil von Hand';wert()}
+ function wert(){var v=+$('fR').value;if(au)sp=v;else mv=v;$('fRo').textContent=au?de(v,1)+' °C':de(v,0)+' %'}
+ $('fR').addEventListener('input',wert);
+ $('fA').addEventListener('click',function(){if(!au)art(true)});$('fH').addEventListener('click',function(){if(au)art(false)});
+ $('fD').addEventListener('click',function(){st=st?0:1;this.setAttribute('aria-pressed',!!st);this.textContent=st?'Zugabe beenden':'Kaltes Substrat zugeben'});
+ /* Vorgeschichte: Sollwertsprung von 39 auf 42 Grad, damit die Kurve beim Oeffnen schon etwas zeigt */
+ sp=pv=39;i=mv=(39-T0)/K;tot=tot.map(function(){return mv});P.fill(39);M.fill(mv);S.fill(39);for(k=0;k<400;k++){if(k==90)sp=42;rechne()}
+ zeige();setInterval(function(){rechne();zeige()},250);
+})();
+</script>
+</main>
+<footer class="band foot"><div class="in row"><div><p><b>SLITek</b><br>Automatisierung und Retrofit</p></div><div><p><b>Impressum</b></p><p>Angaben gemäß § 5 DDG<br>SLITek, Inhaber Dipl.-Ing. Janusz Sliwa<br>Mölderweg 10a, 38159 Vechelde<br>Mobil <a href="tel:+4917632023284">0176 32023284</a><br>E-Mail <a href="mailto:sliwaj@googlemail.com">sliwaj@googlemail.com</a><br>USt-IdNr. gemäß § 27a UStG: DE270105760</p><p><a href="/datenschutz/">Datenschutzerklärung</a></p></div><div style="max-width:46ch"><p>SIMATIC, PCS 7, WinCC und TIA Portal sind Marken der Siemens AG. Die Beispielanlagen sind vereinfachte Simulationen mit typischen Größenordnungen, keine Daten realer Anlagen.</p></div></div></footer>
+<script src="kopf.js"></script>
+</body>
+</html>
